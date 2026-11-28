@@ -24,6 +24,7 @@ Acceptance criteria:
 - Minted by ganda task wave run 20261128T201439Z-9785fe
 - Implement oracle 2026-11-29: set `<Version>` to `2.0.0-beta.3`. `ganda repo audit --fix --checks vscode-window-icon` wrote gitignored `.vscode/settings.json` (window title, blur image, peacock color). That file stays untracked because `.gitignore` ignores `.vscode/*` except tasks, launch, extensions, and snippets.
 - The version commit's attest hook failed `package-pin-currency`. `ganda repo audit --fix` moved TimeWarp.Amuru and TimeWarp.Amuru.Tools 3.0.0-beta.10 to 3.0.0-beta.11, TimeWarp.Build.Tasks 2.0.1-beta.1 to 2.0.1-beta.2, and TimeWarp.Nuru and TimeWarp.Nuru.DevCli 4.0.0-beta.17 to 4.0.0-beta.18. The Amuru comment in `Directory.Packages.props` now names beta.11.
+- Implement oracle: implemented by implementer-cursor (cursor, vendor xai, model grok-4.7-high), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-11-28T20:49:57Z
 
 ## Results
 
