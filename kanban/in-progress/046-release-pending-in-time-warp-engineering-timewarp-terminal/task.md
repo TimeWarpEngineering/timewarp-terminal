@@ -25,6 +25,8 @@ Acceptance criteria:
 - Implement oracle 2026-11-29: set `<Version>` to `2.0.0-beta.3`. `ganda repo audit --fix --checks vscode-window-icon` wrote gitignored `.vscode/settings.json` (window title, blur image, peacock color). That file stays untracked because `.gitignore` ignores `.vscode/*` except tasks, launch, extensions, and snippets.
 - The version commit's attest hook failed `package-pin-currency`. `ganda repo audit --fix` moved TimeWarp.Amuru and TimeWarp.Amuru.Tools 3.0.0-beta.10 to 3.0.0-beta.11, TimeWarp.Build.Tasks 2.0.1-beta.1 to 2.0.1-beta.2, and TimeWarp.Nuru and TimeWarp.Nuru.DevCli 4.0.0-beta.17 to 4.0.0-beta.18. The Amuru comment in `Directory.Packages.props` now names beta.11.
 - Implement oracle: implemented by implementer-cursor (cursor, vendor xai, model grok-4.7-high), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-11-28T20:49:57Z
+- Review oracle 2026-11-29: tw-implementation-review, effort 1, roster general (Claude Opus 5.5), turn cap 80, session id not exposed. Round 1 clean.
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 3d15449e-31a8-42c2-8fdb-0e305e2764af, max-turns 80, artifacts general.md, merged.md, disposition.md — 2026-11-28T20:50:59Z
 
 ## Results
 
@@ -42,3 +44,14 @@ Acceptance criteria:
 
 Smoke: `./bin/dev check-version`
 Expect: source version `2.0.0-beta.3`, latest NuGet version `2.0.0-beta.2`, and "Version in source is new — safe to release." `rg '<Version>' source/Directory.Build.props` prints `2.0.0-beta.3`.
+
+### Review disposition
+
+- Rounds: 1, effort 1, roster: general.
+- Final counts: bug 0, suggestion 0, nit 0 (0 open, 0 fixed, 0 wontfix).
+- Disposition: clean.
+- Paths: `review/review-framework.md`, `review/round-1/general.md`, `review/round-1/merged.md`, `review/disposition.md`.
+
+## Review
+
+- Round 1: Done
