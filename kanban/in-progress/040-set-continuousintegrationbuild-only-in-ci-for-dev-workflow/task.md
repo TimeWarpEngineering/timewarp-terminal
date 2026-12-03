@@ -36,6 +36,10 @@ This is done when:
 - A Release build with neither variable set leaves the property unset or false. That is the local `dev workflow` and `dev build` case.
 - A Debug build leaves the property unset, so the workflow's later sample and test steps do not pick up CI path mapping.
 
+## Review
+
+- Round 1: Done
+
 ## Notes
 
 - The 2026-11-12 audit also saw **52 `dotnet build-server shutdown` spans in 7 days** on SigNoz service `dotnet-cli`. That call is **not** in this repo. The hunt lives on timewarp-jenzi 011. One known in-tree caller elsewhere is a Jaribu test helper (`timewarp-jaribu` `testing-platform-props.transitive-consumer.cs:203`), which is unlikely to explain the 52.
@@ -48,6 +52,8 @@ This is done when:
 - Implementation: ganda task work 040 (2026-12-03)
 - The commit-hook attest failed `package-pin-currency` (Amuru and Tools beta.11, Jaribu beta.18, Nuru and Nuru.DevCli beta.18) and `runfile-executable` (the new test shebang). `ganda repo audit --fix` raised those pins and set the executable bit. The Amuru comment in `Directory.Packages.props` now names beta.12.
 - Implement oracle: implemented by implementer-cursor (cursor, vendor xai, model grok-4.7-high), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-03T01:03:08Z
+- Review oracle: claude (model claude-opus-5-5), session id not exposed in print mode, effort 2, roster general, turn cap 120 — round 1 clean, 2026-12-03
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 330bb7d5-0b04-4c3d-a870-116b7c905e50, max-turns 120, artifacts general.md, merged.md, disposition.md — 2026-12-03T01:04:46Z
 
 ## Results
 
@@ -63,3 +69,10 @@ Expect: 5 passed. Release with both variables `false` evaluates to unset or `fal
 - `./bin/dev build` → exit 0, 0 Warning(s), 0 Error(s) (again after the pin bump)
 - `CI=true GITHUB_ACTIONS=true dotnet run --file tests/continuous-integration-build-01-gate.cs` → exit 0, 5 passed (again after the pin bump)
 - `ganda repo audit --fix` → exit 0, 42 passed, 0 failed, 0 warnings
+
+### Review disposition
+
+- Rounds: 1. Effort 2, roster: general.
+- Final counts: bug 0, suggestion 0, nit 0 (0 open, 0 fixed, 0 wontfix).
+- Disposition: **clean**. No findings. The reviewer ran no gates and relied on the record above.
+- Paths: `review/review-framework.md`, `review/round-1/general.md`, `review/round-1/merged.md`, `review/disposition.md`.
