@@ -19,10 +19,10 @@ not tag or publish.
 
 ## Checklist
 
-- [ ] Set `<Version>` to `2.0.0-beta.4`
-- [ ] `./bin/dev build` passes
-- [ ] `./bin/dev check-version` shows the source version ahead of the feed
-- [ ] `ganda repo audit` passes
+- [x] Set `<Version>` to `2.0.0-beta.4`
+- [x] `./bin/dev build` passes
+- [x] `./bin/dev check-version` shows the source version ahead of the feed
+- [x] `ganda repo audit` passes
 
 ## Acceptance criteria
 
@@ -31,3 +31,41 @@ not tag or publish.
 ## Notes
 
 - why: Steven 2026-12-03 "release", after 040 and 047 merged
+
+## Goal (implementer restatement)
+
+Master already contains the two changes that should ship in the next prerelease: CI-only `ContinuousIntegrationBuild` (task 040) and single-character table-cell truncation (task 047). The source version and the NuGet feed are both still `2.0.0-beta.3`, so a release cannot be cut until the source version moves ahead of the feed.
+
+This task changes `<Version>` in `source/Directory.Build.props` from `2.0.0-beta.3` to `2.0.0-beta.4`, with a hyphen in the prerelease suffix. That is the only product edit, plus anything `ganda repo audit --fix` writes if the audit needs a fix. The bump commit is the branch tip, so the commit hook attests the tree the release will ship. Tagging and publishing stay outside this task; they happen later with `dev release` from a clean origin-home master after this merges and master CI is green.
+
+Acceptance: `./bin/dev check-version` reports source `2.0.0-beta.4`, latest NuGet `2.0.0-beta.3`, and that the version is safe to release.
+
+## Session
+
+- Implementer: Grok 4.7 (2026-12-03)
+- Merged `origin/master` (`2e01fb6`, land kanban 048) before the bump so the bump commit is the tip. The two trees matched; the merge only joins history.
+- `ganda repo audit` first reported one advisory warning: `vscode-window-icon`, because `.vscode/settings.json` is missing. `ganda repo audit --fix` wrote that file. `.gitignore` ignores `.vscode/*`, so the file stays untracked, same as task 046. The post-fix audit passed with 0 warnings.
+
+## Results
+
+`source/Directory.Build.props` `<Version>` is `2.0.0-beta.4` (one bump, hyphen suffix). No other product file changed. Release build packed `TimeWarp.Terminal.2.0.0-beta.4` and `TimeWarp.Terminal.Layout.2.0.0-beta.4`. `./bin/dev check-version` reports source `2.0.0-beta.4`, latest NuGet `2.0.0-beta.3`, and that the version is safe to release. This task does not tag or publish.
+
+### How to validate
+
+**Smoke**
+
+```bash
+rg '<Version>' source/Directory.Build.props
+./bin/dev check-version
+```
+
+**Expect:** the Version element is `2.0.0-beta.4`. `check-version` prints source `2.0.0-beta.4`, latest NuGet `2.0.0-beta.3`, packages `TimeWarp.Terminal` and `TimeWarp.Terminal.Layout`, and `Version in source is new — safe to release.`
+
+**Automated gate**
+
+- `./bin/dev build`: passed (0 warnings, 0 errors). Packed `TimeWarp.Terminal.2.0.0-beta.4` and `TimeWarp.Terminal.Layout.2.0.0-beta.4`.
+- No test file: the change is the Version property only, so no Jaribu runfile was run. CI runs `./bin/dev test`.
+- `./bin/dev check-version`: passed. Source `2.0.0-beta.4`, latest NuGet `2.0.0-beta.3`, one prerelease increment ahead, safe to release.
+- `ganda repo audit`: exit 0 (41 passed, 0 failed, 1 warning: `vscode-window-icon`, `.vscode/settings.json` missing). `ganda repo audit --fix` wrote that gitignored file and did not change a tracked file. The audit then exited 0 with 42 passed, 0 failed, 0 warnings while the untracked file is on disk. A clean checkout still has the advisory warning.
+
+**Not in scope:** tagging and NuGet publish. `dev release` runs from a clean origin-home master after this merges and master CI is green.
