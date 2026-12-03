@@ -17,6 +17,9 @@ namespace TimeWarp.Terminal;
 // Width measurement lives in table-widget.widths.cs. Row rendering lives in table-widget.layout.cs.
 // A column with DropPriority is omitted from a render that cannot fit its natural width.
 // Columns and Rows stay intact.
+// RenderNatural sizes every column to its content width, capped by MaxWidth. It does not
+// shrink, drop, grow, or expand, and MinWidth does not widen a column. Render(int) still
+// fits the explicit width, including shrink, drop, grow, and expand.
 #endregion
 
 /// <summary>
@@ -166,8 +169,12 @@ public sealed partial class Table
   /// <summary>
   /// Renders the table to an array of strings (one per line).
   /// </summary>
-  /// <param name="terminalWidth">The terminal width to use for expandable tables.</param>
-  /// <returns>The rendered table lines.</returns>
+  /// <param name="terminalWidth">The width to fit, including shrink, drop, grow, and expand.</param>
+  /// <returns>The rendered table lines. Empty when the table has no columns or the width cannot fit the chrome.</returns>
+  /// <remarks>
+  /// This fits the explicit width. It does not consult whether output is redirected.
+  /// Use <see cref="RenderNatural"/> for content width with no window to fill.
+  /// </remarks>
   public string[] Render(int terminalWidth = 80)
   {
     if (ColumnsList.Count == 0)
@@ -181,6 +188,32 @@ public sealed partial class Table
       return [];
     }
 
+    return RenderMeasured(columnWidths);
+  }
+
+  /// <summary>
+  /// Renders the table at its natural width.
+  /// </summary>
+  /// <returns>The rendered table lines. Empty when the table has no columns.</returns>
+  /// <remarks>
+  /// Each column is its content width, capped by <see cref="TableColumn.MaxWidth"/>.
+  /// Content wider than that cap is still truncated. Columns are not shrunk, truncated
+  /// to a window, or removed by <see cref="TableColumn.DropPriority"/>.
+  /// <see cref="TableColumn.MinWidth"/>, <see cref="TableColumn.Grow"/>, and <see cref="Expand"/>
+  /// add no width. <see cref="Render(int)"/> still fits an explicit width.
+  /// </remarks>
+  public string[] RenderNatural()
+  {
+    if (ColumnsList.Count == 0)
+    {
+      return [];
+    }
+
+    return RenderMeasured(MeasureNaturalWidths());
+  }
+
+  private string[] RenderMeasured(int[] columnWidths)
+  {
     if (Border == BorderStyle.None)
     {
       return RenderWithoutBorder(columnWidths);

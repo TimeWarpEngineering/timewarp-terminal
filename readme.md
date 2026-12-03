@@ -314,7 +314,7 @@ terminal.WriteTable(t => t
     .AddRow("GuardClauses", "12M", "/home/user/packages/guard")
     .Border(BorderStyle.Rounded)
     .BorderColor(AnsiColors.Cyan)
-    .Expand());  // tables shrink to fit the terminal automatically
+    .Expand());  // on a terminal, fit the window; redirected output keeps natural width
 
 terminal.WriteTable(table);
 ```
@@ -328,6 +328,8 @@ terminal.WriteTable(table);
 **Shrink:** `true` (default). `false` keeps the column at its natural width, capped by `MaxWidth`, while a shrinkable column can still narrow to its floor. When the row is still too wide, shrinkable columns stay at their floors and the no-shrink columns shrink down to one cell. When the floors alone do not fit, the no-shrink columns stay at one cell and the shrinkable columns narrow below their floors. None goes below one cell. When one cell per remaining column does not fit, or the border and padding alone are wider than the terminal, the table renders no lines.
 
 **DropPriority:** `null` (default) is never dropped. When the table is wider than the terminal, columns with a priority are removed whole before anything is truncated: the highest value goes first, and equal values remove the rightmost column. Dropping stops while one column remains, and that column shrinks to the terminal. A dropped column is absent from that render and returns when the terminal is wide enough. `Columns` and `Rows` keep every column and cell.
+
+**Width:** `WriteTable` fits `WindowWidth` when standard output is a terminal, so no line is wider than the window. When output is redirected, it renders at the natural width (`Table.RenderNatural()`): each column is its content width, capped by `MaxWidth`. Columns are not shrunk, truncated to a window, or removed by `DropPriority`, and `MinWidth`, `Grow`, and `Expand` add no width. `Table.Render(int)` still fits the width the caller passes. Panels, rules, and layouts still render at `WindowWidth`.
 
 ```csharp
 .AddColumn(new TableColumn("Package") { Shrink = false })

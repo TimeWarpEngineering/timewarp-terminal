@@ -41,12 +41,50 @@ The rule belongs in the table writer:
 - Scope is the table widget. Panels and layouts keep rendering at `WindowWidth`; say so
   in Results if the same rule looks right for them, and do not change them here.
 
+## Goal (implementer restatement)
+
+`WriteTable` always renders at `WindowWidth`. A pipe or file has no window, so that property
+falls back to 80 and the table shrinks, truncates, or drops columns. The reader is a program,
+and those cuts delete data.
+
+The table writer makes the choice. A real terminal gets a table that fits `WindowWidth`, so no
+line is wider than the window. Redirected output gets the natural width: each column at its
+content width, capped by `MaxWidth`, with no shrink, no window truncation, no `DropPriority`
+removal, and no extra width from `Grow` or `Expand`. `Table.RenderNatural()` is that render.
+`Table.Render(int)` still fits the width the caller passes. The 80 fallback stays for callers
+that read `WindowWidth` themselves. Panels and layouts stay on `WindowWidth`.
+
+Done when a redirected table whose content is 129 columns renders all 129 with no ellipsis and
+no dropped column, a terminal at 80, 120, and 200 columns never paints a wider line, and the
+build, the new test file, and `ganda repo audit` pass.
+
 ## Checklist
 
-- [ ] Add the natural-width render on `Table`
-- [ ] Make every `WriteTable` overload choose by `IsOutputRedirected`
-- [ ] Tests with `TestTerminal`: redirected output renders a wide table untruncated with every column present, including `Shrink`, `DropPriority`, `Grow`, and `Expand` columns; a terminal at 80, 120, and 200 columns renders no line wider than that width
-- [ ] Document the rule in `readme.md` and in the XML docs of `WriteTable`
+- [x] Add the natural-width render on `Table`
+- [x] Make every `WriteTable` overload choose by `IsOutputRedirected`
+- [x] Tests with `TestTerminal`: redirected output renders a wide table untruncated with every column present, including `Shrink`, `DropPriority`, `Grow`, and `Expand` columns; a terminal at 80, 120, and 200 columns renders no line wider than that width
+- [x] Document the rule in `readme.md` and in the XML docs of `WriteTable`
+
+## Session
+
+`Table.RenderNatural()` measures content width, capped by `MaxWidth`, and skips the flex pass so `Grow` and `Expand` cannot stretch. `ITerminal` already exposes `IsOutputRedirected` through `IConsole`; `TestTerminal` already sets it. The static `Terminal.WriteTable` overloads call the same extensions, so the facade follows the rule. Panels, rules, and layouts still render at `WindowWidth`. The same choice looks right for them — a redirected reader has no window, and the 80 fallback wraps or truncates text it needs — and this task leaves them alone.
+
+## Results
+
+Redirected table output keeps every column at its content width. `WriteTable` fits `WindowWidth` on a terminal, so no line is wider than the window, and calls `Table.RenderNatural()` when output is redirected. Natural width caps each column at `MaxWidth` and does not shrink, truncate to a window, drop columns, or add width from `MinWidth`, `Grow`, or `Expand`. `Table.Render(int)` still fits the explicit width. The static `Terminal.WriteTable` overloads use that same choice. Panels, rules, and layouts still render at `WindowWidth`.
+
+### How to validate
+
+Smoke: build a table whose content is wider than 80 columns, with `Shrink`, `DropPriority`, `Grow`, and `Expand`, and write it through `TestTerminal`.
+Expect: `IsOutputRedirected = true` renders 129 columns with every cell intact and no `…`, including when `WindowWidth` is 80 or 200. `IsOutputRedirected = false` at 80, 120, and 200 yields no line wider than that width. `Render(80)` stays within 80. `RenderNatural()` on a `MaxWidth` column still truncates to the cap, and `MinWidth` / `Grow` / `Expand` do not widen a natural render.
+
+- `./bin/dev build` — pass, 0 warnings
+- `dotnet run --file tests/table-widget-09-natural-width.cs` — pass, 6 tests
+- `dotnet run --file tests/terminal-static-05-widgets.cs` — pass, 16 tests
+- `dotnet run --file tests/terminal-static-06-color.cs` — pass, 14 tests
+- `dotnet run --file tests/table-widget-04-expand.cs` — pass, 7 tests
+- `dotnet run --file tests/table-widget-08-shrink-drop.cs` — pass, 12 tests
+- `ganda repo audit` — pass, 41 passed, 0 failed, 1 warning (`vscode-window-icon`, pre-existing, not a failure)
 
 ## Acceptance criteria
 

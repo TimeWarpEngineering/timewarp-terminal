@@ -4,9 +4,25 @@ namespace TimeWarp.Terminal;
 // ITerminal extension methods for rendering Table widgets.
 #endregion
 
+#region Design
+// WriteTable fits WindowWidth when output is a terminal, so a line is never wider than
+// the window. Redirected output has no window: RenderNatural keeps every column at its
+// content width. The 80-column WindowWidth fallback is not a width for that case.
+// Passing int.MaxValue through Render would let Grow and Expand stretch without a window.
+#endregion
+
 /// <summary>
 /// Extension methods for writing <see cref="Table"/> widgets to an <see cref="ITerminal"/>.
 /// </summary>
+/// <remarks>
+/// <see cref="WriteTable(ITerminal, Action{TableBuilder})"/> fits
+/// <see cref="ITerminal.WindowWidth"/> when output is a terminal, so no line is wider than
+/// the window. When <see cref="IConsole.IsOutputRedirected"/> is true, it renders at natural
+/// width (<see cref="Table.RenderNatural"/>): each column at its content width, capped by
+/// <see cref="TableColumn.MaxWidth"/>, with no shrink, no window truncation, no
+/// <see cref="TableColumn.DropPriority"/> removal, and no extra width from
+/// <see cref="TableColumn.Grow"/> or <see cref="Table.Expand"/>.
+/// </remarks>
 /// <example>
 /// <code>
 /// // Simple table with columns and rows
@@ -28,6 +44,11 @@ public static class TerminalTableExtensions
   /// <param name="terminal">The terminal to write to.</param>
   /// <param name="configure">An action to configure the table using a <see cref="TableBuilder"/>.</param>
   /// <returns>The terminal instance for fluent chaining.</returns>
+  /// <remarks>
+  /// Uses <see cref="ITerminal.WindowWidth"/> when output is a terminal and
+  /// <see cref="Table.RenderNatural"/> when <see cref="IConsole.IsOutputRedirected"/> is true.
+  /// Natural width does not shrink, truncate to a window, drop columns, or grow.
+  /// </remarks>
   /// <example>
   /// <code>
   /// terminal.WriteTable(table => table
@@ -58,6 +79,11 @@ public static class TerminalTableExtensions
   /// <param name="foregroundColor">The foreground color to apply to table content. Defaults to <c>null</c>.</param>
   /// <param name="backgroundColor">The background color to apply to table content. Defaults to <c>null</c>.</param>
   /// <returns>The terminal instance for fluent chaining.</returns>
+  /// <remarks>
+  /// Uses <see cref="ITerminal.WindowWidth"/> when output is a terminal and
+  /// <see cref="Table.RenderNatural"/> when <see cref="IConsole.IsOutputRedirected"/> is true.
+  /// Natural width does not shrink, truncate to a window, drop columns, or grow.
+  /// </remarks>
   public static ITerminal WriteTable(this ITerminal terminal, Action<TableBuilder> configure, ConsoleColor? foregroundColor = null, ConsoleColor? backgroundColor = null)
   {
     ArgumentNullException.ThrowIfNull(terminal);
@@ -67,7 +93,7 @@ public static class TerminalTableExtensions
     configure(builder);
 
     Table table = builder.Build();
-    WriteLinesWithColor(terminal, table.Render(terminal.WindowWidth), foregroundColor, backgroundColor);
+    WriteLinesWithColor(terminal, RenderForOutput(terminal, table), foregroundColor, backgroundColor);
     return terminal;
   }
 
@@ -79,12 +105,17 @@ public static class TerminalTableExtensions
   /// <param name="foregroundColor">The foreground color to apply to table content. Defaults to <c>null</c>.</param>
   /// <param name="backgroundColor">The background color to apply to table content. Defaults to <c>null</c>.</param>
   /// <returns>The terminal instance for fluent chaining.</returns>
+  /// <remarks>
+  /// Uses <see cref="ITerminal.WindowWidth"/> when output is a terminal and
+  /// <see cref="Table.RenderNatural"/> when <see cref="IConsole.IsOutputRedirected"/> is true.
+  /// Natural width does not shrink, truncate to a window, drop columns, or grow.
+  /// </remarks>
   public static ITerminal WriteTable(this ITerminal terminal, Table table, ConsoleColor? foregroundColor = null, ConsoleColor? backgroundColor = null)
   {
     ArgumentNullException.ThrowIfNull(terminal);
     ArgumentNullException.ThrowIfNull(table);
 
-    WriteLinesWithColor(terminal, table.Render(terminal.WindowWidth), foregroundColor, backgroundColor);
+    WriteLinesWithColor(terminal, RenderForOutput(terminal, table), foregroundColor, backgroundColor);
     return terminal;
   }
 
@@ -119,6 +150,11 @@ public static class TerminalTableExtensions
   /// <param name="terminal">The terminal to write to.</param>
   /// <param name="table">The table to write.</param>
   /// <returns>The terminal instance for fluent chaining.</returns>
+  /// <remarks>
+  /// Uses <see cref="ITerminal.WindowWidth"/> when output is a terminal and
+  /// <see cref="Table.RenderNatural"/> when <see cref="IConsole.IsOutputRedirected"/> is true.
+  /// Natural width does not shrink, truncate to a window, drop columns, or grow.
+  /// </remarks>
   public static ITerminal WriteTable(this ITerminal terminal, Table table)
   {
     ArgumentNullException.ThrowIfNull(terminal);
@@ -130,10 +166,15 @@ public static class TerminalTableExtensions
 
   private static void WriteTableInternal(ITerminal terminal, Table table)
   {
-    string[] lines = table.Render(terminal.WindowWidth);
+    string[] lines = RenderForOutput(terminal, table);
     foreach (string line in lines)
     {
       _ = terminal.WriteLine(line);
     }
   }
+
+  private static string[] RenderForOutput(ITerminal terminal, Table table)
+    => terminal.IsOutputRedirected
+      ? table.RenderNatural()
+      : table.Render(terminal.WindowWidth);
 }
