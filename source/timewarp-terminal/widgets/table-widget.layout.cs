@@ -6,10 +6,24 @@ namespace TimeWarp.Terminal;
 
 #region Design
 // Same type as table-widget.cs so layout can read the private column and row lists.
+// The truncation marker is the single-cell ellipsis U+2026, held in TruncationMarker.
+// Kept content is the column width minus that marker's measured width, so the arithmetic
+// does not hardcode the marker as 1 or 3 columns. Middle mode gives the leftover column
+// to the start half. A column narrower than the marker plus one content column renders
+// the marker alone, clipped so the result is never wider than the column. The default
+// minimum column width is that same floor.
 #endregion
 
 public sealed partial class Table
 {
+  private const string TruncationMarker = "…";
+
+  private const int MinimumKeptContentColumns = 1;
+
+  private static int TruncationMarkerWidth => AnsiStringUtils.GetVisibleLength(TruncationMarker);
+
+  private static int DefaultMinColumnWidth => TruncationMarkerWidth + MinimumKeptContentColumns;
+
   private int[] CalculateColumnWidths(int terminalWidth)
   {
     int[] widths = new int[ColumnsList.Count];
@@ -62,7 +76,7 @@ public sealed partial class Table
         }
       }
 
-      // A grow column is never sized below max(4, MinWidth)
+      // A grow column is never sized below max(default minimum, MinWidth)
       int[] growMinWidths = new int[ColumnsList.Count];
       int totalGrowMin = 0;
       int growCount = 0;
@@ -70,7 +84,7 @@ public sealed partial class Table
       {
         if (ColumnsList[i].Grow)
         {
-          growMinWidths[i] = Math.Max(4, ColumnsList[i].MinWidth ?? 4);
+          growMinWidths[i] = Math.Max(DefaultMinColumnWidth, ColumnsList[i].MinWidth ?? DefaultMinColumnWidth);
           totalGrowMin += growMinWidths[i];
           growCount++;
         }
@@ -114,7 +128,7 @@ public sealed partial class Table
           int[] minWidths = new int[ColumnsList.Count];
           for (int i = 0; i < ColumnsList.Count; i++)
           {
-            minWidths[i] = ColumnsList[i].MinWidth ?? 4;
+            minWidths[i] = ColumnsList[i].MinWidth ?? DefaultMinColumnWidth;
           }
 
           // Shrink fixed columns proportionally (grow columns are already at minimum)
@@ -197,11 +211,11 @@ public sealed partial class Table
 
       if (availableContentWidth > 0)
       {
-        // Get minimum widths for each column (default 4 for ellipsis)
+        // Get minimum widths for each column (default is one content column plus the marker)
         int[] minWidths = new int[ColumnsList.Count];
         for (int i = 0; i < ColumnsList.Count; i++)
         {
-          minWidths[i] = ColumnsList[i].MinWidth ?? 4;
+          minWidths[i] = ColumnsList[i].MinWidth ?? DefaultMinColumnWidth;
         }
 
         // Calculate how much each column can shrink (width above minimum)
@@ -445,9 +459,10 @@ public sealed partial class Table
 
   private static string TruncateWithEllipsis(string text, int maxWidth, TruncateMode mode)
   {
-    if (maxWidth <= 3)
+    // Too narrow for one content column plus the marker: the marker alone, never wider than maxWidth.
+    if (maxWidth < DefaultMinColumnWidth)
     {
-      return new string('.', maxWidth);
+      return maxWidth >= TruncationMarkerWidth ? TruncationMarker : string.Empty;
     }
 
     if (AnsiStringUtils.GetVisibleLength(text) <= maxWidth)
@@ -455,25 +470,31 @@ public sealed partial class Table
       return text; // No truncation needed
     }
 
+    int keptWidth = maxWidth - TruncationMarkerWidth;
+
     // ANSI codes in the kept visible span stay in place; the ellipsis is always plain:
     // TakeVisibleFromStart closes any style active at the cut, and TakeVisibleFromEnd replays
     // the style established by the discarded prefix so the kept tail keeps its color.
     return mode switch
     {
-      TruncateMode.Start => "..." + AnsiStringUtils.TakeVisibleFromEnd(text, maxWidth - 3),
+      TruncateMode.Start => TruncationMarker + AnsiStringUtils.TakeVisibleFromEnd(text, keptWidth),
       TruncateMode.Middle => TruncateMiddle(text, maxWidth),
-      TruncateMode.End => AnsiStringUtils.TakeVisibleFromStart(text, maxWidth - 3) + "...",
-      _ => AnsiStringUtils.TakeVisibleFromStart(text, maxWidth - 3) + "..."
+      TruncateMode.End => AnsiStringUtils.TakeVisibleFromStart(text, keptWidth) + TruncationMarker,
+      _ => AnsiStringUtils.TakeVisibleFromStart(text, keptWidth) + TruncationMarker
     };
   }
 
   private static string TruncateMiddle(string text, int maxWidth)
   {
-    int availableWidth = maxWidth - 3;
-    int startWidth = (availableWidth + 1) / 2;
+    int availableWidth = maxWidth - TruncationMarkerWidth;
+    // The extra column goes to the start half.
+    int startWidth = availableWidth / 2 + availableWidth % 2;
     int endWidth = availableWidth - startWidth;
+    string end = endWidth > 0
+      ? AnsiStringUtils.TakeVisibleFromEnd(text, endWidth)
+      : string.Empty;
 
-    return AnsiStringUtils.TakeVisibleFromStart(text, startWidth) + "..." + AnsiStringUtils.TakeVisibleFromEnd(text, endWidth);
+    return AnsiStringUtils.TakeVisibleFromStart(text, startWidth) + TruncationMarker + end;
   }
 
 }

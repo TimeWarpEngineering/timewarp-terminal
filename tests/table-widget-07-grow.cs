@@ -120,7 +120,7 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
       // Act - very narrow terminal
       string[] lines = table.Render(20);
 
-      // Assert - table still renders (grow column falls back to MinWidth ?? 4)
+      // Assert - table still renders (grow column falls back to the default minimum of 2)
       lines.Length.ShouldBeGreaterThan(0);
 
       await Task.CompletedTask;
@@ -173,7 +173,7 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
     {
       // Regression: when fixed columns consumed the full terminal width,
       // grow columns were hard-set to width 0 and their content silently vanished.
-      // A grow column must never be sized below max(4, MinWidth).
+      // A grow column must never be sized below max(default minimum, MinWidth).
       // Arrange
       TableColumn growColumn = new("Grow") { Grow = true, MinWidth = 6 };
       Table table = new TableBuilder()
@@ -186,9 +186,10 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
       // Act - fixed column alone exceeds the 30-char terminal
       string[] lines = table.Render(30);
 
-      // Assert - grow column keeps MinWidth 6: content truncates instead of vanishing
+      // Assert - grow column keeps MinWidth 6: five content columns plus one ellipsis
       string dataRow = lines[3];
-      dataRow.ShouldContain("Gro...");
+      dataRow.ShouldContain("GrowD…");
+      dataRow.ShouldNotContain("...");
 
       // Fixed column absorbs the shrink so the table still fits the terminal
       int topLineWidth = AnsiStringUtils.GetVisibleLength(lines[0]);
@@ -201,7 +202,7 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
     {
       // Bug: When terminal is narrower than fixed columns + grow column natural width,
       // Grow columns were being forced to MinWidth instead of keeping natural width.
-      // This caused branch names like "Cramer-2025-12-22-dev" to truncate to "C..."
+      // This caused branch names like "Cramer-2025-12-22-dev" to truncate to "C…"
       // when they should display their full content.
       //
       // Arrange - create a table where fixed columns are wide enough to consume most space

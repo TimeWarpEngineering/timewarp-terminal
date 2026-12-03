@@ -289,7 +289,7 @@ terminal.WritePanel(panel);
 |----------|------|---------|-------------|
 | `Header` | `string` | `""` | Column header text (supports ANSI colors) |
 | `Alignment` | `Alignment` | `Left` | Horizontal alignment (`Left`, `Right`, `Center`) |
-| `MinWidth` | `int?` | `null` | Column won't shrink below this width; the layout floor is `max(4, MinWidth)` |
+| `MinWidth` | `int?` | `null` | Column won't shrink below this width; the layout floor is `max(2, MinWidth)` |
 | `MaxWidth` | `int?` | `null` | Content exceeding this is truncated with ellipsis |
 | `TruncateMode` | `TruncateMode` | `End` | Where to place ellipsis when truncating |
 | `HeaderColor` | `string?` | `null` | ANSI color code for header text |
@@ -299,9 +299,9 @@ terminal.WritePanel(panel);
 
 | Mode | Result | Use case |
 |------|--------|----------|
-| `TruncateMode.End` | `"long text..."` | Default — shows beginning |
-| `TruncateMode.Start` | `"...long text"` | File paths — shows the meaningful end |
-| `TruncateMode.Middle` | `"long...text"` | Shows both start and end |
+| `TruncateMode.End` | `"long text…"` | Default — shows beginning |
+| `TruncateMode.Start` | `"…long text"` | File paths — shows the meaningful end |
+| `TruncateMode.Middle` | `"long…text"` | Shows both start and end |
 
 #### Example: All three modes side-by-side
 
@@ -328,7 +328,7 @@ terminal.WriteTable(t => t
     "/home/user/worktrees/github.com/TimeWarpEngineering/timewarp-nuru/feature-branch-name",
     "feature-xyz")
   .Border(BorderStyle.Rounded));
-// Path column shows: "...timewarp-nuru/feature-branch-name"
+// Path column shows: "…timewarp-nuru/feature-branch-name"
 ```
 
 #### Example: Grow column for flexbox-style layouts

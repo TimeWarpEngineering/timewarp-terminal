@@ -128,9 +128,12 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetStyling
       string[] lines = table.Render(40);
 
       // Assert
-      // Content should be truncated to 10 chars with "..." at end
+      // Content should be truncated to 10 columns with a single ellipsis at the end
       string dataRow = lines[3];
-      dataRow.ShouldContain("...");
+      string plain = TimeWarp.Terminal.AnsiStringUtils.StripAnsiCodes(dataRow);
+      plain.ShouldContain("This is a…");
+      plain.ShouldNotContain("...");
+      TimeWarp.Terminal.AnsiStringUtils.GetVisibleLength(dataRow).ShouldBe(14);
       // Should not contain the full text
       dataRow.ShouldNotContain("truncated");
 
@@ -156,9 +159,11 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetStyling
 
       // Assert - kept text keeps its color; a reset closes it before the plain ellipsis,
       // so the ellipsis, padding, and border after it are unstyled
-      dataRow.ShouldContain(AnsiColors.Red + "This is");
-      dataRow.ShouldContain(AnsiColors.Reset + "...");
-      TimeWarp.Terminal.AnsiStringUtils.StripAnsiCodes(dataRow).ShouldContain("This is...");
+      dataRow.ShouldContain(AnsiColors.Red + "This is a");
+      dataRow.ShouldContain(AnsiColors.Reset + "…");
+      dataRow.ShouldNotContain("...");
+      TimeWarp.Terminal.AnsiStringUtils.StripAnsiCodes(dataRow).ShouldContain("This is a…");
+      TimeWarp.Terminal.AnsiStringUtils.GetVisibleLength(dataRow).ShouldBe(14);
 
       await Task.CompletedTask;
     }
@@ -181,10 +186,13 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetStyling
       string[] lines = table.Render(40);
       string dataRow = lines[3];
 
-      // Assert - plain ellipsis, then the replayed color styles the kept tail
-      dataRow.ShouldContain("..." + AnsiColors.Red);
-      dataRow.ShouldContain("ed tail" + AnsiColors.Reset);
-      TimeWarp.Terminal.AnsiStringUtils.StripAnsiCodes(dataRow).ShouldContain("...ed tail");
+      // Assert - plain ellipsis, then the replayed color styles the kept tail.
+      // Width 10 keeps nine columns: the unstyled space before "red tail", then the colored tail.
+      dataRow.ShouldContain("… " + AnsiColors.Red + "red tail");
+      dataRow.ShouldContain("red tail" + AnsiColors.Reset);
+      dataRow.ShouldNotContain("...");
+      TimeWarp.Terminal.AnsiStringUtils.StripAnsiCodes(dataRow).ShouldContain("… red tail");
+      TimeWarp.Terminal.AnsiStringUtils.GetVisibleLength(dataRow).ShouldBe(14);
 
       await Task.CompletedTask;
     }

@@ -10,7 +10,8 @@ namespace TimeWarp.Terminal;
 // discarded prefix is replayed before the kept tail (AnsiStringUtils.TakeVisibleFromEnd), so a
 // color opened before the cut still styles the kept text. The ellipsis is always PLAIN: any style
 // active at a cut boundary is closed with a reset (AnsiStringUtils.TakeVisibleFromStart) so
-// styling never bleeds into the ellipsis, padding, or borders. Cuts are grapheme-aware and never
+// styling never bleeds into the ellipsis, padding, or borders. The marker is the single
+// character U+2026 (one terminal column). Cuts are grapheme-aware and never
 // split a wide (two-column) grapheme; a straddling grapheme is dropped and AlignCell pads the
 // shortfall.
 // Width measurement and row rendering live in table-widget.layout.cs (same type).
