@@ -121,6 +121,7 @@ Gates:
 - Implementation: Flexbox column widths, Shrink, and DropPriority (2026-12-03)
 - Boy scout: `ganda repo audit --fix --checks vscode-window-icon` wrote gitignored `.vscode/settings.json`. Nothing to commit for that file.
 - Boy scout: `TimeWarp.SourceGenerators` pin moved from 1.0.0-beta.17 to 1.0.0-beta.18 so `package-pin-currency` passes. `tests/table-widget-08-shrink-drop.cs` is executable so `runfile-executable` passes.
+- Implement oracle: implemented by implementer-cursor (cursor, vendor xai, model grok-4.7-high), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-03T06:55:01Z
 
 ## Acceptance criteria
 
