@@ -2,17 +2,64 @@
 
 ## Description
 
-[Brief description of the task]
+`WriteTable` renders at `terminal.WindowWidth`. When standard output is not a terminal
+(a pipe, a file, an agent reading the output, a `!` command in Claude Code), there is no
+window to measure, `WindowWidth` falls back to 80, and the table is shrunk and truncated
+to 80 columns. The reader in that case is a program or a scrollback buffer, and the
+truncation deletes data it needs. Seen 2026-12-03: `ganda nuget outdated` through a pipe
+printed a table exactly 80 columns wide with cells such as `Time...` and `1....`.
+
+Consumers work around this by calling `table.Render(int.MaxValue)`, which then makes the
+same table wrap on a real terminal (timewarp-ganda task 785: the kanban board printed
+lines 129 columns wide in an 80-column terminal).
+
+The rule belongs in the table writer:
+
+- On a real terminal: fit the actual window width. A table line is never wider than the
+  terminal, so a table never wraps.
+- When output is redirected: render at the natural width. Nothing is shrunk, truncated,
+  or dropped.
+
+## Requirements
+
+- `WriteTable` (every overload in
+  `source/timewarp-terminal/widgets/terminal-table-extensions.cs`) chooses the render
+  width from the terminal: `WindowWidth` when output is a terminal, natural width when
+  `IsOutputRedirected` is true.
+- Natural width means every column at its content width, capped by `MaxWidth`: no
+  shrink, no truncation, and no column removed by `DropPriority`. `Grow` and `Expand`
+  add no width when there is no window to fill. Do not implement this by passing
+  `int.MaxValue` through a path where `Expand` or `Grow` would stretch the table.
+- Give `Table` a public way to render at natural width (for example `RenderNatural()`),
+  so a caller that composes its own lines does not need `Render(int.MaxValue)`.
+- `ITerminal` exposes what the writer needs to make the choice. `IConsole` already has
+  `IsOutputRedirected`, and `TestTerminal` already has a settable `IsOutputRedirected`
+  and `WindowWidth`.
+- Do not guess a width from the 80 fallback. The 80 fallback in
+  `timewarp-terminal.geometry.cs` stays for callers that read `WindowWidth` directly.
+- `Table.Render(int)` with an explicit width keeps its current behavior.
+- Scope is the table widget. Panels and layouts keep rendering at `WindowWidth`; say so
+  in Results if the same rule looks right for them, and do not change them here.
 
 ## Checklist
 
-- [ ] Item 1
-- [ ] Item 2
+- [ ] Add the natural-width render on `Table`
+- [ ] Make every `WriteTable` overload choose by `IsOutputRedirected`
+- [ ] Tests with `TestTerminal`: redirected output renders a wide table untruncated with every column present, including `Shrink`, `DropPriority`, `Grow`, and `Expand` columns; a terminal at 80, 120, and 200 columns renders no line wider than that width
+- [ ] Document the rule in `readme.md` and in the XML docs of `WriteTable`
 
-## Session
+## Acceptance criteria
 
-- Created: b8226631-b124-47e8-beb3-272bcbdcda2e (2026-12-03)
+- With `IsOutputRedirected = true`, a table whose natural width is 129 columns renders
+  129 columns wide with no `…` and no dropped column.
+- With `IsOutputRedirected = false` and `WindowWidth` of 80, 120, or 200, no rendered
+  line is wider than `WindowWidth`.
+- `./bin/dev build`, `./bin/dev test`, and `ganda repo audit` pass.
 
 ## Notes
 
-[Additional context]
+- No version bump in this task. A release is a separate task.
+- After a release carries this, timewarp-ganda can drop any redirect guard that task 785
+  added at its own call sites and call `Terminal.WriteTable` directly.
+- why: Steven 2026-12-03, "but should a table ever wrap?" and "terminal does NOT mean 80
+  columns always"
