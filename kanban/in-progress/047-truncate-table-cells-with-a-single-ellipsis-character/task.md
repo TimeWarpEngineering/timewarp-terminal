@@ -74,6 +74,7 @@ Expect: styling reports 11 passed, shrink reports 16 passed, and grow reports 9 
 ## Session
 
 - Implementation: single-character truncation marker and default column floor of 2 (2026-12-03)
+- Implement oracle: implemented by implementer-cursor (cursor, vendor xai, model grok-4.7-high), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-03T02:15:38Z
 
 ## Acceptance criteria
 
