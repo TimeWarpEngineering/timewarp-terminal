@@ -4,8 +4,9 @@
 
 #region Design
 // Flexbox shares free space in fractional cells. Spare cells and the extra
-// share of an even split go to the left columns. A row that is still over
-// the terminal loses cells from the widest column and stops at one cell.
+// share of an even split go to the left columns. The split yields when it
+// would put a column under its minimum. A row that is still over the terminal
+// loses cells from the widest column and stops at one cell.
 #endregion
 
 namespace TimeWarp.Terminal;
@@ -50,7 +51,13 @@ public sealed partial class Table
   }
 
   // Equal flex-grow shares are basis plus an even split. Extra cells go to the left columns.
-  private static void PlaceRemainderLeft(int[] widths, int[] basis, float[] grow, int?[] maximum)
+  // The split yields when a column would fall under its minimum.
+  private static void PlaceRemainderLeft(
+    int[] widths,
+    int[] basis,
+    int[] minimum,
+    float[] grow,
+    int?[] maximum)
   {
     List<int> slots = [];
     int widthSum = 0;
@@ -90,6 +97,11 @@ public sealed partial class Table
     {
       int slot = slots[index];
       int width = basis[slot] + per + (index < remainder ? 1 : 0);
+      if (width < minimum[slot])
+      {
+        return;
+      }
+
       if (maximum[slot] is int maxWidth && width > maxWidth)
       {
         return;

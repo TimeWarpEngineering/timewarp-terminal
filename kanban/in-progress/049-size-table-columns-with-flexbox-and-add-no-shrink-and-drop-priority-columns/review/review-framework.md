@@ -2,21 +2,11 @@
 
 ## Budget (by-diff)
 
-- Lines changed: 1085
+- Lines changed: 834
 - Effort: 3
 - TCB hits: none
 - Roster axes: general
 - Turn cap: 200 (--max-turns; cursor uncapped)
-
-# Review framework — task 049
-
-**Date:** 2026-12-03
-**Host task:** kanban/in-progress/049-size-table-columns-with-flexbox-and-add-no-shrink-and-drop-priority-columns/
-**Diff scope:** branch `task/049-size-table-columns-with-flexbox-and-add-no-shrink` vs `master` (commits 24e9a2b..e4041b3)
-**Plan / brief:** task.md `## Goal (implementer restatement)` and `## Requirements`: Flexbox row for column widths, `TableColumn.Shrink`, `TableColumn.DropPriority`
-**Effort:** 3 (by-diff budget), roster axes: general
-**Reviewer roster:** general
-**Session IDs:** review oracle claude-opus-5-5 (Claude Code, headless), session id not exposed
 
 ## Ground rules
 

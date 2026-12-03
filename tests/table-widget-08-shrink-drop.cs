@@ -260,6 +260,54 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
       await Task.CompletedTask;
     }
 
+    public static async Task Should_not_widen_a_column_when_the_terminal_crosses_the_floor_boundary()
+    {
+      // Id does not shrink and is 30 cells. Desc's floor is 20 and its content is 100 cells.
+      // Width 28 holds Desc at its floor and Id at one cell. One cell narrower, Desc gives up
+      // a cell and Id stays at one. Walking the width down, neither column gets wider.
+      Table table = new TableBuilder()
+        .AddColumn(new TableColumn("Id") { Shrink = false })
+        .AddColumn(new TableColumn("Desc") { MinWidth = 20 })
+        .AddRow(new string('i', 30), new string('d', 100))
+        .Build();
+
+      int[]? previous = null;
+      for (int width = 50; width >= 9; width--)
+      {
+        string[] lines = table.Render(width);
+        lines.Length.ShouldBeGreaterThan(0);
+        int[] widths = BorderContentWidths(lines[0]);
+        widths.Length.ShouldBe(2);
+        if (previous is not null)
+        {
+          widths[0].ShouldBeLessThanOrEqualTo(previous[0]);
+          widths[1].ShouldBeLessThanOrEqualTo(previous[1]);
+        }
+
+        if (width == 50)
+        {
+          widths[0].ShouldBe(23);
+          widths[1].ShouldBe(20);
+        }
+
+        if (width == 28)
+        {
+          widths[0].ShouldBe(1);
+          widths[1].ShouldBe(20);
+        }
+
+        if (width == 27)
+        {
+          widths[0].ShouldBe(1);
+          widths[1].ShouldBe(19);
+        }
+
+        previous = widths;
+      }
+
+      await Task.CompletedTask;
+    }
+
     private static int[] BorderContentWidths(string borderLine)
     {
       string plain = AnsiStringUtils.StripAnsiCodes(borderLine);

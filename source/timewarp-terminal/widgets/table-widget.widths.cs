@@ -8,15 +8,17 @@ using TimeWarp.Flexbox;
 
 #region Design
 // One Flexbox row sizes the visible columns. Its width is the terminal width minus
-// border and separator overhead. A Grow column's basis and minimum are its floor
-// (the larger of the default minimum and MinWidth), so several Grow columns share
-// the remaining cells evenly and extra cells sit on the left. Other columns use
-// their natural width as the basis. Shrink false holds that natural width until
-// every shrinkable column is at its floor; then those columns shrink. When the
-// floors themselves do not fit, every column may narrow to one cell. Dropping
-// removes the highest DropPriority first, rightmost on a tie, and always leaves
-// one column. The table renders no lines when the chrome, or one cell per column,
-// does not fit. PointScaleFactor is 1 and a second pass pins the cell widths.
+// border and separator overhead. A Grow column's basis is its floor. Shrink true
+// uses that floor as the minimum, so several Grow columns share the remaining cells
+// evenly and extra cells sit on the left. Shrink false keeps that basis and raises
+// the minimum to the natural width, so the column holds it while a shrinkable
+// neighbor is above its floor. Other columns use their natural width as the basis.
+// Shrink false holds that width until every shrinkable column is at its floor; then
+// the no-shrink columns shrink to one cell. When the floors themselves do not fit,
+// those columns stay at one cell and only the shrinkable columns narrow below their
+// floors. Dropping removes the highest DropPriority first, rightmost on a tie, and
+// always leaves one column. The table renders no lines when the chrome, or one cell
+// per column, does not fit. PointScaleFactor is 1 and a second pass pins the widths.
 // Core does not reference TimeWarp.Terminal.Layout.
 #endregion
 
@@ -231,7 +233,7 @@ public sealed partial class Table
 
     if (pass == ColumnWidthPass.Fit && Sum(widths) <= containerWidth)
     {
-      PlaceRemainderLeft(widths, basis, grow, maximum);
+      PlaceRemainderLeft(widths, basis, minimum, grow, maximum);
     }
 
     return widths;
@@ -250,7 +252,20 @@ public sealed partial class Table
   {
     if (pass == ColumnWidthPass.DropFloors)
     {
-      basis[slot] = column.Grow ? GrowFloor(column) : natural;
+      // HoldFloors already left each no-shrink column at one cell. Keep it there and
+      // shrink only the floors. A natural-width basis makes that column wider on a
+      // narrower terminal.
+      if (!column.Shrink)
+      {
+        basis[slot] = 1;
+        minimum[slot] = 1;
+        grow[slot] = 0f;
+        shrink[slot] = 0f;
+        return;
+      }
+
+      int floor = column.Grow ? GrowFloor(column) : ShrinkFloor(column, natural);
+      basis[slot] = floor;
       minimum[slot] = 1;
       grow[slot] = 0f;
       shrink[slot] = 1f;
@@ -280,7 +295,10 @@ public sealed partial class Table
     {
       int floor = GrowFloor(column);
       basis[slot] = floor;
-      minimum[slot] = floor;
+      // Shrink false holds the natural width, already capped by MaxWidth, while a
+      // shrinkable neighbor is above its floor. The basis stays at the floor so an
+      // even split is unchanged when that width fits inside the share.
+      minimum[slot] = column.Shrink ? floor : Math.Max(floor, natural);
       grow[slot] = 1f;
       shrink[slot] = column.Shrink ? 1f : 0f;
       return;
