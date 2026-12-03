@@ -6,6 +6,8 @@ namespace TimeWarp.Terminal;
 
 #region Design
 // Same public type as terminal-static.cs. Widget color is re-applied after embedded SGR resets.
+// Table writes go through TerminalTableExtensions so the redirect width rule lives in one place.
+// Panels, rules, and layouts still render at WindowWidth.
 #endregion
 
 public static partial class Terminal
@@ -24,19 +26,14 @@ public static partial class Terminal
   ///     .AddRow("Ardalis.Result", "8M", "10.0.0"));
   /// </code>
   /// </example>
+  /// <remarks>
+  /// Uses <see cref="ITerminal.WindowWidth"/> when output is a terminal and
+  /// <see cref="Table.RenderNatural"/> when <see cref="IConsole.IsOutputRedirected"/> is true.
+  /// </remarks>
   public static void WriteTable(Action<TableBuilder> configure)
   {
     ArgumentNullException.ThrowIfNull(configure);
-
-    TableBuilder builder = new();
-    configure(builder);
-
-    Table table = builder.Build();
-    string[] lines = table.Render(WindowWidth);
-    foreach (string line in lines)
-    {
-      _ = Instance.WriteLine(line);
-    }
+    _ = Instance.WriteTable(configure);
   }
 
   /// <summary>
@@ -53,15 +50,14 @@ public static partial class Terminal
   /// Terminal.WriteTable(table);
   /// </code>
   /// </example>
+  /// <remarks>
+  /// Uses <see cref="ITerminal.WindowWidth"/> when output is a terminal and
+  /// <see cref="Table.RenderNatural"/> when <see cref="IConsole.IsOutputRedirected"/> is true.
+  /// </remarks>
   public static void WriteTable(Table table)
   {
     ArgumentNullException.ThrowIfNull(table);
-
-    string[] lines = table.Render(WindowWidth);
-    foreach (string line in lines)
-    {
-      _ = Instance.WriteLine(line);
-    }
+    _ = Instance.WriteTable(table);
   }
 
   /// <summary>
@@ -78,15 +74,14 @@ public static partial class Terminal
   ///     ConsoleColor.White, ConsoleColor.DarkBlue);
   /// </code>
   /// </example>
+  /// <remarks>
+  /// Uses <see cref="ITerminal.WindowWidth"/> when output is a terminal and
+  /// <see cref="Table.RenderNatural"/> when <see cref="IConsole.IsOutputRedirected"/> is true.
+  /// </remarks>
   public static void WriteTable(Action<TableBuilder> configure, ConsoleColor? foregroundColor = null, ConsoleColor? backgroundColor = null)
   {
     ArgumentNullException.ThrowIfNull(configure);
-
-    TableBuilder builder = new();
-    configure(builder);
-
-    Table table = builder.Build();
-    WriteTable(table, foregroundColor, backgroundColor);
+    _ = Instance.WriteTable(configure, foregroundColor, backgroundColor);
   }
 
   /// <summary>
@@ -110,31 +105,13 @@ public static partial class Terminal
   /// is <c>true</c>; otherwise the text is written plain (honoring NO_COLOR and redirected output).
   /// The color prefix is re-applied after any embedded SGR reset (from border colors or styled
   /// cells) so the requested colors are not cancelled mid-line.
+  /// Uses <see cref="ITerminal.WindowWidth"/> when output is a terminal and
+  /// <see cref="Table.RenderNatural"/> when <see cref="IConsole.IsOutputRedirected"/> is true.
   /// </remarks>
   public static void WriteTable(Table table, ConsoleColor? foregroundColor = null, ConsoleColor? backgroundColor = null)
   {
     ArgumentNullException.ThrowIfNull(table);
-
-    bool useColor = (foregroundColor.HasValue || backgroundColor.HasValue) && Instance.SupportsColor;
-    string colorPrefix = useColor
-      ? (foregroundColor.HasValue ? AnsiColors.GetForeground(foregroundColor.Value) : "") +
-        (backgroundColor.HasValue ? AnsiColors.GetBackground(backgroundColor.Value) : "")
-      : "";
-    string[] lines = table.Render(WindowWidth);
-    foreach (string line in lines)
-    {
-      if (useColor)
-      {
-        string coloredLine = colorPrefix +
-                             line.Replace(AnsiColors.Reset, AnsiColors.Reset + colorPrefix, StringComparison.Ordinal) +
-                             AnsiColors.Reset;
-        _ = Instance.WriteLine(coloredLine);
-      }
-      else
-      {
-        _ = Instance.WriteLine(line);
-      }
-    }
+    _ = Instance.WriteTable(table, foregroundColor, backgroundColor);
   }
 
   /// <summary>
