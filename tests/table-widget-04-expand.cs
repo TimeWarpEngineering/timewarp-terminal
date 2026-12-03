@@ -151,6 +151,50 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetExpand
 
       await Task.CompletedTask;
     }
+
+    public static async Task Should_give_extra_expand_cells_to_the_left_columns()
+    {
+      // Width 23, three one-cell columns. Overhead is 10, surplus is 10: 5, 4, 4.
+      Table table = new TableBuilder()
+        .AddColumn("A")
+        .AddColumn("B")
+        .AddColumn("C")
+        .AddRow("1", "2", "3")
+        .Expand()
+        .Build();
+
+      string[] lines = table.Render(23);
+
+      TimeWarp.Terminal.AnsiStringUtils.GetVisibleLength(lines[0]).ShouldBe(23);
+      int[] widths = BorderContentWidths(lines[0]);
+      widths.Length.ShouldBe(3);
+      widths[0].ShouldBe(5);
+      widths[1].ShouldBe(4);
+      widths[2].ShouldBe(4);
+
+      await Task.CompletedTask;
+    }
+
+    private static int[] BorderContentWidths(string borderLine)
+    {
+      string plain = TimeWarp.Terminal.AnsiStringUtils.StripAnsiCodes(borderLine);
+      List<int> widths = [];
+      int segment = 0;
+      for (int i = 1; i < plain.Length - 1; i++)
+      {
+        if (plain[i] == '┬')
+        {
+          widths.Add(segment - 2);
+          segment = 0;
+          continue;
+        }
+
+        segment++;
+      }
+
+      widths.Add(segment - 2);
+      return [.. widths];
+    }
   }
 
 } // namespace TimeWarp.Terminal.Tests.Core.TableWidgetExpand

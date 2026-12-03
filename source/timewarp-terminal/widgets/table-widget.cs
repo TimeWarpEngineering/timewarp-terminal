@@ -14,7 +14,9 @@ namespace TimeWarp.Terminal;
 // character U+2026 (one terminal column). Cuts are grapheme-aware and never
 // split a wide (two-column) grapheme; a straddling grapheme is dropped and AlignCell pads the
 // shortfall.
-// Width measurement and row rendering live in table-widget.layout.cs (same type).
+// Width measurement lives in table-widget.widths.cs. Row rendering lives in table-widget.layout.cs.
+// A column with DropPriority is omitted from a render that cannot fit its natural width.
+// Columns and Rows stay intact.
 #endregion
 
 /// <summary>
@@ -173,7 +175,11 @@ public sealed partial class Table
       return [];
     }
 
-    int[] columnWidths = CalculateColumnWidths(terminalWidth);
+    (int[] columnWidths, bool anyVisible) = CalculateColumnWidths(terminalWidth);
+    if (!anyVisible)
+    {
+      return [];
+    }
 
     if (Border == BorderStyle.None)
     {

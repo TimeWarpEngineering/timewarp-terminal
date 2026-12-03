@@ -226,6 +226,98 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
 
       await Task.CompletedTask;
     }
+
+    public static async Task Should_share_remaining_space_from_the_grow_floor()
+    {
+      // Two Grow columns with unequal content share from the floor, not from the natural width.
+      // At width 80 the floors are 2 and 2, the surplus is 69, and the extra cell goes left: 37 and 36.
+      TableColumn left = new("A") { Grow = true };
+      TableColumn right = new("B") { Grow = true };
+      Table table = new TableBuilder()
+        .AddColumn(left)
+        .AddColumn(right)
+        .AddRow("a", new string('b', 30))
+        .Build();
+
+      string[] lines = table.Render(80);
+
+      AnsiStringUtils.GetVisibleLength(lines[0]).ShouldBe(80);
+      int[] widths = BorderContentWidths(lines[0]);
+      widths.Length.ShouldBe(2);
+      widths[0].ShouldBe(37);
+      widths[1].ShouldBe(36);
+
+      await Task.CompletedTask;
+    }
+
+    public static async Task Should_keep_grow_no_shrink_column_at_natural_width_beside_a_wide_neighbor()
+    {
+      // Name grows and does not shrink. Its content is 30 cells. Desc is shrinkable and 100 cells.
+      // Width 67 leaves 60 cells. Name stays at 30 while Desc, still above its floor of 2, takes 30.
+      TableColumn name = new("Name") { Grow = true, Shrink = false };
+      Table table = new TableBuilder()
+        .AddColumn(name)
+        .AddColumn("Desc")
+        .AddRow(new string('n', 30), new string('d', 100))
+        .Build();
+
+      string[] lines = table.Render(67);
+
+      AnsiStringUtils.GetVisibleLength(lines[0]).ShouldBe(67);
+      int[] widths = BorderContentWidths(lines[0]);
+      widths.Length.ShouldBe(2);
+      widths[0].ShouldBe(30);
+      widths[1].ShouldBe(30);
+      string plain = AnsiStringUtils.StripAnsiCodes(lines[3]);
+      plain.ShouldContain(new string('n', 30));
+      plain.ShouldNotContain(new string('d', 100));
+
+      await Task.CompletedTask;
+    }
+
+    public static async Task Should_keep_the_even_grow_split_when_no_shrink_natural_width_fits_in_the_share()
+    {
+      // The wider column grows and does not shrink. Its 30 cells fit inside the even share,
+      // so the basis stays at the floor and width 80 is still 37 and 36.
+      TableColumn left = new("A") { Grow = true };
+      TableColumn right = new("B") { Grow = true, Shrink = false };
+      Table table = new TableBuilder()
+        .AddColumn(left)
+        .AddColumn(right)
+        .AddRow("a", new string('b', 30))
+        .Build();
+
+      string[] lines = table.Render(80);
+
+      AnsiStringUtils.GetVisibleLength(lines[0]).ShouldBe(80);
+      int[] widths = BorderContentWidths(lines[0]);
+      widths.Length.ShouldBe(2);
+      widths[0].ShouldBe(37);
+      widths[1].ShouldBe(36);
+
+      await Task.CompletedTask;
+    }
+
+    private static int[] BorderContentWidths(string borderLine)
+    {
+      string plain = AnsiStringUtils.StripAnsiCodes(borderLine);
+      List<int> widths = [];
+      int segment = 0;
+      for (int i = 1; i < plain.Length - 1; i++)
+      {
+        if (plain[i] == '┬')
+        {
+          widths.Add(segment - 2);
+          segment = 0;
+          continue;
+        }
+
+        segment++;
+      }
+
+      widths.Add(segment - 2);
+      return [.. widths];
+    }
   }
 
 } // namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
