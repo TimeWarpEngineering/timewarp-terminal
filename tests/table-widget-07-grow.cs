@@ -226,6 +226,50 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
 
       await Task.CompletedTask;
     }
+
+    public static async Task Should_share_remaining_space_from_the_grow_floor()
+    {
+      // Two Grow columns with unequal content share from the floor, not from the natural width.
+      // At width 80 the floors are 2 and 2, the surplus is 69, and the extra cell goes left: 37 and 36.
+      TableColumn left = new("A") { Grow = true };
+      TableColumn right = new("B") { Grow = true };
+      Table table = new TableBuilder()
+        .AddColumn(left)
+        .AddColumn(right)
+        .AddRow("a", new string('b', 30))
+        .Build();
+
+      string[] lines = table.Render(80);
+
+      AnsiStringUtils.GetVisibleLength(lines[0]).ShouldBe(80);
+      int[] widths = BorderContentWidths(lines[0]);
+      widths.Length.ShouldBe(2);
+      widths[0].ShouldBe(37);
+      widths[1].ShouldBe(36);
+
+      await Task.CompletedTask;
+    }
+
+    private static int[] BorderContentWidths(string borderLine)
+    {
+      string plain = AnsiStringUtils.StripAnsiCodes(borderLine);
+      List<int> widths = [];
+      int segment = 0;
+      for (int i = 1; i < plain.Length - 1; i++)
+      {
+        if (plain[i] == '┬')
+        {
+          widths.Add(segment - 2);
+          segment = 0;
+          continue;
+        }
+
+        segment++;
+      }
+
+      widths.Add(segment - 2);
+      return [.. widths];
+    }
   }
 
 } // namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow

@@ -323,9 +323,11 @@ terminal.WriteTable(table);
 
 **TruncateMode:** `End` (default), `Start`, `Middle`
 
-**Shrink:** `true` (default). `false` keeps the column at its natural width, capped by `MaxWidth`. When every remaining column is `Shrink = false` and none can be dropped, the table shrinks them anyway so the render stays within the terminal width.
+**Grow:** `false` (default). `true` shares the remaining cells evenly from the column's floor (the larger of the default minimum and `MinWidth`). Extra cells go to the columns on the left. A growing column stays at that floor while other columns shrink, and it narrows below the floor only when those floors do not fit.
 
-**DropPriority:** `null` (default) is never dropped. When the table is wider than the terminal, columns with a priority are removed whole before anything is truncated: the highest value goes first, and equal values remove the rightmost column. A dropped column is absent from that render and returns when the terminal is wide enough. `Columns` and `Rows` keep every column and cell.
+**Shrink:** `true` (default). `false` keeps the column at its natural width, capped by `MaxWidth`, while a shrinkable column can still narrow to its floor. When the row is still too wide, shrinkable columns stay at their floors and the no-shrink columns shrink. When the floors alone do not fit, every remaining column shrinks, and none goes below one cell. When one cell per remaining column does not fit, or the border and padding alone are wider than the terminal, the table renders no lines.
+
+**DropPriority:** `null` (default) is never dropped. When the table is wider than the terminal, columns with a priority are removed whole before anything is truncated: the highest value goes first, and equal values remove the rightmost column. Dropping stops while one column remains, and that column shrinks to the terminal. A dropped column is absent from that render and returns when the terminal is wide enough. `Columns` and `Rows` keep every column and cell.
 
 ```csharp
 .AddColumn(new TableColumn("Package") { Shrink = false })

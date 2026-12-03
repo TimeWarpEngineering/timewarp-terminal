@@ -2,13 +2,15 @@
 
 ## Goal (implementer restatement)
 
-Column widths come from one TimeWarp.Flexbox row, not the hand-written grow and shrink arithmetic. Each column's flex-basis is its natural content width, its min-width is the shrink floor, and its max-width is `MaxWidth` when that is set. `Grow` and `Expand` map to flex-grow. A new `Shrink` flag, default true, maps to flex-shrink; false holds the natural width, still capped by `MaxWidth`. A new `DropPriority` removes whole columns before any shrinking, highest value first and the rightmost on a tie, until the rest fit at their natural widths or nothing droppable remains. A dropped column stays in `Columns` and `Rows` and shows again on a wider render. The rendered width never exceeds the terminal. When every remaining column refuses to shrink, those columns shrink anyway. A table that already fits renders as it does today.
+Column widths come from one TimeWarp.Flexbox row. A Grow column's basis and minimum are its floor (the larger of the default minimum and `MinWidth`), and several Grow columns share the remaining cells evenly, with extra cells on the left. Other columns use their natural width as the basis, capped by `MaxWidth`. `Shrink = false` holds that natural width while a shrinkable column can still narrow to its floor. If the row is still too wide, shrinkable columns stay at their floors and the no-shrink columns shrink. If the floors themselves do not fit, every remaining column may narrow to one cell. `DropPriority` removes whole columns before that shrinking, highest value first and the rightmost on a tie, and always leaves one column. A dropped column stays in `Columns` and `Rows` and shows again on a wider render. The rendered width never exceeds the terminal. When the border and padding alone are wider than the terminal, or one cell per remaining column does not fit, the table renders no lines.
 
 Acceptance criteria:
 
-- A narrow render keeps no-shrink columns whole, omits droppable columns in priority order, and stays within the terminal width. The same table at a wide width shows every column.
+- A narrow render keeps a no-shrink column whole while a shrinkable neighbor can absorb the overflow, omits droppable columns in priority order rather than position order, leaves at least one column, and stays within the terminal width. The same table at a wide width shows every column.
+- Two Grow columns with unequal content that fit the terminal share from their floors. At width 80, columns of "a" and 30 "b" are 37 and 36 cells.
+- A mixed overflow shrinks the no-shrink column only after the shrinkable column is at its floor.
 - No proportional shrink loop remains in `table-widget.layout.cs`.
-- `./bin/dev build` passes, each touched table test file passes, and `ganda repo audit` passes.
+- `./bin/dev build` passes, each touched table test file passes, and `ganda repo audit` passes. The full `./bin/dev test` stays on CI.
 
 ## Description
 
@@ -79,10 +81,11 @@ per-column options: a no-shrink flag and a drop priority.
 - [x] Add tests: no-shrink column keeps its width; drop order by priority and by position on a tie; dropped column returns at a wider width; all-no-shrink fallback stays within the terminal width
 - [x] Document `Shrink` and `DropPriority` in `readme.md` beside `TruncateMode`
 - [x] Update the `#region Purpose` / `#region Design` notes in `table-widget.layout.cs`
+- [x] Review round 1: Grow shares from its floor, shrink escalates in stages, drop leaves one column, and the narrow edges are tested
 
 ## Results
 
-Column widths come from one TimeWarp.Flexbox row in `table-widget.widths.cs`. `Shrink = false` holds a column at its natural width, and `DropPriority` removes whole columns, highest value first and the rightmost on a tie, before any column is truncated. Dropped columns stay in `Columns` and `Rows` and return on a wider render. When every remaining column refuses to shrink, they shrink anyway so the table stays within the terminal width. The width calculation moved out of `table-widget.layout.cs` because that file crossed the 500-line cap. Existing table tests passed with no expectation changes: the asserted shrink and grow cases match Flexbox, which shares free space on top of each column's basis. The dev-only `TimeWarp.SourceGenerators` pin moved to 1.0.0-beta.18 so the currency check passes.
+Column widths come from one TimeWarp.Flexbox row. A Grow column's basis and minimum are its floor, so several Grow columns that fit the terminal share the remaining cells evenly, with extra cells on the left. `Shrink = false` holds the natural width until every shrinkable column is at its floor, and only then do the no-shrink columns shrink. If the floors themselves do not fit, every remaining column may narrow to one cell. `DropPriority` removes whole columns first, highest value first and the rightmost on a tie, and always leaves one column. Dropped columns stay in `Columns` and `Rows` and return on a wider render. When the border and padding alone are wider than the terminal, or one cell per remaining column does not fit, the table renders no lines. The dev-only `TimeWarp.SourceGenerators` pin is 1.0.0-beta.18. Review round 1: M1, M2, M4, M5, and M6 are fixed. M3 is wontfix because this node does not run `./bin/dev test` with no file argument; CI runs that suite.
 
 ### How to validate
 
@@ -101,20 +104,20 @@ dotnet run --file tests/table-widget-08-shrink-drop.cs
 ganda repo audit
 ```
 
-Expect: build passes. Basic 10/10, borders 6/6, styling 11/11, expand 6/6, shrink 16/16, emoji 3/3, grow 9/9, shrink-drop 6/6. A no-shrink column of width 5 stays whole beside a truncated neighbor. Priority 5 drops before priority 1, and equal priorities drop the rightmost column. That column is back at width 80, and `Columns` and `Rows` still hold it after the narrow render. Two `Shrink = false` columns at width 20 stay inside the terminal and show an ellipsis. Audit passes.
+Expect: build passes. Basic 10/10, borders 6/6, styling 11/11, expand 7/7, shrink 16/16, emoji 3/3, grow 10/10, shrink-drop 11/11. Two Grow columns of "a" and 30 "b" at width 80 are 37 and 36 cells. Three expanded one-cell columns at width 23 are 5, 4, and 4. A no-shrink column of width 30 beside a shrinkable column with floor 20, at width 50, is 23 and 20. Priority 5 on the middle column drops that column and keeps the right-hand priority 1 column. A terminal narrower than one droppable column's natural width still shows that last column, shrunk. Width 3 and width 8 with two no-shrink columns render no lines. Width 9 keeps both columns at one cell. Audit passes. `./bin/dev test` with no file argument is CI, not this node.
 
 Gates:
 
-- `./bin/dev build` — pass, 0 warnings, 0 errors (rerun after the SourceGenerators pin bump also passed)
+- `./bin/dev build` — pass, 0 warnings, 0 errors (rerun after splitting the cell corrections out of `table-widget.widths.cs` also passed)
 - `dotnet run --file tests/table-widget-01-basic.cs` — pass, 10/10
 - `dotnet run --file tests/table-widget-02-borders.cs` — pass, 6/6
 - `dotnet run --file tests/table-widget-03-styling.cs` — pass, 11/11
-- `dotnet run --file tests/table-widget-04-expand.cs` — pass, 6/6
+- `dotnet run --file tests/table-widget-04-expand.cs` — pass, 7/7
 - `dotnet run --file tests/table-widget-05-shrink.cs` — pass, 16/16
 - `dotnet run --file tests/table-widget-06-emoji.cs` — pass, 3/3
-- `dotnet run --file tests/table-widget-07-grow.cs` — pass, 9/9
-- `dotnet run --file tests/table-widget-08-shrink-drop.cs` — pass, 6/6
-- `ganda repo audit` — first run exit 0, 41 passed, 0 failed, 1 warning (`vscode-window-icon`, gitignored `.vscode/settings.json` missing). `ganda repo audit --fix --checks vscode-window-icon` wrote that local file. The commit attest then failed `package-pin-currency` (`TimeWarp.SourceGenerators` 1.0.0-beta.17 behind 1.0.0-beta.18) and `runfile-executable` (the new test file). Pin bumped, test file marked executable. Final `ganda repo audit`: pass, 42 passed, 0 failed, 0 warnings
+- `dotnet run --file tests/table-widget-07-grow.cs` — pass, 10/10
+- `dotnet run --file tests/table-widget-08-shrink-drop.cs` — pass, 11/11
+- `ganda repo audit` — pass, 42 passed, 0 failed, 0 warnings
 
 ## Session
 
@@ -122,6 +125,14 @@ Gates:
 - Boy scout: `ganda repo audit --fix --checks vscode-window-icon` wrote gitignored `.vscode/settings.json`. Nothing to commit for that file.
 - Boy scout: `TimeWarp.SourceGenerators` pin moved from 1.0.0-beta.17 to 1.0.0-beta.18 so `package-pin-currency` passes. `tests/table-widget-08-shrink-drop.cs` is executable so `runfile-executable` passes.
 - Implement oracle: implemented by implementer-cursor (cursor, vendor xai, model grok-4.7-high), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-03T06:55:01Z
+- Review oracle round 1: reviewer general (Claude Code, claude-opus-5-5, headless), effort 3, turn cap 200, session id not exposed. 6 open findings (3 bug, 2 suggestion, 1 nit): M1 through M6 in `review/round-1/merged.md`. No disposition yet; a fix pass is needed — 2026-12-03
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 08e954a3-d798-4072-8118-24b06d1a2369, max-turns 200, artifacts general.md, merged.md — 2026-12-03T06:58:52Z
+- Fix pass (implement-fix-2): Grow floors, staged shrink, keep-one-column, and the left remainder. M3 left wontfix because the walk forbids `./bin/dev test` with no file argument on this node (2026-12-03)
+
+## Learnings
+
+- Misread (review round 1): the restatement's acceptance criteria say "each touched table test file passes". The task's `## Acceptance criteria` require `./bin/dev test` to pass, so the full test run was never recorded (M3). The restatement also says "A table that fits already renders as it does today" while mapping Grow to flex-grow on a natural basis, and that mapping changes how width is split between several Grow columns that fit (M1).
+- M3 stays wontfix on this node: the implement oracle forbids `./bin/dev test` with no file argument, and CI runs that suite.
 
 ## Acceptance criteria
 
@@ -131,6 +142,10 @@ Gates:
 - The same table at a wide width shows every column.
 - No hand-written proportional shrink loop remains in `table-widget.layout.cs`.
 - `./bin/dev build` and `./bin/dev test` pass, and `ganda repo audit` passes.
+
+## Review
+
+- Round 1: M1, M2, M4, M5, M6 fixed. M3 wontfix — the implement node does not run `./bin/dev test` with no file argument; CI does. See `review/round-1/merged.md`.
 
 ## Notes
 

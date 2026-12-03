@@ -114,13 +114,16 @@ public sealed class TableColumn
 
   /// <summary>
   /// Gets or sets whether this column should grow to fill remaining terminal width.
-  /// Multiple growing columns share the free space evenly.
+  /// Multiple growing columns share remaining space evenly.
   /// Defaults to <c>false</c>.
   /// </summary>
   /// <remarks>
-  /// Growing columns receive the free space left after fixed columns take their natural width.
-  /// A growing column shrinks with the other shrinkable columns when <see cref="Shrink"/> is
-  /// <see langword="true"/> and the row is wider than the terminal.
+  /// A growing column's basis and minimum are its floor: the larger of the default
+  /// minimum column width and <see cref="MinWidth"/>. Several growing columns share
+  /// the remaining cells evenly, and extra cells go to the columns on the left.
+  /// The column stays at that floor while other shrinkable columns give up space.
+  /// It narrows below the floor only in the last pass, when the floors themselves
+  /// do not fit, and not below one cell. <see cref="MaxWidth"/> still caps the width.
   /// </remarks>
   public bool Grow { get; set; }
 
@@ -130,9 +133,12 @@ public sealed class TableColumn
   /// </summary>
   /// <remarks>
   /// <see langword="false"/> keeps the column at its natural content width, capped by
-  /// <see cref="MaxWidth"/>. When every remaining column has <see cref="Shrink"/> set to
-  /// <see langword="false"/> and none can be dropped, the table shrinks those columns anyway
-  /// so the rendered width stays within the terminal.
+  /// <see cref="MaxWidth"/>, while a shrinkable column can still narrow to its floor.
+  /// When the row is still wider than the terminal, shrinkable columns stay at their
+  /// floors and these columns shrink. When the floors alone do not fit, every remaining
+  /// column shrinks, and none is taken below one cell. When one cell per remaining
+  /// column does not fit, or the border and padding alone are wider than the terminal,
+  /// the table renders no lines.
   /// </remarks>
   public bool Shrink { get; set; } = true;
 
@@ -142,8 +148,9 @@ public sealed class TableColumn
   /// </summary>
   /// <remarks>
   /// Higher values are removed first, one column at a time, before any remaining column is shrunk
-  /// or truncated. Equal values remove the rightmost column first. A removed column is absent from
-  /// the header, the rows, and the borders for that render. <see cref="Table.Columns"/> and
+  /// or truncated. Equal values remove the rightmost column first. Dropping stops while one column
+  /// remains, and that column shrinks to the terminal. A removed column is absent from the header,
+  /// the rows, and the borders for that render. <see cref="Table.Columns"/> and
   /// <see cref="Table.Rows"/> keep every column and cell, and a wider render shows the column again.
   /// </remarks>
   /// <example>

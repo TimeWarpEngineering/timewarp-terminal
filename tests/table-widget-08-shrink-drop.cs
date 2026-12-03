@@ -43,15 +43,16 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
     public static async Task Should_drop_highest_priority_first()
     {
       // Arrange - each column is 10 wide. Three columns need 40; 28 fits two (27) and not three.
-      Table table = PriorityTable(dropB: 1, dropC: 5);
+      // The higher priority is the middle column, so a rightmost-first rule would keep it.
+      Table table = PriorityTable(dropB: 5, dropC: 1);
 
       // Act
       string header = Header(table.Render(28));
 
       // Assert - priority 5 leaves before priority 1.
       header.ShouldContain("AAAAAAAAAA");
-      header.ShouldContain("BBBBBBBBBB");
-      header.ShouldNotContain("CCCCCCCCCC");
+      header.ShouldNotContain("BBBBBBBBBB");
+      header.ShouldContain("CCCCCCCCCC");
 
       await Task.CompletedTask;
     }
@@ -157,6 +158,127 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
       table.Rows[0][3].ShouldBe("ExtraExtra");
 
       await Task.CompletedTask;
+    }
+
+    public static async Task Should_shrink_the_no_shrink_column_only_after_the_floor_is_held()
+    {
+      // Id is no-shrink and 30 wide. Desc may shrink and its floor is 20. Width 50 leaves 43 for cells.
+      // Desc stays at 20 and Id takes the other 23, instead of both being squeezed by their basis.
+      Table table = new TableBuilder()
+        .AddColumn(new TableColumn("Id") { Shrink = false })
+        .AddColumn(new TableColumn("Desc") { MinWidth = 20 })
+        .AddRow(new string('i', 30), new string('d', 100))
+        .Build();
+
+      string[] lines = table.Render(50);
+
+      AnsiStringUtils.GetVisibleLength(lines[0]).ShouldBe(50);
+      int[] widths = BorderContentWidths(lines[0]);
+      widths.Length.ShouldBe(2);
+      widths[0].ShouldBe(23);
+      widths[1].ShouldBe(20);
+      string plain = AnsiStringUtils.StripAnsiCodes(lines[3]);
+      plain.ShouldContain(new string('i', 22) + "…");
+      plain.ShouldNotContain(new string('i', 30));
+      plain.ShouldNotContain(new string('d', 100));
+
+      await Task.CompletedTask;
+    }
+
+    public static async Task Should_keep_one_column_when_every_column_is_droppable()
+    {
+      // Each column is 10 wide. Width 10 cannot fit one column at its natural width (14 with chrome).
+      // The higher priority leaves, and the remaining column shrinks into the terminal.
+      Table table = new TableBuilder()
+        .AddColumn(new TableColumn("AAAAAAAAAA") { DropPriority = 1 })
+        .AddColumn(new TableColumn("BBBBBBBBBB") { DropPriority = 5 })
+        .AddRow("AAAAAAAAAA", "BBBBBBBBBB")
+        .Build();
+
+      string[] lines = table.Render(10);
+
+      AnsiStringUtils.GetVisibleLength(lines[0]).ShouldBe(10);
+      string header = Header(lines);
+      header.ShouldContain("AAAAA");
+      header.ShouldNotContain("BBBBBBBBBB");
+      table.Columns.Count.ShouldBe(2);
+      table.Rows[0][1].ShouldBe("BBBBBBBBBB");
+
+      await Task.CompletedTask;
+    }
+
+    public static async Task Should_render_nothing_when_chrome_exceeds_the_terminal()
+    {
+      Table table = new TableBuilder()
+        .AddColumn("Name")
+        .AddRow("A")
+        .Build();
+
+      string[] lines = table.Render(3);
+
+      lines.Length.ShouldBe(0);
+      table.Columns.Count.ShouldBe(1);
+
+      await Task.CompletedTask;
+    }
+
+    public static async Task Should_render_nothing_when_one_cell_per_column_does_not_fit()
+    {
+      // Two bordered columns need 9 cells for one content cell each. Width 8 cannot.
+      Table table = new TableBuilder()
+        .AddColumn(new TableColumn("LeftCol") { Shrink = false })
+        .AddColumn(new TableColumn("RightCol") { Shrink = false })
+        .AddRow(new string('a', 30), new string('b', 30))
+        .Build();
+
+      string[] lines = table.Render(8);
+
+      lines.Length.ShouldBe(0);
+      table.Rows[0][0].ShouldBe(new string('a', 30));
+
+      await Task.CompletedTask;
+    }
+
+    public static async Task Should_keep_every_non_droppable_column_at_least_one_cell()
+    {
+      // Width 9 is exactly two one-cell columns plus chrome. Neither column is omitted.
+      Table table = new TableBuilder()
+        .AddColumn(new TableColumn("LeftCol") { Shrink = false })
+        .AddColumn(new TableColumn("RightCol") { Shrink = false })
+        .AddRow(new string('a', 30), new string('b', 30))
+        .Build();
+
+      string[] lines = table.Render(9);
+
+      AnsiStringUtils.GetVisibleLength(lines[0]).ShouldBe(9);
+      lines[0].Count(static c => c == '┬').ShouldBe(1);
+      int[] widths = BorderContentWidths(lines[0]);
+      widths.Length.ShouldBe(2);
+      widths[0].ShouldBe(1);
+      widths[1].ShouldBe(1);
+
+      await Task.CompletedTask;
+    }
+
+    private static int[] BorderContentWidths(string borderLine)
+    {
+      string plain = AnsiStringUtils.StripAnsiCodes(borderLine);
+      List<int> widths = [];
+      int segment = 0;
+      for (int i = 1; i < plain.Length - 1; i++)
+      {
+        if (plain[i] == '┬')
+        {
+          widths.Add(segment - 2);
+          segment = 0;
+          continue;
+        }
+
+        segment++;
+      }
+
+      widths.Add(segment - 2);
+      return [.. widths];
     }
 
     private static Table PriorityTable(int dropB, int dropC)
