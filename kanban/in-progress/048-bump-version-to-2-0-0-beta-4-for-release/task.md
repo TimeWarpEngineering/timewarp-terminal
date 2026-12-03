@@ -28,6 +28,10 @@ not tag or publish.
 
 - `./bin/dev check-version` reports source `2.0.0-beta.4`, latest NuGet `2.0.0-beta.3`, and that the version is safe to release.
 
+## Review
+
+- Round 1: Done
+
 ## Notes
 
 - why: Steven 2026-12-03 "release", after 040 and 047 merged
@@ -46,6 +50,8 @@ Acceptance: `./bin/dev check-version` reports source `2.0.0-beta.4`, latest NuGe
 - Merged `origin/master` (`2e01fb6`, land kanban 048) before the bump so the bump commit is the tip. The two trees matched; the merge only joins history.
 - `ganda repo audit` first reported one advisory warning: `vscode-window-icon`, because `.vscode/settings.json` is missing. `ganda repo audit --fix` wrote that file. `.gitignore` ignores `.vscode/*`, so the file stays untracked, same as task 046. The post-fix audit passed with 0 warnings.
 - Implement oracle: implemented by implementer-cursor (cursor, vendor xai, model grok-4.7-high), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-03T02:56:19Z
+- Review oracle: Claude Opus 5.5 (claude-opus-5-5), effort 1, general reviewer, round 1. Disposition clean, 0 findings. Session id not exposed (2026-12-03).
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 8dc124ce-769a-4f35-adcd-c014d8a243d1, max-turns 80, artifacts general.md, merged.md, disposition.md — 2026-12-03T02:57:14Z
 
 ## Results
 
@@ -70,3 +76,10 @@ rg '<Version>' source/Directory.Build.props
 - `ganda repo audit`: exit 0 (41 passed, 0 failed, 1 warning: `vscode-window-icon`, `.vscode/settings.json` missing). `ganda repo audit --fix` wrote that gitignored file and did not change a tracked file. The audit then exited 0 with 42 passed, 0 failed, 0 warnings while the untracked file is on disk. A clean checkout still has the advisory warning.
 
 **Not in scope:** tagging and NuGet publish. `dev release` runs from a clean origin-home master after this merges and master CI is green.
+
+### Review
+
+- Rounds: 1. Effort 1, roster: general.
+- Final counts: bug 0, suggestion 0, nit 0 (0 open, 0 fixed, 0 wontfix).
+- Disposition: **clean**. No wontfix entries and no escalations.
+- Paths: `review/review-framework.md`, `review/round-1/general.md`, `review/round-1/merged.md`, `review/disposition.md`.
