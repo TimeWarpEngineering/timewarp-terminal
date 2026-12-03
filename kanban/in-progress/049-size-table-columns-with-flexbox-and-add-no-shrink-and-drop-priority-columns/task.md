@@ -82,7 +82,7 @@ per-column options: a no-shrink flag and a drop priority.
 
 ## Results
 
-Column widths come from one TimeWarp.Flexbox row in `table-widget.widths.cs`. `Shrink = false` holds a column at its natural width, and `DropPriority` removes whole columns, highest value first and the rightmost on a tie, before any column is truncated. Dropped columns stay in `Columns` and `Rows` and return on a wider render. When every remaining column refuses to shrink, they shrink anyway so the table stays within the terminal width. The width calculation moved out of `table-widget.layout.cs` because that file crossed the 500-line cap. Existing table tests passed with no expectation changes: the asserted shrink and grow cases match Flexbox, which shares free space on top of each column's basis.
+Column widths come from one TimeWarp.Flexbox row in `table-widget.widths.cs`. `Shrink = false` holds a column at its natural width, and `DropPriority` removes whole columns, highest value first and the rightmost on a tie, before any column is truncated. Dropped columns stay in `Columns` and `Rows` and return on a wider render. When every remaining column refuses to shrink, they shrink anyway so the table stays within the terminal width. The width calculation moved out of `table-widget.layout.cs` because that file crossed the 500-line cap. Existing table tests passed with no expectation changes: the asserted shrink and grow cases match Flexbox, which shares free space on top of each column's basis. The dev-only `TimeWarp.SourceGenerators` pin moved to 1.0.0-beta.18 so the currency check passes.
 
 ### How to validate
 
@@ -105,7 +105,7 @@ Expect: build passes. Basic 10/10, borders 6/6, styling 11/11, expand 6/6, shrin
 
 Gates:
 
-- `./bin/dev build` — pass, 0 warnings, 0 errors
+- `./bin/dev build` — pass, 0 warnings, 0 errors (rerun after the SourceGenerators pin bump also passed)
 - `dotnet run --file tests/table-widget-01-basic.cs` — pass, 10/10
 - `dotnet run --file tests/table-widget-02-borders.cs` — pass, 6/6
 - `dotnet run --file tests/table-widget-03-styling.cs` — pass, 11/11
@@ -114,12 +114,13 @@ Gates:
 - `dotnet run --file tests/table-widget-06-emoji.cs` — pass, 3/3
 - `dotnet run --file tests/table-widget-07-grow.cs` — pass, 9/9
 - `dotnet run --file tests/table-widget-08-shrink-drop.cs` — pass, 6/6
-- `ganda repo audit` — first run exit 0, 41 passed, 0 failed, 1 warning (`vscode-window-icon`, gitignored `.vscode/settings.json` missing). `ganda repo audit --fix --checks vscode-window-icon` wrote that local file. Rerun: pass, 42 passed, 0 failed, 0 warnings
+- `ganda repo audit` — first run exit 0, 41 passed, 0 failed, 1 warning (`vscode-window-icon`, gitignored `.vscode/settings.json` missing). `ganda repo audit --fix --checks vscode-window-icon` wrote that local file. The commit attest then failed `package-pin-currency` (`TimeWarp.SourceGenerators` 1.0.0-beta.17 behind 1.0.0-beta.18) and `runfile-executable` (the new test file). Pin bumped, test file marked executable. Final `ganda repo audit`: pass, 42 passed, 0 failed, 0 warnings
 
 ## Session
 
 - Implementation: Flexbox column widths, Shrink, and DropPriority (2026-12-03)
-- Boy scout: `ganda repo audit --fix --checks vscode-window-icon` wrote gitignored `.vscode/settings.json`. Nothing to commit.
+- Boy scout: `ganda repo audit --fix --checks vscode-window-icon` wrote gitignored `.vscode/settings.json`. Nothing to commit for that file.
+- Boy scout: `TimeWarp.SourceGenerators` pin moved from 1.0.0-beta.17 to 1.0.0-beta.18 so `package-pin-currency` passes. `tests/table-widget-08-shrink-drop.cs` is executable so `runfile-executable` passes.
 
 ## Acceptance criteria
 
