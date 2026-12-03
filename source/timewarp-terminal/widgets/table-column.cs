@@ -67,7 +67,7 @@ public sealed class TableColumn
   /// <summary>
   /// Gets or sets the minimum width for the column.
   /// If set, the column will not shrink below this width when fitting to terminal width.
-  /// If null, defaults to 4 to allow for "..." truncation.
+  /// If null, defaults to 2 so a truncated cell can show one content column plus the ellipsis marker (U+2026).
   /// </summary>
   public int? MinWidth { get; set; }
 
@@ -97,10 +97,10 @@ public sealed class TableColumn
   /// <example>
   /// <code>
   /// // Show end of path (useful for file paths)
-  /// column.TruncateMode = TruncateMode.Start;  // "...timewarp-nuru/feature"
+  /// column.TruncateMode = TruncateMode.Start;  // "…timewarp-nuru/feature"
   ///
   /// // Show both start and end
-  /// column.TruncateMode = TruncateMode.Middle; // "/home/...feature"
+  /// column.TruncateMode = TruncateMode.Middle; // "/home/…feature"
   /// </code>
   /// </example>
   public TruncateMode TruncateMode { get; set; } = TruncateMode.End;

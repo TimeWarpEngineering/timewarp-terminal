@@ -54,9 +54,10 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrink
       int topLineWidth = TimeWarp.Terminal.AnsiStringUtils.GetVisibleLength(lines[0]);
       topLineWidth.ShouldBeLessThanOrEqualTo(40);
 
-      // The wider column B should be truncated with ellipsis
+      // The wider column B should be truncated with a single ellipsis
       string dataRow = lines[3];
-      dataRow.ShouldContain("...");
+      dataRow.ShouldContain("…");
+      dataRow.ShouldNotContain("...");
 
       await Task.CompletedTask;
     }
@@ -85,7 +86,7 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrink
       await Task.CompletedTask;
     }
 
-    public static async Task Should_use_default_min_width_of_4()
+    public static async Task Should_use_default_min_width_of_2()
     {
       // Arrange - table with many columns that would need extreme shrinking
       Table table = new TableBuilder()
@@ -95,12 +96,18 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrink
         .AddRow("Value 1", "Value 2", "Value 3")
         .Build();
 
-      // Act - render to very narrow terminal (30 chars)
-      string[] lines = table.Render(30);
+      // Act - 16 columns is the border overhead (10) plus three columns at the default floor of 2
+      string[] lines = table.Render(16);
 
-      // Assert - columns should shrink but not below 4 chars (shows "..." at minimum)
-      // The table may exceed width if min widths can't be satisfied, but it tried
-      lines.Length.ShouldBeGreaterThan(0);
+      // Assert - each column stops at one content character plus the marker
+      TimeWarp.Terminal.AnsiStringUtils.GetVisibleLength(lines[0]).ShouldBe(16);
+      string header = TimeWarp.Terminal.AnsiStringUtils.StripAnsiCodes(lines[1]);
+      header.ShouldContain("C…");
+      header.ShouldNotContain("Column");
+      header.ShouldNotContain("...");
+      string dataRow = TimeWarp.Terminal.AnsiStringUtils.StripAnsiCodes(lines[3]);
+      dataRow.ShouldContain("V…");
+      dataRow.ShouldNotContain("Value");
 
       await Task.CompletedTask;
     }
@@ -118,7 +125,8 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrink
 
       // Assert
       string dataRow = lines[3];
-      dataRow.ShouldContain("...");
+      dataRow.ShouldContain("…");
+      dataRow.ShouldNotContain("...");
       // Should not contain the full path
       dataRow.ShouldNotContain("feature");
 
@@ -143,6 +151,7 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrink
 
       // Content should not be truncated
       string dataRow = lines[3];
+      dataRow.ShouldNotContain("…");
       dataRow.ShouldNotContain("...");
 
       await Task.CompletedTask;
@@ -225,11 +234,13 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrink
       // Act
       string[] lines = table.Render(30);
 
-      // Assert - should show ellipsis at start, end of path visible
+      // Assert - one ellipsis at the start, end of path visible, visible width equals the column
       string dataRow = lines[3];
-      dataRow.ShouldContain("...");
-      dataRow.ShouldContain("nuru"); // End of path should be visible
-      dataRow.ShouldNotContain("/home"); // Start should be truncated
+      string plain = TimeWarp.Terminal.AnsiStringUtils.StripAnsiCodes(dataRow);
+      plain.ShouldContain("…ering/timewarp-nuru");
+      plain.ShouldNotContain("...");
+      plain.ShouldNotContain("/home");
+      TimeWarp.Terminal.AnsiStringUtils.GetVisibleLength(dataRow).ShouldBe(24);
 
       await Task.CompletedTask;
     }
@@ -250,11 +261,12 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrink
       // Act
       string[] lines = table.Render(30);
 
-      // Assert - should show ellipsis in middle, both start and end visible
+      // Assert - one ellipsis in the middle, both start and end visible, width equals the column
       string dataRow = lines[3];
-      dataRow.ShouldContain("...");
-      dataRow.ShouldContain("begin"); // Start should be visible
-      dataRow.ShouldContain("text"); // End should be visible
+      string plain = TimeWarp.Terminal.AnsiStringUtils.StripAnsiCodes(dataRow);
+      plain.ShouldContain("beginning-…d-of-text");
+      plain.ShouldNotContain("...");
+      TimeWarp.Terminal.AnsiStringUtils.GetVisibleLength(dataRow).ShouldBe(24);
 
       await Task.CompletedTask;
     }
@@ -270,11 +282,13 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrink
       // Act
       string[] lines = table.Render(30);
 
-      // Assert - should show ellipsis at end, start of path visible
+      // Assert - one ellipsis at the end, start of path visible, width equals the column
       string dataRow = lines[3];
-      dataRow.ShouldContain("...");
-      dataRow.ShouldContain("/home"); // Start should be visible
-      dataRow.ShouldNotContain("nuru"); // End should be truncated
+      string plain = TimeWarp.Terminal.AnsiStringUtils.StripAnsiCodes(dataRow);
+      plain.ShouldContain("/home/user/worktree…");
+      plain.ShouldNotContain("...");
+      plain.ShouldNotContain("nuru");
+      TimeWarp.Terminal.AnsiStringUtils.GetVisibleLength(dataRow).ShouldBe(24);
 
       await Task.CompletedTask;
     }
@@ -303,6 +317,76 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrink
       string dataRow = lines[3];
       // Path column should show the end (branch name) not the start
       dataRow.ShouldContain("feature-branch-name");
+
+      await Task.CompletedTask;
+    }
+
+    public static async Task Should_render_marker_alone_when_narrower_than_one_content_column()
+    {
+      // Arrange - width 1 cannot hold a content column plus the marker
+      Table table = new TableBuilder()
+        .AddColumn(new TableColumn("H") { MaxWidth = 1 })
+        .AddRow("TooLong")
+        .Build();
+
+      // Act
+      string[] lines = table.Render(20);
+      string plain = TimeWarp.Terminal.AnsiStringUtils.StripAnsiCodes(lines[3]);
+
+      // Assert - the marker alone, and the row is exactly that one column plus border chrome
+      plain.ShouldContain("…");
+      plain.ShouldNotContain("T");
+      plain.ShouldNotContain("...");
+      TimeWarp.Terminal.AnsiStringUtils.GetVisibleLength(lines[3]).ShouldBe(5);
+
+      await Task.CompletedTask;
+    }
+
+    public static async Task Should_keep_one_content_column_at_the_new_floor_for_each_mode()
+    {
+      // Arrange - width 2 is one content column plus the marker
+      Table endTable = new TableBuilder()
+        .AddColumn(new TableColumn("Hd") { MaxWidth = 2, TruncateMode = TruncateMode.End })
+        .AddRow("TooLong")
+        .Build();
+      Table startTable = new TableBuilder()
+        .AddColumn(new TableColumn("Hd") { MaxWidth = 2, TruncateMode = TruncateMode.Start })
+        .AddRow("TooLong")
+        .Build();
+      Table middleTable = new TableBuilder()
+        .AddColumn(new TableColumn("Hd") { MaxWidth = 2, TruncateMode = TruncateMode.Middle })
+        .AddRow("TooLong")
+        .Build();
+
+      // Act
+      string endPlain = TimeWarp.Terminal.AnsiStringUtils.StripAnsiCodes(endTable.Render(20)[3]);
+      string startPlain = TimeWarp.Terminal.AnsiStringUtils.StripAnsiCodes(startTable.Render(20)[3]);
+      string middlePlain = TimeWarp.Terminal.AnsiStringUtils.StripAnsiCodes(middleTable.Render(20)[3]);
+
+      // Assert - the extra middle column stays on the start half, so middle matches end at this width
+      endPlain.ShouldContain("T…");
+      startPlain.ShouldContain("…g");
+      middlePlain.ShouldContain("T…");
+      endPlain.ShouldNotContain("...");
+      TimeWarp.Terminal.AnsiStringUtils.GetVisibleLength(endTable.Render(20)[3]).ShouldBe(6);
+
+      await Task.CompletedTask;
+    }
+
+    public static async Task Should_leave_text_that_fits_unchanged()
+    {
+      // Arrange
+      Table table = new TableBuilder()
+        .AddColumn(new TableColumn("Hd") { MaxWidth = 2 })
+        .AddRow("AB")
+        .Build();
+
+      // Act
+      string plain = TimeWarp.Terminal.AnsiStringUtils.StripAnsiCodes(table.Render(20)[3]);
+
+      // Assert
+      plain.ShouldContain("AB");
+      plain.ShouldNotContain("…");
 
       await Task.CompletedTask;
     }

@@ -165,9 +165,9 @@ terminal
     .AddRow("Result", longText, longText, longText)
     .Border(BorderStyle.Rounded))
   .WriteLine()
-  .WriteLine("TruncateMode.End:    'long text...'  - Shows beginning (default)")
-  .WriteLine("TruncateMode.Start:  '...long text'  - Shows end (good for paths)")
-  .WriteLine("TruncateMode.Middle: 'long...text'   - Shows both ends")
+  .WriteLine("TruncateMode.End:    'long text…'  - Shows beginning (default)")
+  .WriteLine("TruncateMode.Start:  '…long text'  - Shows end (good for paths)")
+  .WriteLine("TruncateMode.Middle: 'long…text'   - Shows both ends")
   .WriteLine();
 
 // Example 12: Fluent chaining across Write methods
