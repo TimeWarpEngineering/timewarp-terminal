@@ -38,8 +38,10 @@ After it merges, the `push` event runs `workflow.yml` in merge mode:
 `clean → build → verify-samples → test`
 
 `GeneratePackageOnBuild` is set only for Release, in `source/Directory.Build.props`.
-The Release build (`ContinuousIntegrationBuild=true`) writes the nupkgs and
-snupkgs. A later Debug build, including the sample and test runfiles in the
+The Release build writes the nupkgs and snupkgs. `ContinuousIntegrationBuild`
+is set for that Release build when `GITHUB_ACTIONS` or `CI` is true
+(`source/Directory.Build.props`). A local `dev workflow` does not set it.
+A later Debug build, including the sample and test runfiles in the
 same job, does not pack again. The merge pipeline hashes every nupkg and
 snupkg after the build and fails if a later step changes them. On success,
 and only for a push to `master`, the job uploads `Packages-{run_number}` with

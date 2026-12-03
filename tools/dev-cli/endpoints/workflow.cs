@@ -14,6 +14,9 @@
 // Packing is Release-only. Samples and tests still build the source projects
 // in Debug, so the merge pipeline hashes every nupkg and snupkg after the
 // Release build and fails if a later step changes those bytes.
+// The Release build does not pass ContinuousIntegrationBuild. source/Directory.Build.props
+// sets it when GITHUB_ACTIONS or CI is true, so a local dev workflow leaves the
+// property unset and a GitHub Actions run still packs with deterministic paths.
 // workflow_dispatch maps to merge unless --mode release is passed. The workflow
 // file only passes that behind confirm=release.
 // The PR/merge pipeline starts with PullRequestBuildClassifier
@@ -131,7 +134,6 @@ public sealed partial class WorkflowCommand : ICommand<Unit>
       Terminal.WriteLine("\nStep 2/4: Build");
       exitCode = await DotNet.Build(Path.Combine(repoRoot, "timewarp-terminal.slnx"))
         .WithConfiguration("Release")
-        .WithProperty("ContinuousIntegrationBuild", "true")
         .WithWorkingDirectory(repoRoot)
         .RunAsync(cancellationToken);
       if (exitCode != 0)
