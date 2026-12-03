@@ -14,6 +14,15 @@
     <GeneratePackageOnBuild Condition="'$(Configuration)' == 'Release'">true</GeneratePackageOnBuild>
   </PropertyGroup>
 
+  <!-- Deterministic paths and SourceRevisionId for the Release pack.
+       GitHub Actions sets GITHUB_ACTIONS and CI. dev workflow does not pass
+       the property; a machine with neither variable leaves it unset.
+       Debug stays unset so sample and test builds do not adopt CI path maps. -->
+  <PropertyGroup Label="Deterministic CI builds">
+    <ContinuousIntegrationBuild Condition="'$(Configuration)' == 'Release' AND '$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+    <ContinuousIntegrationBuild Condition="'$(Configuration)' == 'Release' AND '$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
   <!-- Default package metadata (can be overridden in individual projects) -->
   <PropertyGroup Label="Package Metadata">
     <Version>2.0.0-beta.3</Version>
