@@ -89,6 +89,14 @@ per-column options: a no-shrink flag and a drop priority.
 
 Column widths come from one TimeWarp.Flexbox row. A Grow column's basis is its floor, so several Grow columns that fit the terminal share the remaining cells evenly, with extra cells on the left. Grow with `Shrink = false` keeps that floor basis and raises the minimum to the natural width, so the column stays at its natural width while a shrinkable neighbor is still above its floor. The even split is unchanged when that natural width fits inside the share. `Shrink = false` holds the natural width until every shrinkable column is at its floor, and only then do the no-shrink columns shrink to one cell. When the floors themselves do not fit, those no-shrink columns stay at one cell and only the shrinkable columns narrow below their floors, so a narrower terminal does not make a column wider. `DropPriority` removes whole columns first, highest value first and the rightmost on a tie, and always leaves one column. Dropped columns stay in `Columns` and `Rows` and return on a wider render. When the border and padding alone are wider than the terminal, or one cell per remaining column does not fit, the table renders no lines. The dev-only `TimeWarp.SourceGenerators` pin is 1.0.0-beta.18. Review round 1: M1, M2, M4, M5, and M6 are fixed. M3 is wontfix because this node does not run `./bin/dev test` with no file argument; CI runs that suite. Review round 2: M7 and M8 are fixed.
 
+### Review disposition
+
+- Rounds: 3, each with a single general reviewer (Claude Code, claude-opus-5-5). Effort 3, 3, then 2.
+- Final counts: bug 4 fixed and 1 wontfix (M3), suggestion 4 fixed, nit 1 fixed, none open.
+- Disposition: `accepted-exceptions`. M3 is wontfix because CI runs the full `./bin/dev test` suite and the walk merges only when CI is green. Each touched table test file passed locally.
+- Round 3 confirmed M7 and M8 fixed (delta `e4ff517..258140e`) and raised no new findings.
+- Paths: `review/review-framework.md`, `review/round-3/merged.md` (last ledger), `review/disposition.md`.
+
 ### How to validate
 
 Smoke:
@@ -132,6 +140,7 @@ Gates:
 - Fix pass (implement-fix-2): Grow floors, staged shrink, keep-one-column, and the left remainder. M3 left wontfix because the walk forbids `./bin/dev test` with no file argument on this node (2026-12-03)
 - Review oracle round 2: reviewer general (Claude Code, claude-opus-5-5, headless), effort 3, turn cap 200, session id not exposed. Delta `e4041b3..e4ff517`. Round-1 M1, M2, M4, M5, M6 verified fixed, M3 wontfix accepted. 2 new open findings: M7 (bug, Grow + Shrink=false truncated to the grow floor) and M8 (suggestion, the DropFloors pass jumps at the boundary), in `review/round-2/merged.md`. A fix pass is needed — 2026-12-03
 - Fix pass (implement-fix-3): Grow with Shrink false holds its natural width in the fit pass, and the last pass keeps no-shrink columns at one cell while only the floors narrow (2026-12-03)
+- Review oracle round 3: reviewer general (Claude Code, claude-opus-5-5, headless), effort 2, turn cap 120, session id not exposed. Delta `e4ff517..258140e`. M7 and M8 verified fixed by tracing the widths by hand; no commands run. No new findings. Disposition `accepted-exceptions` (M3 wontfix), 0 open — 2026-12-03
 
 ## Learnings
 
@@ -152,7 +161,7 @@ Gates:
 
 - Round 1: M1, M2, M4, M5, M6 fixed. M3 wontfix — the implement node does not run `./bin/dev test` with no file argument; CI does. See `review/round-1/merged.md`.
 - Round 2: M7 and M8 fixed in the fix pass. See `review/round-2/merged.md`.
-
+- Round 3: Done
 ## Notes
 
 - This adds public API to a 2.0.0-beta package. No version bump in this task; the release
