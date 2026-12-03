@@ -46,6 +46,7 @@ This is done when:
 ## Session
 
 - Implementation: ganda task work 040 (2026-12-03)
+- The commit-hook attest failed `package-pin-currency` (Amuru and Tools beta.11, Jaribu beta.18, Nuru and Nuru.DevCli beta.18) and `runfile-executable` (the new test shebang). `ganda repo audit --fix` raised those pins and set the executable bit. The Amuru comment in `Directory.Packages.props` now names beta.12.
 
 ## Results
 
@@ -57,7 +58,7 @@ Smoke: `CI=true GITHUB_ACTIONS=true dotnet run --file tests/continuous-integrati
 
 Expect: 5 passed. Release with both variables `false` evaluates to unset or `false` on both packable projects. Release with either variable `true` evaluates to `true`. Debug with both `true` stays unset or `false`. `tools/dev-cli/endpoints/workflow.cs` contains neither `WithProperty("ContinuousIntegrationBuild"` nor `-p:ContinuousIntegrationBuild`.
 
-- `dotnet run --file tools/dev-cli/dev.cs -- self-install` → exit 0
-- `./bin/dev build` → exit 0, 0 Warning(s), 0 Error(s)
-- `CI=true GITHUB_ACTIONS=true dotnet run --file tests/continuous-integration-build-01-gate.cs` → exit 0, 5 passed
-- `ganda repo audit` → exit 0, 41 passed, 0 failed, 1 warning (vscode-window-icon)
+- `dotnet run --file tools/dev-cli/dev.cs -- self-install` → exit 0 (again after the pin bump)
+- `./bin/dev build` → exit 0, 0 Warning(s), 0 Error(s) (again after the pin bump)
+- `CI=true GITHUB_ACTIONS=true dotnet run --file tests/continuous-integration-build-01-gate.cs` → exit 0, 5 passed (again after the pin bump)
+- `ganda repo audit --fix` → exit 0, 42 passed, 0 failed, 0 warnings
