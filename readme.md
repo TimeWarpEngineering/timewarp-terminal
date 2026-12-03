@@ -323,6 +323,15 @@ terminal.WriteTable(table);
 
 **TruncateMode:** `End` (default), `Start`, `Middle`
 
+**Shrink:** `true` (default). `false` keeps the column at its natural width, capped by `MaxWidth`. When every remaining column is `Shrink = false` and none can be dropped, the table shrinks them anyway so the render stays within the terminal width.
+
+**DropPriority:** `null` (default) is never dropped. When the table is wider than the terminal, columns with a priority are removed whole before anything is truncated: the highest value goes first, and equal values remove the rightmost column. A dropped column is absent from that render and returns when the terminal is wide enough. `Columns` and `Rows` keep every column and cell.
+
+```csharp
+.AddColumn(new TableColumn("Package") { Shrink = false })
+.AddColumn(new TableColumn("Path") { DropPriority = 1, TruncateMode = TruncateMode.Start })
+```
+
 ### Rule
 
 Horizontal rule with optional centered title.

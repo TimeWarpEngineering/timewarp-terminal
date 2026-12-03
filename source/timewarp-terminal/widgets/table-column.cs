@@ -4,6 +4,13 @@ namespace TimeWarp.Terminal;
 // Column configuration model for Table widgets.
 #endregion
 
+#region Design
+// Shrink false holds the natural width, capped by MaxWidth, while other columns shrink.
+// DropPriority null is never removed. A higher value is removed first; equal values remove
+// the rightmost column. The render omits a dropped column. The column and its cells stay
+// on the table and appear again when the terminal is wide enough.
+#endregion
+
 /// <summary>
 /// Represents a column definition for a <see cref="Table"/> widget.
 /// </summary>
@@ -107,13 +114,44 @@ public sealed class TableColumn
 
   /// <summary>
   /// Gets or sets whether this column should grow to fill remaining terminal width.
-  /// Multiple growing columns share remaining space evenly.
+  /// Multiple growing columns share the free space evenly.
   /// Defaults to <c>false</c>.
   /// </summary>
   /// <remarks>
-  /// Growing columns receive space after fixed columns (Grow = false) have been allocated.
-  /// If the table overflows even after shrinking fixed columns to their MinWidth,
-  /// growing columns also shrink proportionally.
+  /// Growing columns receive the free space left after fixed columns take their natural width.
+  /// A growing column shrinks with the other shrinkable columns when <see cref="Shrink"/> is
+  /// <see langword="true"/> and the row is wider than the terminal.
   /// </remarks>
   public bool Grow { get; set; }
+
+  /// <summary>
+  /// Gets or sets whether this column may shrink when the table is wider than the terminal.
+  /// Defaults to <see langword="true"/>.
+  /// </summary>
+  /// <remarks>
+  /// <see langword="false"/> keeps the column at its natural content width, capped by
+  /// <see cref="MaxWidth"/>. When every remaining column has <see cref="Shrink"/> set to
+  /// <see langword="false"/> and none can be dropped, the table shrinks those columns anyway
+  /// so the rendered width stays within the terminal.
+  /// </remarks>
+  public bool Shrink { get; set; } = true;
+
+  /// <summary>
+  /// Gets or sets the order in which this column is removed when the table is wider than the terminal.
+  /// <see langword="null"/>, the default, means the column is never removed.
+  /// </summary>
+  /// <remarks>
+  /// Higher values are removed first, one column at a time, before any remaining column is shrunk
+  /// or truncated. Equal values remove the rightmost column first. A removed column is absent from
+  /// the header, the rows, and the borders for that render. <see cref="Table.Columns"/> and
+  /// <see cref="Table.Rows"/> keep every column and cell, and a wider render shows the column again.
+  /// </remarks>
+  /// <example>
+  /// <code>
+  /// new TableBuilder()
+  ///     .AddColumn(new TableColumn("Name") { Shrink = false })
+  ///     .AddColumn(new TableColumn("Path") { DropPriority = 1 });
+  /// </code>
+  /// </example>
+  public int? DropPriority { get; set; }
 }
