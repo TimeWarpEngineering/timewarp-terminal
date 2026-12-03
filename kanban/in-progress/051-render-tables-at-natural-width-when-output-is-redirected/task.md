@@ -68,6 +68,7 @@ build, the new test file, and `ganda repo audit` pass.
 ## Session
 
 `Table.RenderNatural()` measures content width, capped by `MaxWidth`, and skips the flex pass so `Grow` and `Expand` cannot stretch. `ITerminal` already exposes `IsOutputRedirected` through `IConsole`; `TestTerminal` already sets it. The static `Terminal.WriteTable` overloads call the same extensions, so the facade follows the rule. Panels, rules, and layouts still render at `WindowWidth`. The same choice looks right for them — a redirected reader has no window, and the 80 fallback wraps or truncates text it needs — and this task leaves them alone. The new runfile was missing the executable bit; commit attest refused to sign until that bit was set.
+- Implement oracle: implemented by implementer-cursor (cursor, vendor xai, model grok-4.7-high), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-03T15:06:48Z
 
 ## Results
 
