@@ -47,6 +47,7 @@ This is done when:
 
 - Implementation: ganda task work 040 (2026-12-03)
 - The commit-hook attest failed `package-pin-currency` (Amuru and Tools beta.11, Jaribu beta.18, Nuru and Nuru.DevCli beta.18) and `runfile-executable` (the new test shebang). `ganda repo audit --fix` raised those pins and set the executable bit. The Amuru comment in `Directory.Packages.props` now names beta.12.
+- Implement oracle: implemented by implementer-cursor (cursor, vendor xai, model grok-4.7-high), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-03T01:03:08Z
 
 ## Results
 
