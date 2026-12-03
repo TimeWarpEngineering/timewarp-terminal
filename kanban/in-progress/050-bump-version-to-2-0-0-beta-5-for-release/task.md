@@ -28,6 +28,10 @@ not tag or publish.
 
 - `./bin/dev check-version` reports source `2.0.0-beta.5`, latest NuGet `2.0.0-beta.4`, and that the version is safe to release.
 
+## Review
+
+- Round 1: Done
+
 ## Notes
 
 - Core `TimeWarp.Terminal` now depends on `TimeWarp.Flexbox`; confirm the packed nuspec lists it.
@@ -48,6 +52,8 @@ Acceptance: `./bin/dev check-version` reports source `2.0.0-beta.5`, latest NuGe
 - The packed `TimeWarp.Terminal` nuspec lists `TimeWarp.Flexbox` `2.0.0-beta.3`. `TimeWarp.Terminal.Layout` lists the same dependency. No product change followed from that check.
 - `ganda repo audit` first reported one advisory warning: `vscode-window-icon`, because `.vscode/settings.json` is missing. `ganda repo audit --fix` wrote that file. `.gitignore` ignores `.vscode/*`, so the file stays untracked, same as task 048. The post-fix audit passed with 0 warnings. A clean checkout still has the advisory warning.
 - Implement oracle: implemented by implementer-cursor (cursor, vendor xai, model grok-4.7-high), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-03T11:22:09Z
+- Review oracle: Claude Opus 5.5 (claude-opus-5-5), effort 1, roster general, turn cap 80; round 1 disposition clean — 2026-12-03
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 7df72cf6-89f0-479a-a7df-2fae95fbd2da, max-turns 80, artifacts general.md, merged.md, disposition.md — 2026-12-03T11:23:10Z
 
 ## Results
 
@@ -73,3 +79,10 @@ unzip -p artifacts/packages/TimeWarp.Terminal.2.0.0-beta.5.nupkg TimeWarp.Termin
 - `ganda repo audit`: exit 0 (41 passed, 0 failed, 1 warning: `vscode-window-icon`, `.vscode/settings.json` missing). `ganda repo audit --fix` wrote that gitignored file and did not change a tracked file. The audit then exited 0 with 42 passed, 0 failed, 0 warnings while the untracked file is on disk. A clean checkout still has the advisory warning.
 
 **Not in scope:** tagging and NuGet publish. `dev release` runs from a clean origin-home master after this merges and master CI is green.
+
+### Review
+
+- Rounds: 1. Effort 1, roster: general.
+- Final counts: bug 0, suggestion 0, nit 0 (0 open, 0 fixed, 0 wontfix).
+- Disposition: **clean**.
+- Paths: `review/review-framework.md`, `review/round-1/general.md`, `review/round-1/merged.md`, `review/disposition.md`.
