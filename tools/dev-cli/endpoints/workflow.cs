@@ -11,7 +11,9 @@
 // `dotnet nuget push`. A nupkg push also uploads a sibling snupkg in the same
 // directory, which is what logged Created and then Conflict on symbolpackage
 // for v2.0.0-beta.1. Isolated pushes send each file once.
-// Packing is Release-only. Samples and tests still build the source projects
+// Packing is Release-only. The packages directory is cleared first so a previous
+// local pack is not uploaded beside this build, and the build must write both a
+// nupkg and an snupkg. Samples and tests still build the source projects
 // in Debug, so the merge pipeline hashes every nupkg and snupkg after the
 // Release build and fails if a later step changes those bytes.
 // The Release build does not pass ContinuousIntegrationBuild. source/Directory.Build.props
@@ -28,18 +30,8 @@
 // assets/logo.png) are declared in .timewarp/dev.jsonc pullRequestBuild.
 #endregion
 
-// ═══════════════════════════════════════════════════════════════════════════════
-// WORKFLOW COMMAND
-// ═══════════════════════════════════════════════════════════════════════════════
-// Orchestrates the CI/CD pipeline.
-// PR/merge: classify -> clean -> build -> verify-samples -> test
-// Release:  tag-gate -> check-version -> locate-run -> download-artifact -> verify -> push
-
 namespace DevCli;
 
-/// <summary>
-/// Run full CI/CD pipeline
-/// </summary>
 [NuruRoute("workflow", Description = "Run full CI/CD pipeline")]
 public sealed partial class WorkflowCommand : ICommand<Unit>
 {
@@ -78,22 +70,22 @@ public sealed partial class WorkflowCommand : ICommand<Unit>
       ArgumentNullException.ThrowIfNull(command);
 
       string? eventName = Environment.GetEnvironmentVariable("GITHUB_EVENT_NAME");
-      CiMode mode = CiModeDetector.DetermineMode(command.Mode, eventName);
+      CiMode ciMode = CiModeDetector.DetermineMode(command.Mode, eventName);
 
       if (string.IsNullOrEmpty(command.Mode))
       {
         string displayEventName = eventName ?? "(not set)";
-        Terminal.WriteLine($"Detected GITHUB_EVENT_NAME: {displayEventName} -> Mode: {mode}");
+        Terminal.WriteLine($"Detected GITHUB_EVENT_NAME: {displayEventName} -> Mode: {ciMode}");
       }
 
       Terminal.WriteLine("===============================================================================");
-      Terminal.WriteLine($"  CI/CD Pipeline - Mode: {mode}");
+      Terminal.WriteLine($"  CI/CD Pipeline - Mode: {ciMode}");
       Terminal.WriteLine("===============================================================================");
       Terminal.WriteLine("");
 
       string repoRoot = ResolveRepoRoot();
 
-      if (mode == CiMode.Release)
+      if (ciMode == CiMode.Release)
       {
         await RunReleaseWorkflowAsync(repoRoot, command.ApiKey, cancellationToken);
       }
@@ -108,9 +100,9 @@ public sealed partial class WorkflowCommand : ICommand<Unit>
     private async Task RunPrWorkflowAsync(string repoRoot, CancellationToken cancellationToken)
     {
       cancellationToken.ThrowIfCancellationRequested();
-      PullRequestBuildDecision decision = await PullRequestBuildClassifier.DecideAsync(repoRoot, cancellationToken);
-      Terminal.WriteLine(decision.Message);
-      if (!decision.RequiresBuild)
+      PullRequestBuildDecision pullRequestBuildDecision = await PullRequestBuildClassifier.DecideAsync(repoRoot, cancellationToken);
+      Terminal.WriteLine(pullRequestBuildDecision.Message);
+      if (!pullRequestBuildDecision.RequiresBuild)
       {
         return;
       }
@@ -128,7 +120,6 @@ public sealed partial class WorkflowCommand : ICommand<Unit>
         throw new InvalidOperationException("Clean failed!");
       }
 
-      // A previous local pack must not be uploaded beside this build's packages.
       ResetPackagesDirectory(repoRoot);
 
       Terminal.WriteLine("\nStep 2/4: Build");
@@ -183,8 +174,6 @@ public sealed partial class WorkflowCommand : ICommand<Unit>
       }
     }
 
-    // Release packing writes both a nupkg and an snupkg. An empty directory
-    // would otherwise look like a successful build whose artifact is missing.
     private static void RequireReleasePackages(Dictionary<string, string> packageHashes)
     {
       bool hasNupkg = false;
@@ -208,9 +197,6 @@ public sealed partial class WorkflowCommand : ICommand<Unit>
       }
     }
 
-    // Samples and tests build the source projects in Debug. Those builds must
-    // leave the Release packages byte-identical, because the upload step ships
-    // whatever is in artifacts/packages when the job ends.
     private void AssertPackagesUnchanged(string packagesDir, Dictionary<string, string> packageHashes)
     {
       Dictionary<string, string> finalHashes = HashPackages(packagesDir);
@@ -259,8 +245,8 @@ public sealed partial class WorkflowCommand : ICommand<Unit>
       {
         foreach (string file in Directory.EnumerateFiles(packagesDir, pattern))
         {
-          using FileStream stream = File.OpenRead(file);
-          hashes[Path.GetFileName(file)] = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(stream));
+          using FileStream fileStream = File.OpenRead(file);
+          hashes[Path.GetFileName(file)] = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(fileStream));
         }
       }
 

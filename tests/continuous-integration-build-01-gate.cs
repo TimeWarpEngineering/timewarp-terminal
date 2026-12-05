@@ -3,6 +3,8 @@
 #:package TimeWarp.Amuru.Tools
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // ContinuousIntegrationBuild is a Release CI gate, not a flag dev workflow passes.
 #endregion
@@ -87,7 +89,7 @@ namespace TimeWarp.Terminal.Tests.Build
       string gitHubActions,
       string ci)
     {
-      CommandOutput output = await DotNet.MsBuild(project)
+      CommandOutput commandOutput = await DotNet.MsBuild(project)
         .WithGetProperty("ContinuousIntegrationBuild")
         .WithNoLogo()
         .WithProperty("Configuration", configuration)
@@ -97,21 +99,21 @@ namespace TimeWarp.Terminal.Tests.Build
         .WithNoValidation()
         .CaptureAsync();
 
-      output.ExitCode.ShouldBe(0, output.Combined);
-      return output.Stdout.Trim();
+      commandOutput.ExitCode.ShouldBe(0, commandOutput.Combined);
+      return commandOutput.Stdout.Trim();
     }
 
     private static string FindRepoRoot([CallerFilePath] string sourceFile = "")
     {
-      DirectoryInfo? directory = new FileInfo(sourceFile).Directory;
-      while (directory is not null)
+      DirectoryInfo? directoryInfo = new FileInfo(sourceFile).Directory;
+      while (directoryInfo is not null)
       {
-        if (File.Exists(Path.Combine(directory.FullName, "timewarp-terminal.slnx")))
+        if (File.Exists(Path.Combine(directoryInfo.FullName, "timewarp-terminal.slnx")))
         {
-          return directory.FullName;
+          return directoryInfo.FullName;
         }
 
-        directory = directory.Parent;
+        directoryInfo = directoryInfo.Parent;
       }
 
       throw new InvalidOperationException("Could not find timewarp-terminal.slnx");
@@ -119,3 +121,4 @@ namespace TimeWarp.Terminal.Tests.Build
   }
 
 }
+#endregion

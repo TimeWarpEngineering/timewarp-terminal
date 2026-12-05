@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test Panel widget terminal extension methods
 #endregion
@@ -21,15 +23,15 @@ namespace TimeWarp.Terminal.Tests.Core.PanelWidgetTerminal
     public static async Task Should_write_simple_panel_to_terminal()
     {
       // Arrange
-      using TestTerminal terminal = new() { WindowWidth = 40 };
+      using TestTerminal testTerminal = new() { WindowWidth = 40 };
 
       // Act
-      terminal.WritePanel("Hello World");
+      testTerminal.WritePanel("Hello World");
 
       // Assert
-      terminal.Output.ShouldContain("Hello World");
-      terminal.Output.ShouldContain("╭"); // rounded corners by default
-      terminal.Output.ShouldContain("╯");
+      testTerminal.Output.ShouldContain("Hello World");
+      testTerminal.Output.ShouldContain("╭"); // rounded corners by default
+      testTerminal.Output.ShouldContain("╯");
 
       await Task.CompletedTask;
     }
@@ -37,14 +39,14 @@ namespace TimeWarp.Terminal.Tests.Core.PanelWidgetTerminal
     public static async Task Should_write_panel_with_header()
     {
       // Arrange
-      using TestTerminal terminal = new() { WindowWidth = 40 };
+      using TestTerminal testTerminal = new() { WindowWidth = 40 };
 
       // Act
-      terminal.WritePanel("Content here", "Notice");
+      testTerminal.WritePanel("Content here", "Notice");
 
       // Assert
-      terminal.Output.ShouldContain("Notice");
-      terminal.Output.ShouldContain("Content here");
+      testTerminal.Output.ShouldContain("Notice");
+      testTerminal.Output.ShouldContain("Content here");
 
       await Task.CompletedTask;
     }
@@ -52,15 +54,15 @@ namespace TimeWarp.Terminal.Tests.Core.PanelWidgetTerminal
     public static async Task Should_write_panel_with_border_style()
     {
       // Arrange
-      using TestTerminal terminal = new() { WindowWidth = 40 };
+      using TestTerminal testTerminal = new() { WindowWidth = 40 };
 
       // Act
-      terminal.WritePanel("Test", BorderStyle.Doubled);
+      testTerminal.WritePanel("Test", BorderStyle.Doubled);
 
       // Assert
-      terminal.Output.ShouldContain("╔"); // double border
-      terminal.Output.ShouldContain("║");
-      terminal.Output.ShouldContain("╝");
+      testTerminal.Output.ShouldContain("╔"); // double border
+      testTerminal.Output.ShouldContain("║");
+      testTerminal.Output.ShouldContain("╝");
 
       await Task.CompletedTask;
     }
@@ -68,19 +70,19 @@ namespace TimeWarp.Terminal.Tests.Core.PanelWidgetTerminal
     public static async Task Should_write_panel_with_fluent_builder()
     {
       // Arrange
-      using TestTerminal terminal = new() { WindowWidth = 40 };
+      using TestTerminal testTerminal = new() { WindowWidth = 40 };
 
       // Act
-      terminal.WritePanel(panel => panel
+      testTerminal.WritePanel(panel => panel
           .Header("Configuration")
           .Content("Setting: value")
           .Border(BorderStyle.Rounded)
           .Padding(2, 1));
 
       // Assert
-      terminal.Output.ShouldContain("Configuration");
-      terminal.Output.ShouldContain("Setting: value");
-      terminal.Output.ShouldContain("╭");
+      testTerminal.Output.ShouldContain("Configuration");
+      testTerminal.Output.ShouldContain("Setting: value");
+      testTerminal.Output.ShouldContain("╭");
 
       await Task.CompletedTask;
     }
@@ -88,7 +90,7 @@ namespace TimeWarp.Terminal.Tests.Core.PanelWidgetTerminal
     public static async Task Should_write_preconfigured_panel()
     {
       // Arrange
-      using TestTerminal terminal = new() { WindowWidth = 40 };
+      using TestTerminal testTerminal = new() { WindowWidth = 40 };
       Panel panel = new PanelBuilder()
         .Header("Test")
         .Content("Content")
@@ -97,13 +99,13 @@ namespace TimeWarp.Terminal.Tests.Core.PanelWidgetTerminal
         .Build();
 
       // Act
-      terminal.WritePanel(panel);
+      testTerminal.WritePanel(panel);
 
       // Assert
-      terminal.Output.ShouldContain("Test");
-      terminal.Output.ShouldContain("Content");
-      terminal.Output.ShouldContain("┏"); // heavy border
-      terminal.Output.ShouldContain(AnsiColors.Yellow);
+      testTerminal.Output.ShouldContain("Test");
+      testTerminal.Output.ShouldContain("Content");
+      testTerminal.Output.ShouldContain("┏"); // heavy border
+      testTerminal.Output.ShouldContain(AnsiColors.Yellow);
 
       await Task.CompletedTask;
     }
@@ -111,13 +113,13 @@ namespace TimeWarp.Terminal.Tests.Core.PanelWidgetTerminal
     public static async Task Should_use_terminal_width()
     {
       // Arrange
-      using TestTerminal terminal = new() { WindowWidth = 60 };
+      using TestTerminal testTerminal = new() { WindowWidth = 60 };
 
       // Act
-      terminal.WritePanel("Test content");
+      testTerminal.WritePanel("Test content");
 
       // Assert
-      string[] lines = terminal.Output.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+      string[] lines = testTerminal.Output.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
       TimeWarp.Terminal.AnsiStringUtils.GetVisibleLength(lines[0]).ShouldBe(60);
 
       await Task.CompletedTask;
@@ -126,15 +128,15 @@ namespace TimeWarp.Terminal.Tests.Core.PanelWidgetTerminal
     public static async Task Should_handle_multiline_content()
     {
       // Arrange
-      using TestTerminal terminal = new() { WindowWidth = 40 };
+      using TestTerminal testTerminal = new() { WindowWidth = 40 };
 
       // Act
-      terminal.WritePanel("Line 1\nLine 2\nLine 3");
+      testTerminal.WritePanel("Line 1\nLine 2\nLine 3");
 
       // Assert
-      terminal.Output.ShouldContain("Line 1");
-      terminal.Output.ShouldContain("Line 2");
-      terminal.Output.ShouldContain("Line 3");
+      testTerminal.Output.ShouldContain("Line 1");
+      testTerminal.Output.ShouldContain("Line 2");
+      testTerminal.Output.ShouldContain("Line 3");
 
       await Task.CompletedTask;
     }
@@ -142,17 +144,17 @@ namespace TimeWarp.Terminal.Tests.Core.PanelWidgetTerminal
     public static async Task Should_write_panel_with_styled_header()
     {
       // Arrange
-      using TestTerminal terminal = new() { WindowWidth = 40 };
+      using TestTerminal testTerminal = new() { WindowWidth = 40 };
 
       // Act
-      terminal.WritePanel(panel => panel
+      testTerminal.WritePanel(panel => panel
           .Header("Results".Cyan().Bold())
           .Content("Success"));
 
       // Assert
-      terminal.Output.ShouldContain("Results");
-      terminal.Output.ShouldContain(AnsiColors.Cyan);
-      terminal.Output.ShouldContain("Success");
+      testTerminal.Output.ShouldContain("Results");
+      testTerminal.Output.ShouldContain(AnsiColors.Cyan);
+      testTerminal.Output.ShouldContain("Success");
 
       await Task.CompletedTask;
     }
@@ -160,14 +162,14 @@ namespace TimeWarp.Terminal.Tests.Core.PanelWidgetTerminal
     public static async Task Should_include_newlines_between_panel_lines()
     {
       // Arrange
-      using TestTerminal terminal = new() { WindowWidth = 40 };
+      using TestTerminal testTerminal = new() { WindowWidth = 40 };
 
       // Act
-      terminal.WritePanel("Content");
+      testTerminal.WritePanel("Content");
 
       // Assert
       // Should have 3 lines: top, content, bottom
-      string[] lines = terminal.Output.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+      string[] lines = testTerminal.Output.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
       lines.Length.ShouldBe(3);
 
       await Task.CompletedTask;
@@ -175,3 +177,4 @@ namespace TimeWarp.Terminal.Tests.Core.PanelWidgetTerminal
   }
 
 } // namespace TimeWarp.Terminal.Tests.Core.PanelWidgetTerminal
+#endregion

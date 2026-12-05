@@ -1,3 +1,5 @@
+#region Design
+// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -78,7 +80,7 @@ public static partial class Terminal
   /// Uses <see cref="ITerminal.WindowWidth"/> when output is a terminal and
   /// <see cref="Table.RenderNatural"/> when <see cref="IConsole.IsOutputRedirected"/> is true.
   /// </remarks>
-  public static void WriteTable(Action<TableBuilder> configure, ConsoleColor? foregroundColor = null, ConsoleColor? backgroundColor = null)
+  public static void WriteTable(Action<TableBuilder> configure, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? foregroundColor = null, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? backgroundColor = null)
   {
     ArgumentNullException.ThrowIfNull(configure);
     _ = Instance.WriteTable(configure, foregroundColor, backgroundColor);
@@ -108,7 +110,7 @@ public static partial class Terminal
   /// Uses <see cref="ITerminal.WindowWidth"/> when output is a terminal and
   /// <see cref="Table.RenderNatural"/> when <see cref="IConsole.IsOutputRedirected"/> is true.
   /// </remarks>
-  public static void WriteTable(Table table, ConsoleColor? foregroundColor = null, ConsoleColor? backgroundColor = null)
+  public static void WriteTable(Table table, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? foregroundColor = null, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? backgroundColor = null)
   {
     ArgumentNullException.ThrowIfNull(table);
     _ = Instance.WriteTable(table, foregroundColor, backgroundColor);
@@ -130,10 +132,10 @@ public static partial class Terminal
   {
     ArgumentNullException.ThrowIfNull(configure);
 
-    PanelBuilder builder = new();
-    configure(builder);
+    PanelBuilder panelBuilder = new();
+    configure(panelBuilder);
 
-    Panel panel = builder.Build();
+    Panel panel = panelBuilder.Build();
     string[] lines = panel.Render(WindowWidth);
     foreach (string line in lines)
     {
@@ -155,14 +157,14 @@ public static partial class Terminal
   ///     ConsoleColor.White, ConsoleColor.DarkBlue);
   /// </code>
   /// </example>
-  public static void WritePanel(Action<PanelBuilder> configure, ConsoleColor? foregroundColor = null, ConsoleColor? backgroundColor = null)
+  public static void WritePanel(Action<PanelBuilder> configure, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? foregroundColor = null, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? backgroundColor = null)
   {
     ArgumentNullException.ThrowIfNull(configure);
 
-    PanelBuilder builder = new();
-    configure(builder);
+    PanelBuilder panelBuilder = new();
+    configure(panelBuilder);
 
-    Panel panel = builder.Build();
+    Panel panel = panelBuilder.Build();
     WritePanel(panel, foregroundColor, backgroundColor);
   }
 
@@ -181,7 +183,7 @@ public static partial class Terminal
   ///     foregroundColor: ConsoleColor.White, backgroundColor: ConsoleColor.DarkBlue);
   /// </code>
   /// </example>
-  public static void WritePanel(string content, string? header = null, ConsoleColor? foregroundColor = null, ConsoleColor? backgroundColor = null)
+  public static void WritePanel(string content, string? header = null, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? foregroundColor = null, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? backgroundColor = null)
   {
     Panel panel = new() { Content = content, Header = header };
     WritePanel(panel, foregroundColor, backgroundColor);
@@ -208,7 +210,7 @@ public static partial class Terminal
   /// The color prefix is re-applied after any embedded SGR reset (from border colors or styled
   /// content) so the requested colors are not cancelled mid-line.
   /// </remarks>
-  public static void WritePanel(Panel panel, ConsoleColor? foregroundColor = null, ConsoleColor? backgroundColor = null)
+  public static void WritePanel(Panel panel, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? foregroundColor = null, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? backgroundColor = null)
   {
     ArgumentNullException.ThrowIfNull(panel);
 
@@ -267,10 +269,10 @@ public static partial class Terminal
   {
     ArgumentNullException.ThrowIfNull(configure);
 
-    RuleBuilder builder = new();
-    configure(builder);
+    RuleBuilder ruleBuilder = new();
+    configure(ruleBuilder);
 
-    Rule rule = builder.Build();
+    Rule rule = ruleBuilder.Build();
     string rendered = rule.Render(WindowWidth);
     _ = Instance.WriteLine(rendered);
   }
@@ -298,15 +300,15 @@ public static partial class Terminal
     ArgumentNullException.ThrowIfNull(url);
     ArgumentNullException.ThrowIfNull(text);
 
-    ITerminal instance = Instance;
-    if (!instance.SupportsHyperlinks)
+    ITerminal terminal = Instance;
+    if (!terminal.SupportsHyperlinks)
     {
-      _ = instance.Write(text);
+      _ = terminal.Write(text);
       return;
     }
 
     string link = AnsiHyperlinks.CreateLink(url, text);
-    _ = instance.Write(link);
+    _ = terminal.Write(link);
   }
 
   /// <summary>
@@ -333,15 +335,16 @@ public static partial class Terminal
     ArgumentNullException.ThrowIfNull(url);
     ArgumentNullException.ThrowIfNull(text);
 
-    ITerminal instance = Instance;
-    if (!instance.SupportsHyperlinks)
+    ITerminal terminal = Instance;
+    if (!terminal.SupportsHyperlinks)
     {
-      _ = instance.WriteLine(text);
+      _ = terminal.WriteLine(text);
       return;
     }
 
     string link = AnsiHyperlinks.CreateLink(url, text);
-    _ = instance.WriteLine(link);
+    _ = terminal.WriteLine(link);
   }
 
 }
+#endregion

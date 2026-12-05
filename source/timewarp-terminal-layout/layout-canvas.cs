@@ -1,3 +1,5 @@
+#region Design
+// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -23,9 +25,9 @@ internal static class LayoutCanvas
     }
 
     int height = 0;
-    foreach (LaidOutLeaf leaf in leaves)
+    foreach (LaidOutLeaf laidOutLeaf in leaves)
     {
-      height = Math.Max(height, leaf.Box.Y + leaf.Box.Height);
+      height = Math.Max(height, laidOutLeaf.Box.Y + laidOutLeaf.Box.Height);
     }
 
     if (height <= 0)
@@ -45,47 +47,48 @@ internal static class LayoutCanvas
   private static string ComposeRow(IReadOnlyList<LaidOutLeaf> leaves, int y, int width)
   {
     List<LaidOutLeaf> covering = [];
-    foreach (LaidOutLeaf leaf in leaves)
+    foreach (LaidOutLeaf leafLaidOutLeaf in leaves)
     {
-      if (y >= leaf.Box.Y && y < leaf.Box.Y + leaf.Box.Height)
+      if (y >= leafLaidOutLeaf.Box.Y && y < leafLaidOutLeaf.Box.Y + leafLaidOutLeaf.Box.Height)
       {
-        covering.Add(leaf);
+        covering.Add(leafLaidOutLeaf);
       }
     }
 
     covering.Sort(static (left, right) => left.Box.X.CompareTo(right.Box.X));
 
-    StringBuilder builder = new();
+    StringBuilder stringBuilder = new();
     int cursor = 0;
 
-    foreach (LaidOutLeaf leaf in covering)
+    foreach (LaidOutLeaf other2leafLaidOutLeaf in covering)
     {
-      if (leaf.Box.X > cursor)
+      if (other2leafLaidOutLeaf.Box.X > cursor)
       {
-        _ = builder.Append(' ', leaf.Box.X - cursor);
-        cursor = leaf.Box.X;
+        _ = stringBuilder.Append(' ', other2leafLaidOutLeaf.Box.X - cursor);
+        cursor = other2leafLaidOutLeaf.Box.X;
       }
-      else if (leaf.Box.X < cursor)
+      else if (other2leafLaidOutLeaf.Box.X < cursor)
       {
         throw new InvalidOperationException(
-          $"Layout leaf at X={leaf.Box.X} overlaps previous content ending at cursor={cursor}.");
+          $"Layout leaf at X={other2leafLaidOutLeaf.Box.X} overlaps previous content ending at cursor={cursor}.");
       }
 
-      int lineIndex = y - leaf.Box.Y;
-      string content = lineIndex < leaf.Lines.Length
-        ? leaf.Lines[lineIndex]
+      int lineIndex = y - other2leafLaidOutLeaf.Box.Y;
+      string content = lineIndex < other2leafLaidOutLeaf.Lines.Length
+        ? other2leafLaidOutLeaf.Lines[lineIndex]
         : string.Empty;
 
-      string padded = AnsiStringUtils.PadRightVisible(content, leaf.Box.Width);
-      _ = builder.Append(padded);
-      cursor += leaf.Box.Width;
+      string padded = AnsiStringUtils.PadRightVisible(content, other2leafLaidOutLeaf.Box.Width);
+      _ = stringBuilder.Append(padded);
+      cursor += other2leafLaidOutLeaf.Box.Width;
     }
 
     if (cursor < width)
     {
-      _ = builder.Append(' ', width - cursor);
+      _ = stringBuilder.Append(' ', width - cursor);
     }
 
-    return builder.ToString();
+    return stringBuilder.ToString();
   }
 }
+#endregion

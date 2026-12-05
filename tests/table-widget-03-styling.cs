@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test Table widget with styled content (ANSI colors)
 #endregion
@@ -68,12 +70,12 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetStyling
     public static async Task Should_render_header_with_column_header_color()
     {
       // Arrange
-      TableColumn column = new("Important")
+      TableColumn tableColumn = new("Important")
       {
         HeaderColor = AnsiColors.Yellow
       };
       Table table = new TableBuilder()
-        .AddColumn(column)
+        .AddColumn(tableColumn)
         .AddRow("Value")
         .Build();
 
@@ -115,12 +117,12 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetStyling
     public static async Task Should_truncate_long_content_with_ellipsis()
     {
       // Arrange
-      TableColumn column = new("Description")
+      TableColumn tableColumn = new("Description")
       {
         MaxWidth = 10
       };
       Table table = new TableBuilder()
-        .AddColumn(column)
+        .AddColumn(tableColumn)
         .AddRow("This is a very long description that should be truncated")
         .Build();
 
@@ -143,13 +145,13 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetStyling
     public static async Task Should_preserve_color_when_truncating_with_End_mode()
     {
       // Arrange
-      TableColumn column = new("Description")
+      TableColumn tableColumn = new("Description")
       {
         MaxWidth = 10
       };
       string styled = $"{AnsiColors.Red}This is a long red value{AnsiColors.Reset}";
       Table table = new TableBuilder()
-        .AddColumn(column)
+        .AddColumn(tableColumn)
         .AddRow(styled)
         .Build();
 
@@ -171,14 +173,14 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetStyling
     public static async Task Should_replay_color_opened_before_cut_when_truncating_with_Start_mode()
     {
       // Arrange - the red color opens in the discarded prefix but must still style the kept tail
-      TableColumn column = new("Path")
+      TableColumn tableColumn = new("Path")
       {
         MaxWidth = 10,
         TruncateMode = TruncateMode.Start
       };
       string styled = $"prefix text {AnsiColors.Red}red tail{AnsiColors.Reset}";
       Table table = new TableBuilder()
-        .AddColumn(column)
+        .AddColumn(tableColumn)
         .AddRow(styled)
         .Build();
 
@@ -201,10 +203,10 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetStyling
     {
       // Regression: BorderColor emits a Reset inside each rendered line, which used to cancel
       // the foreground requested via the WriteTable color overload for the rest of the line
-      using TestTerminal terminal = new() { WindowWidth = 40 };
+      using TestTerminal testTerminal = new() { WindowWidth = 40 };
 
       // Act
-      terminal.WriteTable(
+      testTerminal.WriteTable(
         table => table
           .AddColumn("Name")
           .AddRow("Foo")
@@ -212,9 +214,9 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetStyling
         ConsoleColor.Cyan);
 
       // Assert - the foreground code re-appears after each embedded Reset
-      terminal.Output.ShouldContain(AnsiColors.Yellow);
-      terminal.Output.ShouldContain(AnsiColors.Reset + AnsiColors.BrightCyan); // ConsoleColor.Cyan maps to bright cyan
-      terminal.Output.ShouldContain("Foo");
+      testTerminal.Output.ShouldContain(AnsiColors.Yellow);
+      testTerminal.Output.ShouldContain(AnsiColors.Reset + AnsiColors.BrightCyan); // ConsoleColor.Cyan maps to bright cyan
+      testTerminal.Output.ShouldContain("Foo");
 
       await Task.CompletedTask;
     }
@@ -281,3 +283,4 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetStyling
   }
 
 } // namespace TimeWarp.Terminal.Tests.Core.TableWidgetStyling
+#endregion

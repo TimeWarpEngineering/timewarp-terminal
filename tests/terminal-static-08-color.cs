@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Terminal color-state and control-utility facade tests.
 #endregion
@@ -22,21 +24,21 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
     public static async Task Should_get_foreground_color()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { ForegroundColor = ConsoleColor.Cyan };
       Terminal.Instance = testTerminal;
 
       try
       {
         // Act
-        ConsoleColor color = Terminal.ForegroundColor;
+        ConsoleColor consoleColor = Terminal.ForegroundColor;
 
         // Assert
-        color.ShouldBe(ConsoleColor.Cyan);
+        consoleColor.ShouldBe(ConsoleColor.Cyan);
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -45,7 +47,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
     public static async Task Should_set_foreground_color()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -59,7 +61,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -68,21 +70,21 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
     public static async Task Should_get_background_color()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { BackgroundColor = ConsoleColor.DarkBlue };
       Terminal.Instance = testTerminal;
 
       try
       {
         // Act
-        ConsoleColor color = Terminal.BackgroundColor;
+        ConsoleColor consoleColor = Terminal.BackgroundColor;
 
         // Assert
-        color.ShouldBe(ConsoleColor.DarkBlue);
+        consoleColor.ShouldBe(ConsoleColor.DarkBlue);
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -91,7 +93,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
     public static async Task Should_set_background_color()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -105,7 +107,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -114,7 +116,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
     public static async Task Should_reset_color()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
       testTerminal.ForegroundColor = ConsoleColor.Red;
@@ -131,7 +133,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -142,7 +144,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
     public static async Task Should_beep()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -156,7 +158,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -165,7 +167,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
     public static async Task Should_beep_with_frequency_and_duration()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -181,7 +183,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -190,7 +192,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
     public static async Task Should_get_treat_control_c_as_input()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { TreatControlCAsInput = true };
       Terminal.Instance = testTerminal;
 
@@ -204,7 +206,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -213,7 +215,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
     public static async Task Should_set_treat_control_c_as_input()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -227,7 +229,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -236,7 +238,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
     public static async Task Should_get_title()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { Title = "Test Title" };
       Terminal.Instance = testTerminal;
 
@@ -250,7 +252,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -259,7 +261,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
     public static async Task Should_set_title()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -273,7 +275,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -282,7 +284,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
     public static async Task Should_get_key_available()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
       testTerminal.QueueKey(ConsoleKey.A);
@@ -297,7 +299,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -306,7 +308,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
     public static async Task Should_get_key_available_false_when_empty()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -320,7 +322,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -329,3 +331,4 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
   }
 
 }
+#endregion

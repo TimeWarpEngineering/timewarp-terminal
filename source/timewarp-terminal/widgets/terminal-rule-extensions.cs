@@ -1,3 +1,5 @@
+#region Design
+// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -33,7 +35,7 @@ public static class TerminalRuleExtensions
   /// <param name="terminal">The terminal to write to.</param>
   /// <param name="style">The line style to use. Defaults to <see cref="LineStyle.Thin"/>.</param>
   /// <returns>The terminal instance for fluent chaining.</returns>
-  public static ITerminal WriteRule(this ITerminal terminal, LineStyle style = LineStyle.Thin)
+  public static ITerminal WriteRule(this ITerminal terminal, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] LineStyle style = LineStyle.Thin)
   {
     ArgumentNullException.ThrowIfNull(terminal);
 
@@ -50,7 +52,7 @@ public static class TerminalRuleExtensions
   /// <param name="title">The title to display centered in the rule. Can include ANSI styling.</param>
   /// <param name="style">The line style to use. Defaults to <see cref="LineStyle.Thin"/>.</param>
   /// <returns>The terminal instance for fluent chaining.</returns>
-  public static ITerminal WriteRule(this ITerminal terminal, string title, LineStyle style = LineStyle.Thin)
+  public static ITerminal WriteRule(this ITerminal terminal, string title, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] LineStyle style = LineStyle.Thin)
   {
     ArgumentNullException.ThrowIfNull(terminal);
 
@@ -79,10 +81,10 @@ public static class TerminalRuleExtensions
     ArgumentNullException.ThrowIfNull(terminal);
     ArgumentNullException.ThrowIfNull(configure);
 
-    RuleBuilder builder = new();
-    configure(builder);
+    RuleBuilder ruleBuilder = new();
+    configure(ruleBuilder);
 
-    Rule rule = builder.Build();
+    Rule rule = ruleBuilder.Build();
     string rendered = rule.Render(terminal.WindowWidth);
     _ = terminal.WriteLine(rendered);
     return terminal;
@@ -104,3 +106,4 @@ public static class TerminalRuleExtensions
     return terminal;
   }
 }
+#endregion

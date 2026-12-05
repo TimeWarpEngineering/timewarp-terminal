@@ -1,3 +1,5 @@
+#region Design
+// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -35,7 +37,7 @@ public static class LineChars
   /// </summary>
   /// <param name="style">The line style.</param>
   /// <returns>The Unicode box-drawing character for horizontal lines.</returns>
-  public static char GetHorizontal(LineStyle style) => style switch
+  public static char GetHorizontal([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] LineStyle style) => style switch
   {
     LineStyle.Thin => '─',     // U+2500
     LineStyle.Doubled => '═',  // U+2550
@@ -43,3 +45,4 @@ public static class LineChars
     _ => '─'
   };
 }
+#endregion

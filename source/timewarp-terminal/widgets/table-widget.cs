@@ -1,3 +1,5 @@
+#region Design
+// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -57,6 +59,7 @@ public sealed partial class Table
   /// Gets or sets the border style for the table.
   /// Defaults to <see cref="BorderStyle.Square"/>.
   /// </summary>
+  [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")]
   public BorderStyle Border { get; set; } = BorderStyle.Square;
 
   /// <summary>
@@ -112,12 +115,12 @@ public sealed partial class Table
   /// <summary>
   /// Adds a pre-configured column to the table.
   /// </summary>
-  /// <param name="column">The column to add.</param>
+  /// <param name="tableColumn">The column to add.</param>
   /// <returns>This table for method chaining.</returns>
-  internal Table AddColumn(TableColumn column)
+  internal Table AddColumn(TableColumn tableColumn)
   {
-    ArgumentNullException.ThrowIfNull(column);
-    ColumnsList.Add(column);
+    ArgumentNullException.ThrowIfNull(tableColumn);
+    ColumnsList.Add(tableColumn);
     return this;
   }
 
@@ -223,3 +226,4 @@ public sealed partial class Table
   }
 
 }
+#endregion

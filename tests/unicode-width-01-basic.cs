@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 using System.Text;
 
 #region Purpose
@@ -195,3 +197,4 @@ namespace TimeWarp.Terminal.Tests.Core.UnicodeWidthTests
   }
 
 } // namespace TimeWarp.Terminal.Tests.Core.UnicodeWidthTests
+#endregion

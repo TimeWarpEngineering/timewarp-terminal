@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test color state properties on ITerminal
 #endregion
@@ -21,13 +23,13 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalColorState
     public static async Task Should_get_and_set_foreground_color()
     {
       // Arrange
-      using TestTerminal terminal = new();
+      using TestTerminal testTerminal = new();
 
       // Act
-      terminal.ForegroundColor = ConsoleColor.Red;
+      testTerminal.ForegroundColor = ConsoleColor.Red;
 
       // Assert
-      terminal.ForegroundColor.ShouldBe(ConsoleColor.Red);
+      testTerminal.ForegroundColor.ShouldBe(ConsoleColor.Red);
 
       await Task.CompletedTask;
     }
@@ -35,13 +37,13 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalColorState
     public static async Task Should_get_and_set_background_color()
     {
       // Arrange
-      using TestTerminal terminal = new();
+      using TestTerminal testTerminal = new();
 
       // Act
-      terminal.BackgroundColor = ConsoleColor.Blue;
+      testTerminal.BackgroundColor = ConsoleColor.Blue;
 
       // Assert
-      terminal.BackgroundColor.ShouldBe(ConsoleColor.Blue);
+      testTerminal.BackgroundColor.ShouldBe(ConsoleColor.Blue);
 
       await Task.CompletedTask;
     }
@@ -49,10 +51,10 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalColorState
     public static async Task Should_default_foreground_color_to_gray()
     {
       // Arrange & Act
-      using TestTerminal terminal = new();
+      using TestTerminal testTerminal = new();
 
       // Assert
-      terminal.ForegroundColor.ShouldBe(ConsoleColor.Gray);
+      testTerminal.ForegroundColor.ShouldBe(ConsoleColor.Gray);
 
       await Task.CompletedTask;
     }
@@ -60,10 +62,10 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalColorState
     public static async Task Should_default_background_color_to_black()
     {
       // Arrange & Act
-      using TestTerminal terminal = new();
+      using TestTerminal testTerminal = new();
 
       // Assert
-      terminal.BackgroundColor.ShouldBe(ConsoleColor.Black);
+      testTerminal.BackgroundColor.ShouldBe(ConsoleColor.Black);
 
       await Task.CompletedTask;
     }
@@ -71,14 +73,14 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalColorState
     public static async Task Should_reset_color_reset_foreground_to_gray()
     {
       // Arrange
-      using TestTerminal terminal = new();
-      terminal.ForegroundColor = ConsoleColor.Green;
+      using TestTerminal testTerminal = new();
+      testTerminal.ForegroundColor = ConsoleColor.Green;
 
       // Act
-      terminal.ResetColor();
+      testTerminal.ResetColor();
 
       // Assert
-      terminal.ForegroundColor.ShouldBe(ConsoleColor.Gray);
+      testTerminal.ForegroundColor.ShouldBe(ConsoleColor.Gray);
 
       await Task.CompletedTask;
     }
@@ -86,14 +88,14 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalColorState
     public static async Task Should_reset_color_reset_background_to_black()
     {
       // Arrange
-      using TestTerminal terminal = new();
-      terminal.BackgroundColor = ConsoleColor.Yellow;
+      using TestTerminal testTerminal = new();
+      testTerminal.BackgroundColor = ConsoleColor.Yellow;
 
       // Act
-      terminal.ResetColor();
+      testTerminal.ResetColor();
 
       // Assert
-      terminal.BackgroundColor.ShouldBe(ConsoleColor.Black);
+      testTerminal.BackgroundColor.ShouldBe(ConsoleColor.Black);
 
       await Task.CompletedTask;
     }
@@ -101,19 +103,20 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalColorState
     public static async Task Should_reset_color_reset_both_colors()
     {
       // Arrange
-      using TestTerminal terminal = new();
-      terminal.ForegroundColor = ConsoleColor.Cyan;
-      terminal.BackgroundColor = ConsoleColor.Magenta;
+      using TestTerminal testTerminal = new();
+      testTerminal.ForegroundColor = ConsoleColor.Cyan;
+      testTerminal.BackgroundColor = ConsoleColor.Magenta;
 
       // Act
-      terminal.ResetColor();
+      testTerminal.ResetColor();
 
       // Assert
-      terminal.ForegroundColor.ShouldBe(ConsoleColor.Gray);
-      terminal.BackgroundColor.ShouldBe(ConsoleColor.Black);
+      testTerminal.ForegroundColor.ShouldBe(ConsoleColor.Gray);
+      testTerminal.BackgroundColor.ShouldBe(ConsoleColor.Black);
 
       await Task.CompletedTask;
     }
   }
 
 } // namespace TimeWarp.Terminal.Tests.Core.TerminalColorState
+#endregion

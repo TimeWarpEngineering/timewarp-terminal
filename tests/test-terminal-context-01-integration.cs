@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Tests for TestTerminalContext integration with Terminal.Instance
 #endregion
@@ -22,7 +24,7 @@ namespace TimeWarp.Terminal.Tests.Core.TestTerminalContextIntegration
     public static async Task Should_set_terminal_instance_when_context_set()
     {
       // Arrange
-      ITerminal original = TimeWarp.Terminal.Terminal.Instance;
+      ITerminal terminal = TimeWarp.Terminal.Terminal.Instance;
       using TestTerminal testTerminal = new();
 
       // Act
@@ -33,7 +35,7 @@ namespace TimeWarp.Terminal.Tests.Core.TestTerminalContextIntegration
 
       // Cleanup
       TestTerminalContext.ClearCurrent();
-      TimeWarp.Terminal.Terminal.Instance = original;
+      TimeWarp.Terminal.Terminal.Instance = terminal;
 
       await Task.CompletedTask;
     }
@@ -41,7 +43,7 @@ namespace TimeWarp.Terminal.Tests.Core.TestTerminalContextIntegration
     public static async Task Should_restore_terminal_instance_when_context_cleared()
     {
       // Arrange
-      ITerminal original = TimeWarp.Terminal.Terminal.Instance;
+      ITerminal terminal = TimeWarp.Terminal.Terminal.Instance;
       using TestTerminal testTerminal = new();
       TestTerminalContext.SetCurrent(testTerminal);
 
@@ -49,7 +51,7 @@ namespace TimeWarp.Terminal.Tests.Core.TestTerminalContextIntegration
       TestTerminalContext.ClearCurrent();
 
       // Assert
-      TimeWarp.Terminal.Terminal.Instance.ShouldBe(original);
+      TimeWarp.Terminal.Terminal.Instance.ShouldBe(terminal);
 
       await Task.CompletedTask;
     }
@@ -57,7 +59,7 @@ namespace TimeWarp.Terminal.Tests.Core.TestTerminalContextIntegration
     public static async Task Should_restore_terminal_instance_on_dispose()
     {
       // Arrange
-      ITerminal original = TimeWarp.Terminal.Terminal.Instance;
+      ITerminal terminal = TimeWarp.Terminal.Terminal.Instance;
 
       // Act
       using (TestTerminal testTerminal = new())
@@ -67,7 +69,7 @@ namespace TimeWarp.Terminal.Tests.Core.TestTerminalContextIntegration
       }
 
       // Assert - Terminal.Instance should be restored after dispose
-      TimeWarp.Terminal.Terminal.Instance.ShouldBe(original);
+      TimeWarp.Terminal.Terminal.Instance.ShouldBe(terminal);
 
       await Task.CompletedTask;
     }
@@ -75,7 +77,7 @@ namespace TimeWarp.Terminal.Tests.Core.TestTerminalContextIntegration
     public static async Task Should_route_static_terminal_calls_to_test_terminal()
     {
       // Arrange
-      ITerminal original = TimeWarp.Terminal.Terminal.Instance;
+      ITerminal terminal = TimeWarp.Terminal.Terminal.Instance;
       using TestTerminal testTerminal = new();
       TestTerminalContext.SetCurrent(testTerminal);
 
@@ -87,7 +89,7 @@ namespace TimeWarp.Terminal.Tests.Core.TestTerminalContextIntegration
 
       // Cleanup
       TestTerminalContext.ClearCurrent();
-      TimeWarp.Terminal.Terminal.Instance = original;
+      TimeWarp.Terminal.Terminal.Instance = terminal;
 
       await Task.CompletedTask;
     }
@@ -99,10 +101,10 @@ namespace TimeWarp.Terminal.Tests.Core.TestTerminalContextIntegration
       TestTerminalContext.SetCurrent(testTerminal);
 
       // Act
-      TestTerminal retrieved = TestTerminalContext.Terminal;
+      TestTerminal retrievedTestTerminal = TestTerminalContext.Terminal;
 
       // Assert
-      retrieved.ShouldBe(testTerminal);
+      retrievedTestTerminal.ShouldBe(testTerminal);
 
       // Cleanup
       TestTerminalContext.ClearCurrent();
@@ -124,7 +126,7 @@ namespace TimeWarp.Terminal.Tests.Core.TestTerminalContextIntegration
     public static async Task Should_not_touch_global_instance_when_clearing_without_snapshot()
     {
       // Arrange - set the process-global Instance directly (bypassing SetCurrent)
-      ITerminal original = TimeWarp.Terminal.Terminal.Instance;
+      ITerminal terminal = TimeWarp.Terminal.Terminal.Instance;
       using TestTerminal testTerminal = new();
       TimeWarp.Terminal.Terminal.Instance = testTerminal;
 
@@ -138,7 +140,7 @@ namespace TimeWarp.Terminal.Tests.Core.TestTerminalContextIntegration
       }
       finally
       {
-        TimeWarp.Terminal.Terminal.Instance = original;
+        TimeWarp.Terminal.Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -147,14 +149,14 @@ namespace TimeWarp.Terminal.Tests.Core.TestTerminalContextIntegration
     public static async Task Should_isolate_parallel_contexts()
     {
       // Arrange - two async flows, each with its own context; the global is never mutated
-      ITerminal original = TimeWarp.Terminal.Terminal.Instance;
-      using TestTerminal terminalA = new();
-      using TestTerminal terminalB = new();
+      ITerminal terminal = TimeWarp.Terminal.Terminal.Instance;
+      using TestTerminal terminalATestTerminal = new();
+      using TestTerminal terminalBTestTerminal = new();
 
       // Act
       Task taskA = Task.Run(async () =>
       {
-        using IDisposable scope = TestTerminalContext.Use(terminalA);
+        using IDisposable disposable = TestTerminalContext.Use(terminalATestTerminal);
         await Task.Delay(10);
         TimeWarp.Terminal.Terminal.WriteLine("from A");
         await Task.Delay(10);
@@ -162,7 +164,7 @@ namespace TimeWarp.Terminal.Tests.Core.TestTerminalContextIntegration
       });
       Task taskB = Task.Run(async () =>
       {
-        using IDisposable scope = TestTerminalContext.Use(terminalB);
+        using IDisposable disposable = TestTerminalContext.Use(terminalBTestTerminal);
         await Task.Delay(10);
         TimeWarp.Terminal.Terminal.WriteLine("from B");
         await Task.Delay(10);
@@ -171,19 +173,19 @@ namespace TimeWarp.Terminal.Tests.Core.TestTerminalContextIntegration
       await Task.WhenAll(taskA, taskB);
 
       // Assert - each context saw only its own writes and the global never changed
-      terminalA.Output.ShouldContain("from A");
-      terminalA.Output.ShouldContain("A again");
-      terminalA.Output.ShouldNotContain("from B");
-      terminalB.Output.ShouldContain("from B");
-      terminalB.Output.ShouldContain("B again");
-      terminalB.Output.ShouldNotContain("from A");
-      TimeWarp.Terminal.Terminal.Instance.ShouldBe(original);
+      terminalATestTerminal.Output.ShouldContain("from A");
+      terminalATestTerminal.Output.ShouldContain("A again");
+      terminalATestTerminal.Output.ShouldNotContain("from B");
+      terminalBTestTerminal.Output.ShouldContain("from B");
+      terminalBTestTerminal.Output.ShouldContain("B again");
+      terminalBTestTerminal.Output.ShouldNotContain("from A");
+      TimeWarp.Terminal.Terminal.Instance.ShouldBe(terminal);
     }
 
     public static async Task Should_restore_format_provider_on_clear()
     {
       // Arrange
-      IFormatProvider? originalProvider = TimeWarp.Terminal.Terminal.FormatProvider;
+      IFormatProvider? formatProvider = TimeWarp.Terminal.Terminal.FormatProvider;
       using TestTerminal testTerminal = new();
 
       try
@@ -194,11 +196,11 @@ namespace TimeWarp.Terminal.Tests.Core.TestTerminalContextIntegration
         TestTerminalContext.ClearCurrent();
 
         // Assert
-        TimeWarp.Terminal.Terminal.FormatProvider.ShouldBe(originalProvider);
+        TimeWarp.Terminal.Terminal.FormatProvider.ShouldBe(formatProvider);
       }
       finally
       {
-        TimeWarp.Terminal.Terminal.FormatProvider = originalProvider;
+        TimeWarp.Terminal.Terminal.FormatProvider = formatProvider;
       }
 
       await Task.CompletedTask;
@@ -207,11 +209,11 @@ namespace TimeWarp.Terminal.Tests.Core.TestTerminalContextIntegration
     public static async Task Should_restore_on_use_scope_dispose()
     {
       // Arrange
-      ITerminal original = TimeWarp.Terminal.Terminal.Instance;
+      ITerminal terminal = TimeWarp.Terminal.Terminal.Instance;
       using TestTerminal testTerminal = new();
 
       // Act
-      using (IDisposable scope = TestTerminalContext.Use(testTerminal))
+      using (IDisposable disposable = TestTerminalContext.Use(testTerminal))
       {
         TimeWarp.Terminal.Terminal.Instance.ShouldBe(testTerminal);
         TimeWarp.Terminal.Terminal.WriteLine("Scoped output");
@@ -219,94 +221,95 @@ namespace TimeWarp.Terminal.Tests.Core.TestTerminalContextIntegration
 
       // Assert
       testTerminal.OutputContains("Scoped output").ShouldBeTrue();
-      TimeWarp.Terminal.Terminal.Instance.ShouldBe(original);
+      TimeWarp.Terminal.Terminal.Instance.ShouldBe(terminal);
 
       await Task.CompletedTask;
     }
 
     public static async Task Should_isolate_format_provider_across_parallel_use_scopes()
     {
-      IFormatProvider? originalProvider = TimeWarp.Terminal.Terminal.FormatProvider;
-      using TestTerminal terminalA = new();
-      using TestTerminal terminalB = new();
-      System.Globalization.NumberFormatInfo commaProvider = new() { NumberDecimalSeparator = "," };
-      System.Globalization.NumberFormatInfo periodProvider = new() { NumberDecimalSeparator = "." };
-      TaskCompletionSource bothReady = new();
+      IFormatProvider? formatProvider = TimeWarp.Terminal.Terminal.FormatProvider;
+      using TestTerminal terminalATestTerminal = new();
+      using TestTerminal terminalBTestTerminal = new();
+      System.Globalization.NumberFormatInfo commaProviderNumberFormatInfo = new() { NumberDecimalSeparator = "," };
+      System.Globalization.NumberFormatInfo periodProviderNumberFormatInfo = new() { NumberDecimalSeparator = "." };
+      TaskCompletionSource taskCompletionSource = new();
       int readyCount = 0;
 
       try
       {
         Task taskA = Task.Run(async () =>
         {
-          using IDisposable scope = TestTerminalContext.Use(terminalA);
-          TimeWarp.Terminal.Terminal.FormatProvider = commaProvider;
+          using IDisposable disposable = TestTerminalContext.Use(terminalATestTerminal);
+          TimeWarp.Terminal.Terminal.FormatProvider = commaProviderNumberFormatInfo;
           if (Interlocked.Increment(ref readyCount) == 2)
           {
-            bothReady.SetResult();
+            taskCompletionSource.SetResult();
           }
 
-          await bothReady.Task;
+          await taskCompletionSource.Task;
           TimeWarp.Terminal.Terminal.Write("{0:0.0}", 1.5);
-          TimeWarp.Terminal.Terminal.FormatProvider.ShouldBe(commaProvider);
+          TimeWarp.Terminal.Terminal.FormatProvider.ShouldBe(commaProviderNumberFormatInfo);
         });
         Task taskB = Task.Run(async () =>
         {
-          using IDisposable scope = TestTerminalContext.Use(terminalB);
-          TimeWarp.Terminal.Terminal.FormatProvider = periodProvider;
+          using IDisposable disposable = TestTerminalContext.Use(terminalBTestTerminal);
+          TimeWarp.Terminal.Terminal.FormatProvider = periodProviderNumberFormatInfo;
           if (Interlocked.Increment(ref readyCount) == 2)
           {
-            bothReady.SetResult();
+            taskCompletionSource.SetResult();
           }
 
-          await bothReady.Task;
+          await taskCompletionSource.Task;
           TimeWarp.Terminal.Terminal.Write("{0:0.0}", 1.5);
-          TimeWarp.Terminal.Terminal.FormatProvider.ShouldBe(periodProvider);
+          TimeWarp.Terminal.Terminal.FormatProvider.ShouldBe(periodProviderNumberFormatInfo);
         });
         await Task.WhenAll(taskA, taskB);
 
-        terminalA.Output.ShouldBe("1,5");
-        terminalB.Output.ShouldBe("1.5");
-        TimeWarp.Terminal.Terminal.FormatProvider.ShouldBe(originalProvider);
+        terminalATestTerminal.Output.ShouldBe("1,5");
+        terminalBTestTerminal.Output.ShouldBe("1.5");
+        TimeWarp.Terminal.Terminal.FormatProvider.ShouldBe(formatProvider);
       }
       finally
       {
-        TimeWarp.Terminal.Terminal.FormatProvider = originalProvider;
+        TimeWarp.Terminal.Terminal.FormatProvider = formatProvider;
       }
     }
 
     public static async Task Should_not_share_snapshot_stack_across_forked_use_scopes()
     {
-      ITerminal original = TimeWarp.Terminal.Terminal.Instance;
-      using TestTerminal outer = new();
-      using TestTerminal inner = new();
-      TaskCompletionSource innerEntered = new();
-      TaskCompletionSource parentDisposed = new();
+      ITerminal terminal = TimeWarp.Terminal.Terminal.Instance;
+      using TestTerminal outerTestTerminal = new();
+      using TestTerminal innerTestTerminal = new();
+      TaskCompletionSource innerEnteredTaskCompletionSource = new();
+      TaskCompletionSource parentDisposedTaskCompletionSource = new();
 
       Task innerTask;
-      using (IDisposable outerScope = TestTerminalContext.Use(outer))
+      using (IDisposable disposable = TestTerminalContext.Use(outerTestTerminal))
       {
         innerTask = Task.Run(async () =>
         {
-          using IDisposable innerScope = TestTerminalContext.Use(inner);
-          innerEntered.SetResult();
-          await parentDisposed.Task;
-          TimeWarp.Terminal.Terminal.Instance.ShouldBe(inner);
+          using IDisposable disposable = TestTerminalContext.Use(innerTestTerminal);
+          innerEnteredTaskCompletionSource.SetResult();
+          await parentDisposedTaskCompletionSource.Task;
+          TimeWarp.Terminal.Terminal.Instance.ShouldBe(innerTestTerminal);
           TimeWarp.Terminal.Terminal.WriteLine("inner");
         });
 
-        await innerEntered.Task;
+        await innerEnteredTaskCompletionSource.Task;
         TimeWarp.Terminal.Terminal.WriteLine("outer");
       }
 
-      TimeWarp.Terminal.Terminal.Instance.ShouldBe(original);
-      parentDisposed.SetResult();
+      TimeWarp.Terminal.Terminal.Instance.ShouldBe(terminal);
+      parentDisposedTaskCompletionSource.SetResult();
       await innerTask;
 
-      outer.Output.ShouldContain("outer");
-      outer.Output.ShouldNotContain("inner");
-      inner.Output.ShouldContain("inner");
-      inner.Output.ShouldNotContain("outer");
+      outerTestTerminal.Output.ShouldContain("outer");
+      outerTestTerminal.Output.ShouldNotContain("inner");
+      innerTestTerminal.Output.ShouldContain("inner");
+      innerTestTerminal.Output.ShouldNotContain("outer");
     }
   }
 
 }
+#endregion

@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal-layout/timewarp-terminal-layout.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Narrow terminal: bordered panels must not collapse to width 0
 #endregion
@@ -42,3 +44,4 @@ namespace TimeWarp.Terminal.Tests.FlexLayout.MinWidth
   }
 
 } // namespace TimeWarp.Terminal.Tests.FlexLayout.MinWidth
+#endregion

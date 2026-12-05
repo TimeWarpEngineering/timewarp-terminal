@@ -1,0 +1,333 @@
+#!/usr/bin/env -S dotnet --
+#:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
+
+#region Design
+// Member documentation stays attached to its member inside this region.
+#region Purpose
+// Test TableBuilder column role presets, ColumnDrop order, and the WriteTable fallback for WindowWidth below 1.
+#endregion
+
+#if !JARIBU_MULTI
+return await RunAllTests();
+#endif
+
+namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
+{
+
+  [TestTag("Widgets")]
+  public class TableWidgetColumnRolesTests
+  {
+    private const string KeyCell = "KEY-0001";
+
+    private static readonly string TitleCell = new('T', 60);
+
+    private static readonly string FirstCell = new('F', 10);
+
+    private static readonly string NextCell = new('N', 10);
+
+    private static readonly string LaterCell = new('R', 10);
+
+    private static readonly string LastCell = new('W', 10);
+
+    [ModuleInitializer]
+    internal static void Register() => RegisterTests<TableWidgetColumnRolesTests>();
+
+    public static async Task Should_order_column_drop_values()
+    {
+      ((int)ColumnDrop.First).ShouldBe(400);
+      ((int)ColumnDrop.Next).ShouldBe(300);
+      ((int)ColumnDrop.Later).ShouldBe(200);
+      ((int)ColumnDrop.Last).ShouldBe(100);
+      ((int)ColumnDrop.None).ShouldBe(0);
+
+      await Task.CompletedTask;
+    }
+
+    public static async Task Should_set_role_flags_with_defaults()
+    {
+      // Act
+      Table table = new TableBuilder()
+        .AddKeyColumn("Id")
+        .AddTextColumn("Title")
+        .AddContentColumn("Notes")
+        .AddOptionalColumn("Path", ColumnDrop.Next)
+        .Build();
+
+      // Assert
+      TableColumn keyTableColumn = table.Columns[0];
+      keyTableColumn.Header.ShouldBe("Id");
+      keyTableColumn.Shrink.ShouldBeFalse();
+      keyTableColumn.Grow.ShouldBeFalse();
+      keyTableColumn.DropPriority.ShouldBeNull();
+
+      TableColumn textTableColumn = table.Columns[1];
+      textTableColumn.Header.ShouldBe("Title");
+      textTableColumn.Grow.ShouldBeTrue();
+      textTableColumn.Shrink.ShouldBeTrue();
+      textTableColumn.DropPriority.ShouldBeNull();
+
+      TableColumn contentTableColumn = table.Columns[2];
+      contentTableColumn.Header.ShouldBe("Notes");
+      contentTableColumn.Grow.ShouldBeFalse();
+      contentTableColumn.Shrink.ShouldBeTrue();
+      contentTableColumn.DropPriority.ShouldBeNull();
+
+      TableColumn optionalTableColumn = table.Columns[3];
+      optionalTableColumn.Header.ShouldBe("Path");
+      optionalTableColumn.DropPriority.ShouldBe(300);
+      optionalTableColumn.Grow.ShouldBeFalse();
+      optionalTableColumn.Shrink.ShouldBeTrue();
+
+      foreach (TableColumn columnTableColumn in table.Columns)
+      {
+        columnTableColumn.Alignment.ShouldBe(Alignment.Left, columnTableColumn.Header);
+        columnTableColumn.MinWidth.ShouldBeNull(columnTableColumn.Header);
+        columnTableColumn.MaxWidth.ShouldBeNull(columnTableColumn.Header);
+        columnTableColumn.TruncateMode.ShouldBe(TruncateMode.End, columnTableColumn.Header);
+      }
+
+      await Task.CompletedTask;
+    }
+
+    public static async Task Should_forward_every_option()
+    {
+      // Act
+      Table table = new TableBuilder()
+        .AddKeyColumn("Id", Alignment.Right, minWidth: 3, maxWidth: 12, truncateMode: TruncateMode.Start)
+        .AddTextColumn("Title", Alignment.Center, minWidth: 4, maxWidth: 13, truncateMode: TruncateMode.Middle)
+        .AddContentColumn("Notes", Alignment.Right, minWidth: 5, maxWidth: 14, truncateMode: TruncateMode.Start)
+        .AddOptionalColumn("Path", ColumnDrop.First, Alignment.Center, minWidth: 6, maxWidth: 15, truncateMode: TruncateMode.Middle)
+        .Build();
+
+      // Assert
+      AssertOptions(table.Columns[0], Alignment.Right, 3, 12, TruncateMode.Start);
+      AssertOptions(table.Columns[1], Alignment.Center, 4, 13, TruncateMode.Middle);
+      AssertOptions(table.Columns[2], Alignment.Right, 5, 14, TruncateMode.Start);
+      AssertOptions(table.Columns[3], Alignment.Center, 6, 15, TruncateMode.Middle);
+      table.Columns[0].Shrink.ShouldBeFalse();
+      table.Columns[1].Grow.ShouldBeTrue();
+      table.Columns[2].Grow.ShouldBeFalse();
+      table.Columns[3].DropPriority.ShouldBe(400);
+
+      await Task.CompletedTask;
+    }
+
+    public static async Task Should_map_each_drop_rank_to_drop_priority()
+    {
+      (ColumnDrop Drop, int? Expected)[] cases =
+      [
+        (ColumnDrop.First, 400),
+        (ColumnDrop.Next, 300),
+        (ColumnDrop.Later, 200),
+        (ColumnDrop.Last, 100),
+        (ColumnDrop.None, null)
+      ];
+
+      foreach ((ColumnDrop columnDrop, int? expected) in cases)
+      {
+        Table table = new TableBuilder().AddOptionalColumn("Opt", columnDrop).Build();
+        table.Columns[0].DropPriority.ShouldBe(expected, columnDrop.ToString());
+      }
+
+      await Task.CompletedTask;
+    }
+
+    public static async Task Should_reject_null_or_empty_header()
+    {
+      TableBuilder tableBuilder = new();
+
+      Should.Throw<ArgumentNullException>(() => tableBuilder.AddKeyColumn(null!));
+      Should.Throw<ArgumentException>(() => tableBuilder.AddKeyColumn(""));
+      Should.Throw<ArgumentNullException>(() => tableBuilder.AddTextColumn(null!));
+      Should.Throw<ArgumentException>(() => tableBuilder.AddTextColumn(""));
+      Should.Throw<ArgumentNullException>(() => tableBuilder.AddContentColumn(null!));
+      Should.Throw<ArgumentException>(() => tableBuilder.AddContentColumn(""));
+      Should.Throw<ArgumentNullException>(() => tableBuilder.AddOptionalColumn(null!, ColumnDrop.First));
+      Should.Throw<ArgumentException>(() => tableBuilder.AddOptionalColumn("", ColumnDrop.First));
+      tableBuilder.Build().Columns.Count.ShouldBe(0);
+
+      await Task.CompletedTask;
+    }
+
+    public static async Task Should_drop_optional_columns_first_next_later_last()
+    {
+      // Arrange — natural widths: Id 8, Title 60, four optional columns of 10.
+      // Bordered overhead is 3n+1, so six columns need 127, five 114, four 101, three 88, two 75.
+      // The ranks are scrambled across positions so the order comes from the rank, not the position.
+      Table table = DropTable();
+
+      // Act + Assert — each width drops exactly one more rank.
+      AssertVisible(table, 127, first: true, next: true, later: true, last: true);
+      AssertVisible(table, 120, first: false, next: true, later: true, last: true);
+      AssertVisible(table, 110, first: false, next: false, later: true, last: true);
+      AssertVisible(table, 95, first: false, next: false, later: false, last: true);
+      AssertVisible(table, 80, first: false, next: false, later: false, last: false);
+
+      await Task.CompletedTask;
+    }
+
+    public static async Task Should_keep_key_whole_and_truncate_text_when_narrow()
+    {
+      // Arrange
+      Table table = DropTable();
+
+      foreach (int width in new[] { 60, 40, 30 })
+      {
+        // Act
+        string[] lines = table.Render(width);
+
+        // Assert — every optional column is gone, the key is whole, the title is truncated.
+        string row = AnsiStringUtils.StripAnsiCodes(lines[3]);
+        row.ShouldContain(KeyCell, Case.Sensitive, $"width {width}");
+        row.ShouldContain("…", Case.Sensitive, $"width {width}");
+        row.ShouldNotContain(TitleCell, Case.Sensitive, $"width {width}");
+        row.ShouldNotContain(FirstCell, Case.Sensitive, $"width {width}");
+        row.ShouldNotContain(LastCell, Case.Sensitive, $"width {width}");
+        foreach (string line in lines)
+        {
+          AnsiStringUtils.GetVisibleLength(line).ShouldBeLessThanOrEqualTo(width, $"width {width}");
+        }
+      }
+
+      await Task.CompletedTask;
+    }
+
+    public static async Task Should_keep_text_and_content_columns_whole_when_table_fits()
+    {
+      // Arrange — natural widths: Id 8, Title 30, Notes 40, overhead 10. The row needs 88.
+      string title = new('t', 30);
+      string notes = new('n', 40);
+      Table table = new TableBuilder()
+        .AddKeyColumn("Id")
+        .AddTextColumn("Title")
+        .AddContentColumn("Notes")
+        .AddRow(KeyCell, title, notes)
+        .Build();
+
+      foreach (int width in new[] { 88, 100, 120 })
+      {
+        // Act
+        string[] lines = table.Render(width);
+
+        // Assert — Title takes the spare width; Notes keeps its content width.
+        string row = AnsiStringUtils.StripAnsiCodes(lines[3]);
+        row.ShouldContain(KeyCell, Case.Sensitive, $"width {width}");
+        row.ShouldContain(title, Case.Sensitive, $"width {width}");
+        row.ShouldContain(notes, Case.Sensitive, $"width {width}");
+        row.ShouldNotContain("…", Case.Sensitive, $"width {width}");
+        AnsiStringUtils.GetVisibleLength(lines[0]).ShouldBe(width, $"width {width}");
+        row.ShouldContain($"│ {notes} │", Case.Sensitive, $"width {width}");
+      }
+
+      // Redirected output renders at natural width, whatever the window is.
+      using TestTerminal testTerminal = new()
+      {
+        IsOutputRedirected = true,
+        WindowWidth = 40
+      };
+
+      _ = testTerminal.WriteTable(table);
+      string output = testTerminal.Output;
+      output.ShouldContain(KeyCell);
+      output.ShouldContain(title);
+      output.ShouldContain(notes);
+      output.ShouldNotContain("…");
+      AnsiStringUtils.GetVisibleLength(OutputLines(output)[0]).ShouldBe(88);
+
+      await Task.CompletedTask;
+    }
+
+    public static async Task Should_render_default_width_when_window_width_is_below_one()
+    {
+      Table table = DropTable();
+      string[] expected = [.. table.Render().Select(AnsiStringUtils.StripAnsiCodes)];
+      expected.Length.ShouldBeGreaterThan(0);
+
+      // Render(int) with an explicit width keeps its existing behavior.
+      table.Render(0).Length.ShouldBe(0);
+
+      (string Name, Action<ITerminal> Write)[] writes =
+      [
+        ("builder", terminal => terminal.WriteTable(ConfigureDrop)),
+        ("table", terminal => terminal.WriteTable(DropTable())),
+        ("builder-color", terminal => terminal.WriteTable(ConfigureDrop, ConsoleColor.Cyan)),
+        ("table-color", terminal => terminal.WriteTable(DropTable(), ConsoleColor.Green, ConsoleColor.Black))
+      ];
+
+      foreach ((string name, Action<ITerminal> write) in writes)
+      {
+        foreach (int windowWidth in new[] { 0, -1, -120 })
+        {
+          using TestTerminal testTerminal = new()
+          {
+            IsOutputRedirected = false,
+            WindowWidth = windowWidth
+          };
+
+          write(testTerminal);
+
+          string label = $"{name} window {windowWidth}";
+          string[] lines = [.. OutputLines(testTerminal.Output).Select(AnsiStringUtils.StripAnsiCodes)];
+          lines.ShouldBe(expected, label);
+          string.Join('\n', lines).ShouldContain(KeyCell, Case.Sensitive, label);
+          foreach (string line in lines)
+          {
+            AnsiStringUtils.GetVisibleLength(line).ShouldBeLessThanOrEqualTo(80, label);
+          }
+        }
+      }
+
+      await Task.CompletedTask;
+    }
+
+    private static void ConfigureDrop(TableBuilder tableBuilder)
+    {
+      _ = tableBuilder
+        .AddKeyColumn("Id")
+        .AddTextColumn("Title")
+        .AddOptionalColumn("Lst", ColumnDrop.Last)
+        .AddOptionalColumn("Fst", ColumnDrop.First)
+        .AddOptionalColumn("Ltr", ColumnDrop.Later)
+        .AddOptionalColumn("Nxt", ColumnDrop.Next)
+        .AddRow(KeyCell, TitleCell, LastCell, FirstCell, LaterCell, NextCell);
+    }
+
+    private static Table DropTable()
+    {
+      TableBuilder tableBuilder = new();
+      ConfigureDrop(tableBuilder);
+      return tableBuilder.Build();
+    }
+
+    private static void AssertVisible(Table table, int width, bool first, bool next, bool later, bool last)
+    {
+      string[] lines = table.Render(width);
+      string label = $"width {width}";
+      lines.Length.ShouldBeGreaterThan(0, label);
+      string row = AnsiStringUtils.StripAnsiCodes(lines[3]);
+      row.ShouldContain(KeyCell, Case.Sensitive, label);
+      row.ShouldContain(TitleCell, Case.Sensitive, label);
+      row.Contains(FirstCell, StringComparison.Ordinal).ShouldBe(first, $"{label} First");
+      row.Contains(NextCell, StringComparison.Ordinal).ShouldBe(next, $"{label} Next");
+      row.Contains(LaterCell, StringComparison.Ordinal).ShouldBe(later, $"{label} Later");
+      row.Contains(LastCell, StringComparison.Ordinal).ShouldBe(last, $"{label} Last");
+      foreach (string line in lines)
+      {
+        AnsiStringUtils.GetVisibleLength(line).ShouldBeLessThanOrEqualTo(width, label);
+      }
+    }
+
+    private static void AssertOptions(TableColumn tableColumn, Alignment alignment, int minWidth, int maxWidth, TruncateMode truncateMode)
+    {
+      tableColumn.Alignment.ShouldBe(alignment, tableColumn.Header);
+      tableColumn.MinWidth.ShouldBe(minWidth, tableColumn.Header);
+      tableColumn.MaxWidth.ShouldBe(maxWidth, tableColumn.Header);
+      tableColumn.TruncateMode.ShouldBe(truncateMode, tableColumn.Header);
+    }
+
+    private static string[] OutputLines(string output)
+      => [.. output.Split('\n').Select(line => line.TrimEnd('\r')).Where(line => line.Length > 0)];
+  }
+
+} // namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
+#endregion

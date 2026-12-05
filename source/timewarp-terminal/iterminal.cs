@@ -1,3 +1,5 @@
+#region Design
+// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -227,6 +229,7 @@ public interface ITerminal : IConsole
   /// <see cref="ConsoleColor.Gray"/> from the getter instead of throwing, and the setter
   /// silently does nothing.
   /// </remarks>
+  [TypeStemIdentifier("Matches System.Console.")]
   ConsoleColor ForegroundColor { get; set; }
 
   /// <summary>
@@ -238,6 +241,7 @@ public interface ITerminal : IConsole
   /// <see cref="ConsoleColor.Black"/> from the getter instead of throwing, and the setter
   /// silently does nothing.
   /// </remarks>
+  [TypeStemIdentifier("Matches System.Console.")]
   ConsoleColor BackgroundColor { get; set; }
 
   /// <summary>
@@ -331,3 +335,4 @@ public interface ITerminal : IConsole
   /// </remarks>
   bool KeyAvailable { get; }
 }
+#endregion

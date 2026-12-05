@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal-layout/timewarp-terminal-layout.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test ITerminal WriteLayout + static TerminalLayout facade
 #endregion
@@ -46,7 +48,7 @@ namespace TimeWarp.Terminal.Tests.FlexLayout.TerminalExtensions
 
     public static async Task Should_write_via_static_facade_using_instance_swap()
     {
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { WindowWidth = 40 };
       Terminal.Instance = testTerminal;
 
@@ -62,7 +64,7 @@ namespace TimeWarp.Terminal.Tests.FlexLayout.TerminalExtensions
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -104,3 +106,4 @@ namespace TimeWarp.Terminal.Tests.FlexLayout.TerminalExtensions
   }
 
 } // namespace TimeWarp.Terminal.Tests.FlexLayout.TerminalExtensions
+#endregion

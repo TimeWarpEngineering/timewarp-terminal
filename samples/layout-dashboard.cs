@@ -1,5 +1,4 @@
 #!/usr/bin/env -S dotnet --
-// layout-dashboard - Demonstrates flexbox-composed terminal layouts
 #:project $(SourceDirectory)timewarp-terminal-layout/timewarp-terminal-layout.csproj
 
 #region Purpose
@@ -9,15 +8,15 @@
 using TimeWarp.Flexbox;
 using TimeWarp.Terminal;
 
-TimeWarpTerminal terminal = TimeWarpTerminal.Default;
+TimeWarpTerminal timeWarpTerminal = TimeWarpTerminal.Default;
 
-terminal
+timeWarpTerminal
   .WriteLine()
   .WriteLine("Layout Dashboard Demo".Cyan().Bold())
   .WriteLine("Column of a status-bar row and a grow table")
   .WriteLine();
 
-terminal.WriteLayout(layout => layout
+timeWarpTerminal.WriteLayout(layout => layout
   .Direction(FlexDirection.Column)
   .Gap(1)
   .Row(row => row
@@ -37,6 +36,6 @@ terminal.WriteLayout(layout => layout
       .AddRow("integration", "pass".Green(), "1.2s")
       .AddRow("samples", "pass".Green(), "0.8s"))));
 
-terminal.WriteLine();
+timeWarpTerminal.WriteLine();
 
 return 0;

@@ -1,3 +1,5 @@
+#region Design
+// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -20,9 +22,9 @@ public static class TerminalLayoutExtensions
     ArgumentNullException.ThrowIfNull(terminal);
     ArgumentNullException.ThrowIfNull(configure);
 
-    LayoutBuilder builder = new();
-    configure(builder);
-    Layout layout = builder.Build();
+    LayoutBuilder layoutBuilder = new();
+    configure(layoutBuilder);
+    Layout layout = layoutBuilder.Build();
     WriteLines(terminal, layout.Render(terminal.WindowWidth));
     return terminal;
   }
@@ -38,15 +40,15 @@ public static class TerminalLayoutExtensions
   public static ITerminal WriteLayout(
     this ITerminal terminal,
     Action<LayoutBuilder> configure,
-    ConsoleColor? foregroundColor,
-    ConsoleColor? backgroundColor = null)
+    [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? foregroundColor,
+    [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? backgroundColor = null)
   {
     ArgumentNullException.ThrowIfNull(terminal);
     ArgumentNullException.ThrowIfNull(configure);
 
-    LayoutBuilder builder = new();
-    configure(builder);
-    Layout layout = builder.Build();
+    LayoutBuilder layoutBuilder = new();
+    configure(layoutBuilder);
+    Layout layout = layoutBuilder.Build();
     WriteLinesWithColor(terminal, layout.Render(terminal.WindowWidth), foregroundColor, backgroundColor);
     return terminal;
   }
@@ -62,13 +64,13 @@ public static class TerminalLayoutExtensions
   private static void WriteLinesWithColor(
     ITerminal terminal,
     string[] lines,
-    ConsoleColor? foregroundColor,
-    ConsoleColor? backgroundColor)
+    ConsoleColor? foregroundConsoleColor,
+    ConsoleColor? backgroundConsoleColor)
   {
-    bool useColor = (foregroundColor.HasValue || backgroundColor.HasValue) && terminal.SupportsColor;
+    bool useColor = (foregroundConsoleColor.HasValue || backgroundConsoleColor.HasValue) && terminal.SupportsColor;
     string colorPrefix = useColor
-      ? (foregroundColor.HasValue ? AnsiColors.GetForeground(foregroundColor.Value) : "") +
-        (backgroundColor.HasValue ? AnsiColors.GetBackground(backgroundColor.Value) : "")
+      ? (foregroundConsoleColor.HasValue ? AnsiColors.GetForeground(foregroundConsoleColor.Value) : "") +
+        (backgroundConsoleColor.HasValue ? AnsiColors.GetBackground(backgroundConsoleColor.Value) : "")
       : "";
 
     foreach (string line in lines)
@@ -88,3 +90,4 @@ public static class TerminalLayoutExtensions
     }
   }
 }
+#endregion

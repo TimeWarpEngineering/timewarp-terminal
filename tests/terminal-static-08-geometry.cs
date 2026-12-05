@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Terminal cursor and window-geometry facade tests.
 #endregion
@@ -22,7 +24,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticGeometry
     public static async Task Should_get_cursor_left()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { CursorLeft = 10 };
       Terminal.Instance = testTerminal;
 
@@ -36,7 +38,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticGeometry
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -45,7 +47,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticGeometry
     public static async Task Should_set_cursor_left()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -59,7 +61,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticGeometry
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -68,7 +70,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticGeometry
     public static async Task Should_get_cursor_top()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { CursorTop = 5 };
       Terminal.Instance = testTerminal;
 
@@ -82,7 +84,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticGeometry
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -91,7 +93,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticGeometry
     public static async Task Should_set_cursor_top()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -105,7 +107,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticGeometry
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -114,7 +116,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticGeometry
     public static async Task Should_get_cursor_visible()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { CursorVisible = false };
       Terminal.Instance = testTerminal;
 
@@ -128,7 +130,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticGeometry
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -137,7 +139,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticGeometry
     public static async Task Should_set_cursor_visible()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -151,7 +153,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticGeometry
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -162,7 +164,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticGeometry
     public static async Task Should_get_window_height()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { WindowHeight = 40 };
       Terminal.Instance = testTerminal;
 
@@ -176,7 +178,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticGeometry
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -185,7 +187,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticGeometry
     public static async Task Should_get_window_height_after_test_terminal_change()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -199,7 +201,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticGeometry
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -208,7 +210,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticGeometry
     public static async Task Should_get_window_width()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { WindowWidth = 150 };
       Terminal.Instance = testTerminal;
 
@@ -222,7 +224,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticGeometry
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -231,7 +233,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticGeometry
     public static async Task Should_get_buffer_width()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { BufferWidth = 200 };
       Terminal.Instance = testTerminal;
 
@@ -245,7 +247,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticGeometry
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -254,7 +256,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticGeometry
     public static async Task Should_get_buffer_width_after_test_terminal_change()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -268,7 +270,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticGeometry
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -277,7 +279,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticGeometry
     public static async Task Should_get_buffer_height()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { BufferHeight = 500 };
       Terminal.Instance = testTerminal;
 
@@ -291,7 +293,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticGeometry
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -300,7 +302,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticGeometry
     public static async Task Should_get_buffer_height_after_test_terminal_change()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -314,7 +316,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticGeometry
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -323,3 +325,4 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticGeometry
   }
 
 }
+#endregion

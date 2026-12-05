@@ -1,3 +1,5 @@
+#region Design
+// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -9,11 +11,11 @@ namespace TimeWarp.Terminal;
 /// </summary>
 public sealed class Layout
 {
-  private readonly LayoutContainer Root;
+  private readonly LayoutContainer LayoutContainer;
 
-  internal Layout(LayoutContainer root)
+  internal Layout(LayoutContainer layoutContainer)
   {
-    Root = root ?? throw new ArgumentNullException(nameof(root));
+    LayoutContainer = layoutContainer ?? throw new ArgumentNullException(nameof(layoutContainer));
   }
 
   /// <summary>
@@ -23,7 +25,7 @@ public sealed class Layout
   /// <returns>Composed output lines.</returns>
   public string[] Render(int width)
   {
-    IReadOnlyList<LaidOutLeaf> leaves = LayoutEngine.Calculate(Root, width);
+    IReadOnlyList<LaidOutLeaf> leaves = LayoutEngine.Calculate(LayoutContainer, width);
     return LayoutCanvas.Compose(leaves, Math.Max(1, width));
   }
 
@@ -34,6 +36,7 @@ public sealed class Layout
   /// <returns>Leaf boxes with root-relative coordinates.</returns>
   public IReadOnlyList<LayoutBox> CalculateBoxes(int width)
   {
-    return LayoutEngine.CalculateBoxes(Root, width);
+    return LayoutEngine.CalculateBoxes(LayoutContainer, width);
   }
 }
+#endregion

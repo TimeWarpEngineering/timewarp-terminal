@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test Terminal static facade widget methods
 #endregion
@@ -25,7 +27,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
     public static async Task Should_write_table_with_builder()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { WindowWidth = 40 };
       Terminal.Instance = testTerminal;
 
@@ -44,7 +46,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -53,7 +55,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
     public static async Task Should_write_preconfigured_table()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { WindowWidth = 40 };
       Terminal.Instance = testTerminal;
 
@@ -75,7 +77,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -86,7 +88,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
     public static async Task Should_write_panel_with_builder()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { WindowWidth = 40 };
       Terminal.Instance = testTerminal;
 
@@ -104,7 +106,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -113,7 +115,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
     public static async Task Should_write_panel_with_content_and_header()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { WindowWidth = 40 };
       Terminal.Instance = testTerminal;
 
@@ -128,7 +130,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -137,7 +139,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
     public static async Task Should_write_panel_with_content_only()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { WindowWidth = 40 };
       Terminal.Instance = testTerminal;
 
@@ -151,7 +153,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -163,7 +165,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
     public static async Task Should_write_panel_with_positional_arguments()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { WindowWidth = 40 };
       Terminal.Instance = testTerminal;
 
@@ -180,7 +182,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -191,7 +193,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
     public static async Task Should_write_rule_with_title()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { WindowWidth = 40 };
       Terminal.Instance = testTerminal;
 
@@ -206,7 +208,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -215,7 +217,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
     public static async Task Should_write_rule_without_title()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { WindowWidth = 40 };
       Terminal.Instance = testTerminal;
 
@@ -231,7 +233,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -240,7 +242,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
     public static async Task Should_write_rule_with_builder()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { WindowWidth = 40 };
       Terminal.Instance = testTerminal;
 
@@ -259,7 +261,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -270,7 +272,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
     public static async Task Should_write_hyperlink()
     {
       // Arrange - WriteLink only emits OSC 8 when the terminal supports hyperlinks
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { WindowWidth = 40, SupportsHyperlinks = true };
       Terminal.Instance = testTerminal;
 
@@ -286,7 +288,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -297,7 +299,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
     public static async Task Should_throw_write_table_with_null_configure()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { WindowWidth = 40 };
       Terminal.Instance = testTerminal;
 
@@ -308,7 +310,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -317,7 +319,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
     public static async Task Should_throw_write_table_with_null_table()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { WindowWidth = 40 };
       Terminal.Instance = testTerminal;
 
@@ -328,7 +330,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -337,7 +339,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
     public static async Task Should_throw_write_panel_with_null_configure()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { WindowWidth = 40 };
       Terminal.Instance = testTerminal;
 
@@ -348,7 +350,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -357,7 +359,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
     public static async Task Should_throw_write_rule_with_null_configure()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { WindowWidth = 40 };
       Terminal.Instance = testTerminal;
 
@@ -368,7 +370,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -377,7 +379,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
     public static async Task Should_throw_write_link_with_null_url()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { WindowWidth = 40 };
       Terminal.Instance = testTerminal;
 
@@ -388,7 +390,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -397,7 +399,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
     public static async Task Should_throw_write_link_with_null_text()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { WindowWidth = 40 };
       Terminal.Instance = testTerminal;
 
@@ -408,7 +410,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -416,3 +418,4 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
   }
 
 } // namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
+#endregion

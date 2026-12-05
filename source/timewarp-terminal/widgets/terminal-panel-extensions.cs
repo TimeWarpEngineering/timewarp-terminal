@@ -1,3 +1,5 @@
+#region Design
+// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -32,7 +34,7 @@ public static class TerminalPanelExtensions
   /// <param name="content">The content to display inside the panel.</param>
   /// <param name="border">The border style to use. Defaults to <see cref="BorderStyle.Rounded"/>.</param>
   /// <returns>The terminal instance for fluent chaining.</returns>
-  public static ITerminal WritePanel(this ITerminal terminal, string content, BorderStyle border = BorderStyle.Rounded)
+  public static ITerminal WritePanel(this ITerminal terminal, string content, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] BorderStyle border = BorderStyle.Rounded)
   {
     ArgumentNullException.ThrowIfNull(terminal);
 
@@ -50,7 +52,7 @@ public static class TerminalPanelExtensions
   /// <param name="foregroundColor">The foreground color to apply to panel content. Defaults to <c>null</c>.</param>
   /// <param name="backgroundColor">The background color to apply to panel content. Defaults to <c>null</c>.</param>
   /// <returns>The terminal instance for fluent chaining.</returns>
-  public static ITerminal WritePanel(this ITerminal terminal, string content, BorderStyle border, ConsoleColor? foregroundColor = null, ConsoleColor? backgroundColor = null)
+  public static ITerminal WritePanel(this ITerminal terminal, string content, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] BorderStyle border, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? foregroundColor = null, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? backgroundColor = null)
   {
     ArgumentNullException.ThrowIfNull(terminal);
 
@@ -67,7 +69,7 @@ public static class TerminalPanelExtensions
   /// <param name="header">The header to display in the top border.</param>
   /// <param name="border">The border style to use. Defaults to <see cref="BorderStyle.Rounded"/>.</param>
   /// <returns>The terminal instance for fluent chaining.</returns>
-  public static ITerminal WritePanel(this ITerminal terminal, string content, string header, BorderStyle border = BorderStyle.Rounded)
+  public static ITerminal WritePanel(this ITerminal terminal, string content, string header, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] BorderStyle border = BorderStyle.Rounded)
   {
     ArgumentNullException.ThrowIfNull(terminal);
 
@@ -86,7 +88,7 @@ public static class TerminalPanelExtensions
   /// <param name="foregroundColor">The foreground color to apply to panel content. Defaults to <c>null</c>.</param>
   /// <param name="backgroundColor">The background color to apply to panel content. Defaults to <c>null</c>.</param>
   /// <returns>The terminal instance for fluent chaining.</returns>
-  public static ITerminal WritePanel(this ITerminal terminal, string content, string header, BorderStyle border, ConsoleColor? foregroundColor = null, ConsoleColor? backgroundColor = null)
+  public static ITerminal WritePanel(this ITerminal terminal, string content, string header, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] BorderStyle border, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? foregroundColor = null, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? backgroundColor = null)
   {
     ArgumentNullException.ThrowIfNull(terminal);
 
@@ -115,10 +117,10 @@ public static class TerminalPanelExtensions
     ArgumentNullException.ThrowIfNull(terminal);
     ArgumentNullException.ThrowIfNull(configure);
 
-    PanelBuilder builder = new();
-    configure(builder);
+    PanelBuilder panelBuilder = new();
+    configure(panelBuilder);
 
-    Panel panel = builder.Build();
+    Panel panel = panelBuilder.Build();
     WritePanelInternal(terminal, panel);
     return terminal;
   }
@@ -131,15 +133,15 @@ public static class TerminalPanelExtensions
   /// <param name="foregroundColor">The foreground color to apply to panel content. Defaults to <c>null</c>.</param>
   /// <param name="backgroundColor">The background color to apply to panel content. Defaults to <c>null</c>.</param>
   /// <returns>The terminal instance for fluent chaining.</returns>
-  public static ITerminal WritePanel(this ITerminal terminal, Action<PanelBuilder> configure, ConsoleColor? foregroundColor = null, ConsoleColor? backgroundColor = null)
+  public static ITerminal WritePanel(this ITerminal terminal, Action<PanelBuilder> configure, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? foregroundColor = null, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? backgroundColor = null)
   {
     ArgumentNullException.ThrowIfNull(terminal);
     ArgumentNullException.ThrowIfNull(configure);
 
-    PanelBuilder builder = new();
-    configure(builder);
+    PanelBuilder panelBuilder = new();
+    configure(panelBuilder);
 
-    Panel panel = builder.Build();
+    Panel panel = panelBuilder.Build();
     WriteLinesWithColor(terminal, panel.Render(terminal.WindowWidth), foregroundColor, backgroundColor);
     return terminal;
   }
@@ -167,7 +169,7 @@ public static class TerminalPanelExtensions
   /// <param name="foregroundColor">The foreground color to apply to panel content. Defaults to <c>null</c>.</param>
   /// <param name="backgroundColor">The background color to apply to panel content. Defaults to <c>null</c>.</param>
   /// <returns>The terminal instance for fluent chaining.</returns>
-  public static ITerminal WritePanel(this ITerminal terminal, Panel panel, ConsoleColor? foregroundColor = null, ConsoleColor? backgroundColor = null)
+  public static ITerminal WritePanel(this ITerminal terminal, Panel panel, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? foregroundColor = null, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? backgroundColor = null)
   {
     ArgumentNullException.ThrowIfNull(terminal);
     ArgumentNullException.ThrowIfNull(panel);
@@ -185,12 +187,12 @@ public static class TerminalPanelExtensions
     }
   }
 
-  private static void WriteLinesWithColor(ITerminal terminal, string[] lines, ConsoleColor? foregroundColor, ConsoleColor? backgroundColor)
+  private static void WriteLinesWithColor(ITerminal terminal, string[] lines, ConsoleColor? foregroundConsoleColor, ConsoleColor? backgroundConsoleColor)
   {
-    bool useColor = (foregroundColor.HasValue || backgroundColor.HasValue) && terminal.SupportsColor;
+    bool useColor = (foregroundConsoleColor.HasValue || backgroundConsoleColor.HasValue) && terminal.SupportsColor;
     string colorPrefix = useColor
-      ? (foregroundColor.HasValue ? AnsiColors.GetForeground(foregroundColor.Value) : "") +
-        (backgroundColor.HasValue ? AnsiColors.GetBackground(backgroundColor.Value) : "")
+      ? (foregroundConsoleColor.HasValue ? AnsiColors.GetForeground(foregroundConsoleColor.Value) : "") +
+        (backgroundConsoleColor.HasValue ? AnsiColors.GetBackground(backgroundConsoleColor.Value) : "")
       : "";
     foreach (string line in lines)
     {
@@ -210,3 +212,4 @@ public static class TerminalPanelExtensions
     }
   }
 }
+#endregion

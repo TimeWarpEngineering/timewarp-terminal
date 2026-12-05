@@ -1,3 +1,5 @@
+#region Design
+// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -14,7 +16,7 @@ public static class BoxChars
   /// </summary>
   /// <param name="style">The border style.</param>
   /// <returns>The Unicode box-drawing character for the top-left corner.</returns>
-  public static char GetTopLeft(BorderStyle style) => style switch
+  public static char GetTopLeft([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] BorderStyle style) => style switch
   {
     BorderStyle.Rounded => '╭',  // U+256D
     BorderStyle.Square => '┌',   // U+250C
@@ -29,7 +31,7 @@ public static class BoxChars
   /// </summary>
   /// <param name="style">The border style.</param>
   /// <returns>The Unicode box-drawing character for the top-right corner.</returns>
-  public static char GetTopRight(BorderStyle style) => style switch
+  public static char GetTopRight([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] BorderStyle style) => style switch
   {
     BorderStyle.Rounded => '╮',  // U+256E
     BorderStyle.Square => '┐',   // U+2510
@@ -44,7 +46,7 @@ public static class BoxChars
   /// </summary>
   /// <param name="style">The border style.</param>
   /// <returns>The Unicode box-drawing character for the bottom-left corner.</returns>
-  public static char GetBottomLeft(BorderStyle style) => style switch
+  public static char GetBottomLeft([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] BorderStyle style) => style switch
   {
     BorderStyle.Rounded => '╰',  // U+2570
     BorderStyle.Square => '└',   // U+2514
@@ -59,7 +61,7 @@ public static class BoxChars
   /// </summary>
   /// <param name="style">The border style.</param>
   /// <returns>The Unicode box-drawing character for the bottom-right corner.</returns>
-  public static char GetBottomRight(BorderStyle style) => style switch
+  public static char GetBottomRight([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] BorderStyle style) => style switch
   {
     BorderStyle.Rounded => '╯',  // U+256F
     BorderStyle.Square => '┘',   // U+2518
@@ -74,7 +76,7 @@ public static class BoxChars
   /// </summary>
   /// <param name="style">The border style.</param>
   /// <returns>The Unicode box-drawing character for horizontal lines.</returns>
-  public static char GetHorizontal(BorderStyle style) => style switch
+  public static char GetHorizontal([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] BorderStyle style) => style switch
   {
     BorderStyle.Rounded => '─',  // U+2500
     BorderStyle.Square => '─',   // U+2500
@@ -89,7 +91,7 @@ public static class BoxChars
   /// </summary>
   /// <param name="style">The border style.</param>
   /// <returns>The Unicode box-drawing character for vertical lines.</returns>
-  public static char GetVertical(BorderStyle style) => style switch
+  public static char GetVertical([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] BorderStyle style) => style switch
   {
     BorderStyle.Rounded => '│',  // U+2502
     BorderStyle.Square => '│',   // U+2502
@@ -107,7 +109,7 @@ public static class BoxChars
   /// </summary>
   /// <param name="style">The border style.</param>
   /// <returns>The Unicode box-drawing character for the top T-junction.</returns>
-  public static char GetTopT(BorderStyle style) => style switch
+  public static char GetTopT([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] BorderStyle style) => style switch
   {
     BorderStyle.Rounded => '┬',  // U+252C (uses square T, no rounded version exists)
     BorderStyle.Square => '┬',   // U+252C
@@ -123,7 +125,7 @@ public static class BoxChars
   /// </summary>
   /// <param name="style">The border style.</param>
   /// <returns>The Unicode box-drawing character for the bottom T-junction.</returns>
-  public static char GetBottomT(BorderStyle style) => style switch
+  public static char GetBottomT([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] BorderStyle style) => style switch
   {
     BorderStyle.Rounded => '┴',  // U+2534 (uses square T, no rounded version exists)
     BorderStyle.Square => '┴',   // U+2534
@@ -139,7 +141,7 @@ public static class BoxChars
   /// </summary>
   /// <param name="style">The border style.</param>
   /// <returns>The Unicode box-drawing character for the left T-junction.</returns>
-  public static char GetLeftT(BorderStyle style) => style switch
+  public static char GetLeftT([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] BorderStyle style) => style switch
   {
     BorderStyle.Rounded => '├',  // U+251C (uses square T, no rounded version exists)
     BorderStyle.Square => '├',   // U+251C
@@ -155,7 +157,7 @@ public static class BoxChars
   /// </summary>
   /// <param name="style">The border style.</param>
   /// <returns>The Unicode box-drawing character for the right T-junction.</returns>
-  public static char GetRightT(BorderStyle style) => style switch
+  public static char GetRightT([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] BorderStyle style) => style switch
   {
     BorderStyle.Rounded => '┤',  // U+2524 (uses square T, no rounded version exists)
     BorderStyle.Square => '┤',   // U+2524
@@ -171,7 +173,7 @@ public static class BoxChars
   /// </summary>
   /// <param name="style">The border style.</param>
   /// <returns>The Unicode box-drawing character for the cross/intersection.</returns>
-  public static char GetCross(BorderStyle style) => style switch
+  public static char GetCross([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] BorderStyle style) => style switch
   {
     BorderStyle.Rounded => '┼',  // U+253C (uses square cross, no rounded version exists)
     BorderStyle.Square => '┼',   // U+253C
@@ -181,3 +183,4 @@ public static class BoxChars
     _ => ' '
   };
 }
+#endregion

@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test cursor properties on ITerminal
 #endregion
@@ -21,13 +23,13 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalCursorProperties
     public static async Task Should_get_and_set_cursor_left()
     {
       // Arrange
-      using TestTerminal terminal = new();
+      using TestTerminal testTerminal = new();
 
       // Act
-      terminal.CursorLeft = 5;
+      testTerminal.CursorLeft = 5;
 
       // Assert
-      terminal.CursorLeft.ShouldBe(5);
+      testTerminal.CursorLeft.ShouldBe(5);
 
       await Task.CompletedTask;
     }
@@ -35,13 +37,13 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalCursorProperties
     public static async Task Should_get_and_set_cursor_top()
     {
       // Arrange
-      using TestTerminal terminal = new();
+      using TestTerminal testTerminal = new();
 
       // Act
-      terminal.CursorTop = 10;
+      testTerminal.CursorTop = 10;
 
       // Assert
-      terminal.CursorTop.ShouldBe(10);
+      testTerminal.CursorTop.ShouldBe(10);
 
       await Task.CompletedTask;
     }
@@ -49,13 +51,13 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalCursorProperties
     public static async Task Should_get_and_set_cursor_visible()
     {
       // Arrange
-      using TestTerminal terminal = new();
+      using TestTerminal testTerminal = new();
 
       // Act
-      terminal.CursorVisible = false;
+      testTerminal.CursorVisible = false;
 
       // Assert
-      terminal.CursorVisible.ShouldBeFalse();
+      testTerminal.CursorVisible.ShouldBeFalse();
 
       await Task.CompletedTask;
     }
@@ -63,10 +65,10 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalCursorProperties
     public static async Task Should_default_cursor_visible_to_true()
     {
       // Arrange & Act
-      using TestTerminal terminal = new();
+      using TestTerminal testTerminal = new();
 
       // Assert
-      terminal.CursorVisible.ShouldBeTrue();
+      testTerminal.CursorVisible.ShouldBeTrue();
 
       await Task.CompletedTask;
     }
@@ -74,14 +76,14 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalCursorProperties
     public static async Task Should_set_cursor_position_still_works()
     {
       // Arrange
-      using TestTerminal terminal = new();
+      using TestTerminal testTerminal = new();
 
       // Act
-      terminal.SetCursorPosition(15, 25);
+      testTerminal.SetCursorPosition(15, 25);
 
       // Assert
-      terminal.CursorLeft.ShouldBe(15);
-      terminal.CursorTop.ShouldBe(25);
+      testTerminal.CursorLeft.ShouldBe(15);
+      testTerminal.CursorTop.ShouldBe(25);
 
       await Task.CompletedTask;
     }
@@ -89,11 +91,11 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalCursorProperties
     public static async Task Should_get_cursor_position_still_works()
     {
       // Arrange
-      using TestTerminal terminal = new();
-      terminal.SetCursorPosition(20, 30);
+      using TestTerminal testTerminal = new();
+      testTerminal.SetCursorPosition(20, 30);
 
       // Act
-      (int left, int top) = terminal.GetCursorPosition();
+      (int left, int top) = testTerminal.GetCursorPosition();
 
       // Assert
       left.ShouldBe(20);
@@ -105,23 +107,23 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalCursorProperties
     public static async Task Should_cursor_properties_sync_with_position_methods()
     {
       // Arrange
-      using TestTerminal terminal = new();
+      using TestTerminal testTerminal = new();
 
       // Act - Set via property, get via method
-      terminal.CursorLeft = 12;
-      terminal.CursorTop = 8;
-      (int left, int top) = terminal.GetCursorPosition();
+      testTerminal.CursorLeft = 12;
+      testTerminal.CursorTop = 8;
+      (int left, int top) = testTerminal.GetCursorPosition();
 
       // Assert
       left.ShouldBe(12);
       top.ShouldBe(8);
 
       // Act - Set via method, get via property
-      terminal.SetCursorPosition(5, 3);
+      testTerminal.SetCursorPosition(5, 3);
 
       // Assert
-      terminal.CursorLeft.ShouldBe(5);
-      terminal.CursorTop.ShouldBe(3);
+      testTerminal.CursorLeft.ShouldBe(5);
+      testTerminal.CursorTop.ShouldBe(3);
 
       await Task.CompletedTask;
     }
@@ -129,10 +131,10 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalCursorProperties
     public static async Task Should_get_cursor_position_atomically_from_real_terminal()
     {
       // Arrange - TimeWarpTerminal uses the atomic Console.GetCursorPosition()
-      TimeWarpTerminal terminal = TimeWarpTerminal.Default;
+      TimeWarpTerminal timeWarpTerminal = TimeWarpTerminal.Default;
 
       // Act - must not throw, even when the console is redirected (falls back to (0, 0))
-      (int left, int top) = Should.NotThrow(terminal.GetCursorPosition);
+      (int left, int top) = Should.NotThrow(timeWarpTerminal.GetCursorPosition);
 
       // Assert
       left.ShouldBeGreaterThanOrEqualTo(0);
@@ -143,3 +145,4 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalCursorProperties
   }
 
 } // namespace TimeWarp.Terminal.Tests.Core.TerminalCursorProperties
+#endregion

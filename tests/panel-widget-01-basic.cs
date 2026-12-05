@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test Panel widget basic functionality
 #endregion
@@ -325,29 +327,29 @@ namespace TimeWarp.Terminal.Tests.Core.PanelWidget
       // Regression: Build() returned the live panel instance, so building twice
       // returned the same object and post-Build builder calls mutated it.
       // Arrange
-      PanelBuilder builder = new PanelBuilder()
+      PanelBuilder panelBuilder = new PanelBuilder()
         .Header("First")
         .Content("A")
         .Width(20);
 
       // Act
-      Panel first = builder.Build();
+      Panel firstPanel = panelBuilder.Build();
 
-      _ = builder
+      _ = panelBuilder
         .Header("Second")
         .Content("B")
         .Width(30);
 
-      Panel second = builder.Build();
+      Panel secondPanel = panelBuilder.Build();
 
       // Assert
-      ReferenceEquals(first, second).ShouldBeFalse();
-      first.Header.ShouldBe("First");
-      first.Content.ShouldBe("A");
-      first.Width.ShouldBe(20);
-      second.Header.ShouldBe("Second");
-      second.Content.ShouldBe("B");
-      second.Width.ShouldBe(30);
+      ReferenceEquals(firstPanel, secondPanel).ShouldBeFalse();
+      firstPanel.Header.ShouldBe("First");
+      firstPanel.Content.ShouldBe("A");
+      firstPanel.Width.ShouldBe(20);
+      secondPanel.Header.ShouldBe("Second");
+      secondPanel.Content.ShouldBe("B");
+      secondPanel.Width.ShouldBe(30);
 
       await Task.CompletedTask;
     }
@@ -377,3 +379,4 @@ namespace TimeWarp.Terminal.Tests.Core.PanelWidget
   }
 
 } // namespace TimeWarp.Terminal.Tests.Core.PanelWidget
+#endregion

@@ -331,9 +331,32 @@ terminal.WriteTable(table);
 
 **Width:** `WriteTable` fits `WindowWidth` when standard output is a terminal, so no line is wider than the window. When output is redirected, it renders at the natural width (`Table.RenderNatural()`): each column is its content width, capped by `MaxWidth`. Columns are not shrunk, truncated to a window, or removed by `DropPriority`, and `MinWidth`, `Grow`, and `Expand` add no width. `Table.Render(int)` still fits the width the caller passes. Panels, rules, and layouts still render at `WindowWidth`.
 
+When output is a terminal but `WindowWidth` is less than 1 (a headless session with no `TERM` can report 0), `WriteTable` renders at the default 80 columns (`Table.Render()`) instead of rendering no lines.
+
 ```csharp
 .AddColumn(new TableColumn("Package") { Shrink = false })
 .AddColumn(new TableColumn("Path") { DropPriority = 1, TruncateMode = TruncateMode.Start })
+```
+
+**Column roles:** `TableBuilder` has one method per common column role, so call sites do not set `Shrink`, `Grow`, and `DropPriority` by hand. Each takes the header plus optional `alignment`, `minWidth`, `maxWidth`, and `truncateMode`, and throws when the header is null or empty.
+
+| Method | Sets | Use for |
+|--------|------|---------|
+| `AddKeyColumn` | `Shrink = false` | Identifiers that must stay whole: `Repo`, `Id`, `#`, `Package`, `Version` |
+| `AddTextColumn` | `Grow = true` | The primary free-text column (`Title`, `Task`, `Message`). It takes spare width and truncates with `…` when narrow. |
+| `AddContentColumn` | `Grow = false`, `Shrink = true` | A second free-text column. It keeps its content width without claiming spare width, so two growing columns do not split the spare width and clip the longer cell. |
+| `AddOptionalColumn` | `DropPriority = (int)drop` | A column that is removed whole at its `ColumnDrop` rank before any remaining column shrinks |
+
+**ColumnDrop:** `First` (400) is removed first, then `Next` (300), then `Later` (200), then `Last` (100). Equal ranks remove the rightmost column. `None` (0) is the default value and not a rank: `AddOptionalColumn` leaves `DropPriority` null, so the column is never removed.
+
+```csharp
+terminal.WriteTable(t => t
+    .AddKeyColumn("Id")
+    .AddTextColumn("Title")
+    .AddContentColumn("Notes")
+    .AddOptionalColumn("Owner", ColumnDrop.Later)
+    .AddOptionalColumn("Path", ColumnDrop.First, truncateMode: TruncateMode.Start)
+    .AddRow("052", "Add column role presets", "Moved from ganda", "steve", "/kanban/in-progress"));
 ```
 
 ### Rule
@@ -384,115 +407,6 @@ terminal.WriteLayout(layout => layout
   .Row(r => r.Item(i => i.Grow(1), logTable)));
 ```
 
-## ANSI Colors
+## Colors, styles, and hyperlinks
 
-Extension methods for colored and styled console output.
-
-```csharp
-// Foreground colors
-terminal.WriteLine("Success!".Green());
-terminal.WriteLine("Warning!".Yellow());
-terminal.WriteLine("Error!".Red());
-
-// Chained styles
-terminal.WriteLine("Important".Red().Bold().Underline());
-
-// Background colors
-terminal.WriteLine("Highlighted".OnYellow());
-terminal.WriteLine("Inverted".Black().OnWhite());
-```
-
-### Available Colors
-
-**Standard:** `Black`, `Red`, `Green`, `Yellow`, `Blue`, `Magenta`, `Cyan`, `White`, `Gray`
-
-**Bright:** `BrightRed`, `BrightGreen`, `BrightYellow`, `BrightBlue`, `BrightMagenta`, `BrightCyan`, `BrightWhite`
-
-### Styles
-
-`Bold()`, `Dim()`, `Italic()`, `Underline()`, `Strikethrough()`
-
-### Background Colors
-
-`OnBlack()`, `OnRed()`, `OnGreen()`, `OnYellow()`, `OnBlue()`, `OnMagenta()`, `OnCyan()`, `OnWhite()`
-
-## ConsoleColor Support
-
-Use `ConsoleColor` enum values for color output without needing ANSI escape codes directly. This provides a Console-compatible API for colored output.
-
-```csharp
-// Single foreground color
-Terminal.WriteLine("Error!", ConsoleColor.Red);
-Terminal.WriteLine("Success!", ConsoleColor.Green);
-Terminal.WriteLine("Warning!", ConsoleColor.Yellow);
-
-// Foreground and background colors
-Terminal.WriteLine("Highlighted", ConsoleColor.Black, ConsoleColor.Yellow);
-Terminal.WriteLine("Inverted", ConsoleColor.White, ConsoleColor.Black);
-
-// Error output with color
-Terminal.WriteErrorLine("Error: File not found", ConsoleColor.Red);
-
-// Write without newline
-Terminal.Write("Loading...", ConsoleColor.Cyan);
-
-// Widgets with colors
-Terminal.WriteTable(table => table
-    .AddColumn("Name")
-    .AddColumn("Value")
-    .AddRow("Status", "OK"),
-  ConsoleColor.White, ConsoleColor.DarkBlue);
-
-Terminal.WritePanel("Important content", "Notice",
-  ConsoleColor.White, ConsoleColor.DarkBlue);
-```
-
-### Supported Colors
-
-All `ConsoleColor` values are mapped to their ANSI equivalents:
-
-**Foreground:** `Black`, `Red`, `Green`, `Yellow`, `Blue`, `Magenta`, `Cyan`, `White`, `Gray`, `DarkGray`, `DarkRed`, `DarkGreen`, `DarkYellow`, `DarkBlue`, `DarkMagenta`, `DarkCyan`
-
-**Background:** Maps to corresponding ANSI background codes (`BgBlack`, `BgRed`, etc.)
-
-## Hyperlinks
-
-OSC 8 hyperlinks for supported terminals (Windows Terminal, iTerm2, VS Code, etc.).
-
-```csharp
-// Write a clickable link
-terminal.WriteLink("https://github.com", "GitHub");
-terminal.WriteLinkLine("https://example.com", "Click here");
-
-// String extension method
-string link = "Click here".Link("https://example.com");
-terminal.WriteLine(link);
-
-// Styled hyperlink
-terminal.WriteLine("Visit us".Link("https://example.com").Cyan().Underline());
-
-// Check terminal support
-if (terminal.SupportsHyperlinks)
-    terminal.WriteLinkLine("https://docs.com", "View docs");
-else
-    terminal.WriteLine("View docs at https://docs.com");
-```
-
-## AnsiStringUtils
-
-Utilities for working with ANSI-styled strings.
-
-```csharp
-// Get visible length (excludes ANSI codes)
-int length = AnsiStringUtils.GetVisibleLength("Hello".Red()); // 5
-
-// Strip all ANSI codes
-string plain = AnsiStringUtils.StripAnsiCodes("\x1b[31mError\x1b[0m"); // "Error"
-
-// Pad accounting for ANSI codes
-string padded = AnsiStringUtils.PadRightVisible("Hi".Red(), 10);
-string centered = AnsiStringUtils.CenterVisible("Title".Bold(), 40);
-
-// Wrap text preserving ANSI codes
-string[] lines = AnsiStringUtils.WrapText(longStyledText, maxWidth: 80);
-```
+ANSI color and style extensions (`"Error!".Red().Bold()`), `ConsoleColor` overloads (`Terminal.WriteLine("Error!", ConsoleColor.Red)`), OSC 8 hyperlinks (`terminal.WriteLink(url, text)`), and `AnsiStringUtils` (visible length, ANSI stripping, padding, wrapping) are covered in [documentation/styling.md](https://github.com/TimeWarpEngineering/timewarp-terminal/blob/master/documentation/styling.md).

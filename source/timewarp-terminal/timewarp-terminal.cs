@@ -1,3 +1,5 @@
+#region Design
+// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -30,6 +32,7 @@ public sealed partial class TimeWarpTerminal : ITerminal
   /// <summary>
   /// Gets the default singleton instance of <see cref="TimeWarpTerminal"/>.
   /// </summary>
+  [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")]
   public static TimeWarpTerminal Default { get; } = new();
 
   /// <inheritdoc />
@@ -407,3 +410,4 @@ public sealed partial class TimeWarpTerminal : ITerminal
     }
   }
 }
+#endregion

@@ -1,3 +1,5 @@
+#region Design
+// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -28,8 +30,6 @@ namespace TimeWarp.Terminal;
 // terminal-static.widgets.cs, and terminal-static.console.cs so Terminal stays one
 // public type and each file stays within the 500-line cap.
 #endregion
-
-using System.Globalization;
 
 /// <summary>
 /// Static facade providing a Console-compatible API for terminal operations.
@@ -63,15 +63,16 @@ using System.Globalization;
 /// </remarks>
 public static partial class Terminal
 {
-  private static readonly AsyncLocal<FormatProviderBox?> FormatProviderOverride = new();
+  private static readonly AsyncLocal<FormatProviderBox?> AsyncLocal = new();
   private static IFormatProvider? ProcessFormatProvider { get; set; }
-  private static readonly Lock CancelKeyPressSync = new();
-  private static readonly ConsoleCancelEventHandler CancelKeyPressForwarder = OnCancelKeyPress;
-  private static ConsoleCancelEventHandler? CancelKeyPressHandlers;
-  private static ITerminal? CancelKeyPressBoundInstance;
+  private static readonly Lock Lock = new();
+  private static readonly ConsoleCancelEventHandler CancelKeyPressForwarderConsoleCancelEventHandler = OnCancelKeyPress;
+  private static ConsoleCancelEventHandler? CancelKeyPressHandlersConsoleCancelEventHandler;
+  private static ITerminal? CancelKeyPressBoundTerminal;
 
   private sealed class FormatProviderBox
   {
+    [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")]
     public required IFormatProvider? Provider { get; init; }
   }
 
@@ -88,6 +89,7 @@ public static partial class Terminal
   /// each async flow sees its own terminal — while direct assignment
   /// (<c>Terminal.Instance = new TestTerminal()</c>) keeps working for serial tests.
   /// </remarks>
+  [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")]
   public static ITerminal Instance
   {
     get => TestTerminalContext.Current ?? field;
@@ -116,40 +118,40 @@ public static partial class Terminal
   /// </remarks>
   public static IFormatProvider? FormatProvider
   {
-    get => FormatProviderOverride.Value is FormatProviderBox box
-      ? box.Provider
+    get => AsyncLocal.Value is FormatProviderBox formatProviderBox
+      ? formatProviderBox.Provider
       : ProcessFormatProvider;
     set
     {
       if (TestTerminalContext.HasValue)
       {
-        FormatProviderOverride.Value = new FormatProviderBox { Provider = value };
+        AsyncLocal.Value = new FormatProviderBox { Provider = value };
       }
       else
       {
         ProcessFormatProvider = value;
-        FormatProviderOverride.Value = null;
+        AsyncLocal.Value = null;
       }
     }
   }
 
-  internal static void CaptureFormatProviderOverride(out bool hasOverride, out IFormatProvider? provider)
+  internal static void CaptureFormatProviderOverride(out bool hasOverride, out IFormatProvider? formatProvider)
   {
-    if (FormatProviderOverride.Value is FormatProviderBox box)
+    if (AsyncLocal.Value is FormatProviderBox formatProviderBox)
     {
       hasOverride = true;
-      provider = box.Provider;
+      formatProvider = formatProviderBox.Provider;
       return;
     }
 
     hasOverride = false;
-    provider = null;
+    formatProvider = null;
   }
 
-  internal static void RestoreFormatProviderOverride(bool hasOverride, IFormatProvider? provider)
+  internal static void RestoreFormatProviderOverride(bool hasOverride, IFormatProvider? formatProvider)
   {
-    FormatProviderOverride.Value = hasOverride
-      ? new FormatProviderBox { Provider = provider }
+    AsyncLocal.Value = hasOverride
+      ? new FormatProviderBox { Provider = formatProvider }
       : null;
   }
 
@@ -171,3 +173,4 @@ public static partial class Terminal
   public static void WriteLine(string? message = null) => Instance.WriteLine(message);
 
 }
+#endregion

@@ -4,12 +4,22 @@
 #region Purpose
 // Demonstrates emoji and wide character alignment in table, panel, and rule borders.
 #endregion
+
+#region Design
+// Each section exercises one width rule in the Unicode width tables:
+// - Emoji blocks (U+1F000-U+1FAFF) are width 2.
+// - Emoji_Presentation=Yes symbols are width 2 without VS16.
+// - Text-presentation symbols are width 2 only when followed by VS16 (U+FE0F).
+// - CJK, Hiragana, Katakana, Hangul, and fullwidth forms are width 2.
+// - Multi-codepoint clusters (flags, skin tones, ZWJ) count as one grapheme.
+// - The final panel mixes these inside a border.
+#endregion
+
 using TimeWarp.Terminal;
 
-TimeWarpTerminal terminal = new();
+TimeWarpTerminal timeWarpTerminal = new();
 
-// ── Emoji blocks (U+1F000-U+1FAFF) ──
-terminal
+timeWarpTerminal
   .WriteRule("🌤️ Weather Report", style: LineStyle.Doubled)
   .WriteTable(t => t
     .AddColumn("Info")
@@ -20,8 +30,7 @@ terminal
     .Border(BorderStyle.Rounded))
   .WriteLine();
 
-// ── Emoji_Presentation=Yes (width 2 without VS16) ──
-terminal
+timeWarpTerminal
   .WriteRule("Default Emoji Presentation")
   .WriteTable(t => t
     .AddColumn("Symbol")
@@ -40,8 +49,7 @@ terminal
     .Border(BorderStyle.Rounded))
   .WriteLine();
 
-// ── Text presentation + VS16 (width 2 only with ️) ──
-terminal
+timeWarpTerminal
   .WriteRule("Text Presentation + VS16")
   .WriteTable(t => t
     .AddColumn("With VS16")
@@ -54,8 +62,7 @@ terminal
     .Border(BorderStyle.Rounded))
   .WriteLine();
 
-// ── CJK Characters ──
-terminal
+timeWarpTerminal
   .WriteRule("CJK Characters")
   .WriteTable(t => t
     .AddColumn("Text")
@@ -67,8 +74,7 @@ terminal
     .Border(BorderStyle.Rounded))
   .WriteLine();
 
-// ── Fullwidth Forms ──
-terminal
+timeWarpTerminal
   .WriteRule("Fullwidth Forms")
   .WriteTable(t => t
     .AddColumn("Fullwidth")
@@ -78,8 +84,7 @@ terminal
     .Border(BorderStyle.Rounded))
   .WriteLine();
 
-// ── Multi-codepoint grapheme clusters (ZWJ, flags, skin tones) ──
-terminal
+timeWarpTerminal
   .WriteRule("Multi-Codepoint Clusters")
   .WriteTable(t => t
     .AddColumn("Emoji")
@@ -90,8 +95,7 @@ terminal
     .Border(BorderStyle.Rounded))
   .WriteLine();
 
-// ── Panel with mixed content ──
-terminal
+timeWarpTerminal
   .WritePanel(p => p
     .Header("💠 Status Dashboard")
     .Content("✅ API online  ❌ DB offline  ⏳ Cache warming  ⭐ 99.9% uptime")

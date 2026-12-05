@@ -1,43 +1,40 @@
 #!/usr/bin/env -S dotnet --
-// rule-widget-demo - Demonstrates the Rule widget for horizontal divider lines
-// GitHub Issue: https://github.com/TimeWarpEngineering/timewarp-terminal/issues/89
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
 #region Purpose
 // Demonstrates the Rule widget for horizontal divider lines with centered titles.
 #endregion
 
+#region Design
+// GitHub issue: https://github.com/TimeWarpEngineering/timewarp-terminal/issues/89
+#endregion
+
 using TimeWarp.Terminal;
 
-// Get a terminal instance
-TimeWarpTerminal terminal = TimeWarpTerminal.Default;
+TimeWarpTerminal timeWarpTerminal = TimeWarpTerminal.Default;
 
-terminal
+timeWarpTerminal
   .WriteLine()
   .WriteLine("Rule Widget Demo".Cyan().Bold())
   .WriteLine("Demonstrates horizontal divider lines with optional centered text")
   .WriteLine();
 
-// Simple horizontal line
-terminal
+timeWarpTerminal
   .WriteLine("1. Simple Rule (no title):")
   .WriteRule()
   .WriteLine();
 
-// Rule with centered title
-terminal
+timeWarpTerminal
   .WriteLine("2. Rule with centered title:")
   .WriteRule("Section Title")
   .WriteLine();
 
-// Rule with styled title
-terminal
+timeWarpTerminal
   .WriteLine("3. Rule with styled title:")
   .WriteRule("Results".Cyan().Bold())
   .WriteLine();
 
-// Different line styles
-terminal
+timeWarpTerminal
   .WriteLine("4. Different line styles:")
   .WriteLine()
   .WriteLine("   Thin (default):")
@@ -50,16 +47,14 @@ terminal
   .WriteRule("Heavy Style", LineStyle.Heavy)
   .WriteLine();
 
-// Colored rules using styled text
-terminal
+timeWarpTerminal
   .WriteLine("5. Colored rules (using styled text):")
   .WriteRule("Success".Green())
   .WriteRule("Warning".Yellow())
   .WriteRule("Error".Red())
   .WriteLine();
 
-// Practical example — fluent chaining
-terminal
+timeWarpTerminal
   .WriteLine("6. Practical example - fluent chaining:")
   .WriteLine()
   .WriteRule("Build Output")

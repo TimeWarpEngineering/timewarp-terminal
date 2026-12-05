@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test Rule widget terminal extension methods
 #endregion
@@ -21,13 +23,13 @@ namespace TimeWarp.Terminal.Tests.Core.RuleWidgetTerminal
     public static async Task Should_write_simple_rule_to_terminal()
     {
       // Arrange
-      using TestTerminal terminal = new() { WindowWidth = 40 };
+      using TestTerminal testTerminal = new() { WindowWidth = 40 };
 
       // Act
-      terminal.WriteRule();
+      testTerminal.WriteRule();
 
       // Assert
-      terminal.Output.ShouldContain(new string('─', 40));
+      testTerminal.Output.ShouldContain(new string('─', 40));
 
       await Task.CompletedTask;
     }
@@ -35,14 +37,14 @@ namespace TimeWarp.Terminal.Tests.Core.RuleWidgetTerminal
     public static async Task Should_write_rule_with_title()
     {
       // Arrange
-      using TestTerminal terminal = new() { WindowWidth = 40 };
+      using TestTerminal testTerminal = new() { WindowWidth = 40 };
 
       // Act
-      terminal.WriteRule("Section");
+      testTerminal.WriteRule("Section");
 
       // Assert
-      terminal.Output.ShouldContain("Section");
-      terminal.Output.ShouldContain("─");
+      testTerminal.Output.ShouldContain("Section");
+      testTerminal.Output.ShouldContain("─");
 
       await Task.CompletedTask;
     }
@@ -50,14 +52,14 @@ namespace TimeWarp.Terminal.Tests.Core.RuleWidgetTerminal
     public static async Task Should_write_rule_with_styled_title()
     {
       // Arrange
-      using TestTerminal terminal = new() { WindowWidth = 40 };
+      using TestTerminal testTerminal = new() { WindowWidth = 40 };
 
       // Act
-      terminal.WriteRule("Results".Cyan().Bold());
+      testTerminal.WriteRule("Results".Cyan().Bold());
 
       // Assert
-      terminal.Output.ShouldContain("Results");
-      terminal.Output.ShouldContain(AnsiColors.Cyan);
+      testTerminal.Output.ShouldContain("Results");
+      testTerminal.Output.ShouldContain(AnsiColors.Cyan);
 
       await Task.CompletedTask;
     }
@@ -65,13 +67,13 @@ namespace TimeWarp.Terminal.Tests.Core.RuleWidgetTerminal
     public static async Task Should_write_rule_with_style()
     {
       // Arrange
-      using TestTerminal terminal = new() { WindowWidth = 40 };
+      using TestTerminal testTerminal = new() { WindowWidth = 40 };
 
       // Act
-      terminal.WriteRule(LineStyle.Doubled);
+      testTerminal.WriteRule(LineStyle.Doubled);
 
       // Assert
-      terminal.Output.ShouldContain(new string('═', 40));
+      testTerminal.Output.ShouldContain(new string('═', 40));
 
       await Task.CompletedTask;
     }
@@ -79,18 +81,18 @@ namespace TimeWarp.Terminal.Tests.Core.RuleWidgetTerminal
     public static async Task Should_write_rule_with_fluent_builder()
     {
       // Arrange
-      using TestTerminal terminal = new() { WindowWidth = 40 };
+      using TestTerminal testTerminal = new() { WindowWidth = 40 };
 
       // Act
-      terminal.WriteRule(rule => rule
+      testTerminal.WriteRule(rule => rule
           .Title("Configuration")
           .Style(LineStyle.Doubled)
           .Color(AnsiColors.Cyan));
 
       // Assert
-      terminal.Output.ShouldContain("Configuration");
-      terminal.Output.ShouldContain("═");
-      terminal.Output.ShouldContain(AnsiColors.Cyan);
+      testTerminal.Output.ShouldContain("Configuration");
+      testTerminal.Output.ShouldContain("═");
+      testTerminal.Output.ShouldContain(AnsiColors.Cyan);
 
       await Task.CompletedTask;
     }
@@ -98,7 +100,7 @@ namespace TimeWarp.Terminal.Tests.Core.RuleWidgetTerminal
     public static async Task Should_write_preconfigured_rule()
     {
       // Arrange
-      using TestTerminal terminal = new() { WindowWidth = 40 };
+      using TestTerminal testTerminal = new() { WindowWidth = 40 };
       Rule rule = new RuleBuilder()
         .Title("Test")
         .Style(LineStyle.Heavy)
@@ -106,12 +108,12 @@ namespace TimeWarp.Terminal.Tests.Core.RuleWidgetTerminal
         .Build();
 
       // Act
-      terminal.WriteRule(rule);
+      testTerminal.WriteRule(rule);
 
       // Assert
-      terminal.Output.ShouldContain("Test");
-      terminal.Output.ShouldContain("━");
-      terminal.Output.ShouldContain(AnsiColors.Yellow);
+      testTerminal.Output.ShouldContain("Test");
+      testTerminal.Output.ShouldContain("━");
+      testTerminal.Output.ShouldContain(AnsiColors.Yellow);
 
       await Task.CompletedTask;
     }
@@ -119,13 +121,13 @@ namespace TimeWarp.Terminal.Tests.Core.RuleWidgetTerminal
     public static async Task Should_use_terminal_width()
     {
       // Arrange
-      using TestTerminal terminal = new() { WindowWidth = 60 };
+      using TestTerminal testTerminal = new() { WindowWidth = 60 };
 
       // Act
-      terminal.WriteRule();
+      testTerminal.WriteRule();
 
       // Assert
-      string output = terminal.Output.TrimEnd();
+      string output = testTerminal.Output.TrimEnd();
       output.ShouldBe(new string('─', 60));
 
       await Task.CompletedTask;
@@ -134,14 +136,14 @@ namespace TimeWarp.Terminal.Tests.Core.RuleWidgetTerminal
     public static async Task Should_handle_narrow_terminal()
     {
       // Arrange
-      using TestTerminal terminal = new() { WindowWidth = 20 };
+      using TestTerminal testTerminal = new() { WindowWidth = 20 };
 
       // Act
-      terminal.WriteRule("Short");
+      testTerminal.WriteRule("Short");
 
       // Assert
-      terminal.Output.ShouldContain("Short");
-      terminal.Output.ShouldContain("─");
+      testTerminal.Output.ShouldContain("Short");
+      testTerminal.Output.ShouldContain("─");
 
       await Task.CompletedTask;
     }
@@ -149,16 +151,17 @@ namespace TimeWarp.Terminal.Tests.Core.RuleWidgetTerminal
     public static async Task Should_include_newline_after_rule()
     {
       // Arrange
-      using TestTerminal terminal = new() { WindowWidth = 40 };
+      using TestTerminal testTerminal = new() { WindowWidth = 40 };
 
       // Act
-      terminal.WriteRule();
+      testTerminal.WriteRule();
 
       // Assert
-      terminal.Output.ShouldEndWith(Environment.NewLine);
+      testTerminal.Output.ShouldEndWith(Environment.NewLine);
 
       await Task.CompletedTask;
     }
   }
 
 } // namespace TimeWarp.Terminal.Tests.Core.RuleWidgetTerminal
+#endregion

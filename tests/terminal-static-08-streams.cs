@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Terminal stream, encoding, redirection, and rich-input facade tests.
 #endregion
@@ -24,7 +26,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticStreams
     public static async Task Should_open_standard_input()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -38,7 +40,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticStreams
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -47,7 +49,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticStreams
     public static async Task Should_open_standard_output()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -61,7 +63,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticStreams
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -70,7 +72,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticStreams
     public static async Task Should_open_standard_error()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -84,7 +86,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticStreams
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -93,21 +95,21 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticStreams
     public static async Task Should_get_in_reader()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
       try
       {
         // Act
-        TextReader reader = Terminal.In;
+        TextReader textReader = Terminal.In;
 
         // Assert
-        reader.ShouldBe(testTerminal.In);
+        textReader.ShouldBe(testTerminal.In);
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -116,21 +118,21 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticStreams
     public static async Task Should_get_out_writer()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
       try
       {
         // Act
-        TextWriter writer = Terminal.Out;
+        TextWriter textWriter = Terminal.Out;
 
         // Assert
-        writer.ShouldBe(testTerminal.Out);
+        textWriter.ShouldBe(testTerminal.Out);
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -139,21 +141,21 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticStreams
     public static async Task Should_get_error_writer()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
       try
       {
         // Act
-        TextWriter writer = Terminal.Error;
+        TextWriter textWriter = Terminal.Error;
 
         // Assert
-        writer.ShouldBe(testTerminal.Error);
+        textWriter.ShouldBe(testTerminal.Error);
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -162,22 +164,22 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticStreams
     public static async Task Should_set_in_reader()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
-      StringReader newReader = new("test");
+      StringReader stringReader = new("test");
 
       try
       {
         // Act
-        Terminal.SetIn(newReader);
+        Terminal.SetIn(stringReader);
 
         // Assert
-        testTerminal.In.ShouldBe(newReader);
+        testTerminal.In.ShouldBe(stringReader);
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -186,22 +188,22 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticStreams
     public static async Task Should_set_out_writer()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
-      StringWriter newWriter = new();
+      StringWriter stringWriter = new();
 
       try
       {
         // Act
-        Terminal.SetOut(newWriter);
+        Terminal.SetOut(stringWriter);
 
         // Assert
-        testTerminal.Out.ShouldBe(newWriter);
+        testTerminal.Out.ShouldBe(stringWriter);
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -210,22 +212,22 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticStreams
     public static async Task Should_set_error_writer()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
-      StringWriter newWriter = new();
+      StringWriter stringWriter = new();
 
       try
       {
         // Act
-        Terminal.SetError(newWriter);
+        Terminal.SetError(stringWriter);
 
         // Assert
-        testTerminal.Error.ShouldBe(newWriter);
+        testTerminal.Error.ShouldBe(stringWriter);
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -236,7 +238,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticStreams
     public static async Task Should_get_input_encoding()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { InputEncoding = Encoding.ASCII };
       Terminal.Instance = testTerminal;
 
@@ -250,7 +252,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticStreams
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -259,7 +261,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticStreams
     public static async Task Should_set_input_encoding()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -273,7 +275,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticStreams
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -282,7 +284,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticStreams
     public static async Task Should_get_output_encoding()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { OutputEncoding = Encoding.UTF32 };
       Terminal.Instance = testTerminal;
 
@@ -296,7 +298,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticStreams
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -305,7 +307,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticStreams
     public static async Task Should_set_output_encoding()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -319,7 +321,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticStreams
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -330,7 +332,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticStreams
     public static async Task Should_get_is_input_redirected()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { IsInputRedirected = true };
       Terminal.Instance = testTerminal;
 
@@ -344,7 +346,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticStreams
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -353,7 +355,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticStreams
     public static async Task Should_get_is_output_redirected()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { IsOutputRedirected = true };
       Terminal.Instance = testTerminal;
 
@@ -367,7 +369,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticStreams
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -376,7 +378,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticStreams
     public static async Task Should_get_is_error_redirected()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { IsErrorRedirected = true };
       Terminal.Instance = testTerminal;
 
@@ -390,7 +392,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticStreams
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -401,7 +403,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticStreams
     public static async Task Should_read_character()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
       testTerminal.QueueKeys("abc");
@@ -416,7 +418,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticStreams
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -425,7 +427,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticStreams
     public static async Task Should_read_key_without_intercept()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
       testTerminal.QueueKey(ConsoleKey.Enter);
@@ -433,14 +435,14 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticStreams
       try
       {
         // Act
-        ConsoleKeyInfo keyInfo = Terminal.ReadKey();
+        ConsoleKeyInfo consoleKeyInfo = Terminal.ReadKey();
 
         // Assert
-        keyInfo.Key.ShouldBe(ConsoleKey.Enter);
+        consoleKeyInfo.Key.ShouldBe(ConsoleKey.Enter);
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -449,3 +451,4 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticStreams
   }
 
 }
+#endregion

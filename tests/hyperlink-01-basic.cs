@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test OSC 8 hyperlink functionality
 #endregion
@@ -112,18 +114,18 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
     public static async Task Should_write_link_to_terminal_when_supported()
     {
       // Arrange
-      using TestTerminal terminal = new();
-      terminal.SupportsHyperlinks = true;
+      using TestTerminal testTerminal = new();
+      testTerminal.SupportsHyperlinks = true;
       string url = "https://docs.microsoft.com";
       string displayText = "Microsoft Docs";
 
       // Act
-      terminal.WriteLink(url, displayText);
+      testTerminal.WriteLink(url, displayText);
 
       // Assert - Should contain OSC 8 sequences
-      terminal.Output.ShouldContain("\x1b]8;;");
-      terminal.Output.ShouldContain(url);
-      terminal.Output.ShouldContain(displayText);
+      testTerminal.Output.ShouldContain("\x1b]8;;");
+      testTerminal.Output.ShouldContain(url);
+      testTerminal.Output.ShouldContain(displayText);
 
       await Task.CompletedTask;
     }
@@ -131,17 +133,17 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
     public static async Task Should_write_plain_text_when_hyperlinks_not_supported()
     {
       // Arrange
-      using TestTerminal terminal = new();
-      terminal.SupportsHyperlinks = false;
+      using TestTerminal testTerminal = new();
+      testTerminal.SupportsHyperlinks = false;
       string url = "https://docs.microsoft.com";
       string displayText = "Microsoft Docs";
 
       // Act
-      terminal.WriteLink(url, displayText);
+      testTerminal.WriteLink(url, displayText);
 
       // Assert - Should NOT contain OSC 8 sequences, just plain text
-      terminal.Output.ShouldNotContain("\x1b]8;;");
-      terminal.Output.ShouldBe(displayText);
+      testTerminal.Output.ShouldNotContain("\x1b]8;;");
+      testTerminal.Output.ShouldBe(displayText);
 
       await Task.CompletedTask;
     }
@@ -149,15 +151,15 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
     public static async Task Should_write_link_line_with_newline()
     {
       // Arrange
-      using TestTerminal terminal = new();
-      terminal.SupportsHyperlinks = true;
+      using TestTerminal testTerminal = new();
+      testTerminal.SupportsHyperlinks = true;
       string url = "https://example.com";
 
       // Act
-      terminal.WriteLinkLine(url, "Example");
+      testTerminal.WriteLinkLine(url, "Example");
 
       // Assert - Should end with newline
-      terminal.Output.ShouldEndWith(Environment.NewLine);
+      testTerminal.Output.ShouldEndWith(Environment.NewLine);
 
       await Task.CompletedTask;
     }
@@ -165,15 +167,15 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
     public static async Task Should_use_url_as_display_text_when_not_specified()
     {
       // Arrange
-      using TestTerminal terminal = new();
-      terminal.SupportsHyperlinks = true;
+      using TestTerminal testTerminal = new();
+      testTerminal.SupportsHyperlinks = true;
       string url = "https://example.com";
 
       // Act
-      terminal.WriteLink(url); // No display text
+      testTerminal.WriteLink(url); // No display text
 
       // Assert - URL should appear as display text
-      string output = terminal.Output;
+      string output = testTerminal.Output;
       // The URL appears twice: once in the OSC sequence, once as display text
       int urlCount = (output.Length - output.Replace(url, "").Length) / url.Length;
       urlCount.ShouldBe(2);
@@ -312,56 +314,56 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
 
     public static async Task Should_sanitize_url_as_plain_text_when_hyperlinks_not_supported()
     {
-      using TestTerminal terminal = new();
-      terminal.SupportsHyperlinks = false;
+      using TestTerminal testTerminal = new();
+      testTerminal.SupportsHyperlinks = false;
       string url = "https://example.com/\x1b]0;Hacked\x07";
 
-      terminal.WriteLink(url);
+      testTerminal.WriteLink(url);
 
-      terminal.Output.ShouldBe("https://example.com/%1B]0;Hacked%07");
-      terminal.Output.ShouldNotContain("\x1b");
-      terminal.Output.ShouldNotContain("\x07");
+      testTerminal.Output.ShouldBe("https://example.com/%1B]0;Hacked%07");
+      testTerminal.Output.ShouldNotContain("\x1b");
+      testTerminal.Output.ShouldNotContain("\x07");
 
       await Task.CompletedTask;
     }
 
     public static async Task Should_sanitize_url_as_display_text_on_write_link_when_supported()
     {
-      using TestTerminal terminal = new();
-      terminal.SupportsHyperlinks = true;
+      using TestTerminal testTerminal = new();
+      testTerminal.SupportsHyperlinks = true;
       string url = "https://example.com/\x1b]0;Hacked\x07";
 
-      terminal.WriteLink(url);
+      testTerminal.WriteLink(url);
 
       string sanitized = "https://example.com/%1B]0;Hacked%07";
-      terminal.Output.ShouldBe($"\x1b]8;;{sanitized}\x1b\\{sanitized}\x1b]8;;\x1b\\");
+      testTerminal.Output.ShouldBe($"\x1b]8;;{sanitized}\x1b\\{sanitized}\x1b]8;;\x1b\\");
 
       await Task.CompletedTask;
     }
 
     public static async Task Should_leave_explicit_display_text_unmodified_on_plain_write_link()
     {
-      using TestTerminal terminal = new();
-      terminal.SupportsHyperlinks = false;
+      using TestTerminal testTerminal = new();
+      testTerminal.SupportsHyperlinks = false;
       string displayText = "Click \x1b[31mhere";
       string url = "https://example.com/\x07";
 
-      terminal.WriteLink(url, displayText);
+      testTerminal.WriteLink(url, displayText);
 
-      terminal.Output.ShouldBe(displayText);
+      testTerminal.Output.ShouldBe(displayText);
 
       await Task.CompletedTask;
     }
 
     public static async Task Should_sanitize_url_as_plain_text_on_write_link_line_when_not_supported()
     {
-      using TestTerminal terminal = new();
-      terminal.SupportsHyperlinks = false;
+      using TestTerminal testTerminal = new();
+      testTerminal.SupportsHyperlinks = false;
       string url = "https://example.com/\x1b]0;Hacked\x07";
 
-      terminal.WriteLinkLine(url);
+      testTerminal.WriteLinkLine(url);
 
-      terminal.Output.ShouldBe("https://example.com/%1B]0;Hacked%07" + Environment.NewLine);
+      testTerminal.Output.ShouldBe("https://example.com/%1B]0;Hacked%07" + Environment.NewLine);
 
       await Task.CompletedTask;
     }
@@ -385,10 +387,10 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
     public static async Task Should_test_terminal_default_hyperlink_support_is_false()
     {
       // Arrange
-      using TestTerminal terminal = new();
+      using TestTerminal testTerminal = new();
 
       // Assert - TestTerminal defaults to false for SupportsHyperlinks
-      terminal.SupportsHyperlinks.ShouldBeFalse();
+      testTerminal.SupportsHyperlinks.ShouldBeFalse();
 
       await Task.CompletedTask;
     }
@@ -396,27 +398,27 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
     public static async Task Should_write_plain_text_when_facade_hyperlinks_not_supported()
     {
       // Arrange - static facade must honor SupportsHyperlinks like the extension does
-      ITerminal original = TimeWarp.Terminal.Terminal.Instance;
-      using TestTerminal noLinks = new();  // SupportsHyperlinks defaults to false
-      using TestTerminal withLinks = new() { SupportsHyperlinks = true };
+      ITerminal terminal = TimeWarp.Terminal.Terminal.Instance;
+      using TestTerminal noLinksTestTerminal = new();  // SupportsHyperlinks defaults to false
+      using TestTerminal withLinksTestTerminal = new() { SupportsHyperlinks = true };
 
       try
       {
         // Act + Assert - unsupported: plain display text, no OSC 8 escapes
-        TimeWarp.Terminal.Terminal.Instance = noLinks;
+        TimeWarp.Terminal.Terminal.Instance = noLinksTestTerminal;
         TimeWarp.Terminal.Terminal.WriteLink("https://example.com", "Example");
-        noLinks.Output.ShouldBe("Example");
-        noLinks.Output.ShouldNotContain("\u001b");
+        noLinksTestTerminal.Output.ShouldBe("Example");
+        noLinksTestTerminal.Output.ShouldNotContain("\u001b");
 
         // supported: OSC 8 sequence emitted
-        TimeWarp.Terminal.Terminal.Instance = withLinks;
+        TimeWarp.Terminal.Terminal.Instance = withLinksTestTerminal;
         TimeWarp.Terminal.Terminal.WriteLink("https://example.com", "Example");
-        withLinks.Output.ShouldContain("\u001b]8;;https://example.com");
-        withLinks.Output.ShouldContain("Example");
+        withLinksTestTerminal.Output.ShouldContain("\u001b]8;;https://example.com");
+        withLinksTestTerminal.Output.ShouldContain("Example");
       }
       finally
       {
-        TimeWarp.Terminal.Terminal.Instance = original;
+        TimeWarp.Terminal.Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -426,28 +428,28 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
     {
       // Regression: Terminal.WriteLinkLine is the newline counterpart of Terminal.WriteLink
       // and must honor SupportsHyperlinks the same way
-      ITerminal original = TimeWarp.Terminal.Terminal.Instance;
-      using TestTerminal noLinks = new();  // SupportsHyperlinks defaults to false
-      using TestTerminal withLinks = new() { SupportsHyperlinks = true };
+      ITerminal terminal = TimeWarp.Terminal.Terminal.Instance;
+      using TestTerminal noLinksTestTerminal = new();  // SupportsHyperlinks defaults to false
+      using TestTerminal withLinksTestTerminal = new() { SupportsHyperlinks = true };
 
       try
       {
         // Act + Assert - unsupported: plain display text plus newline, no OSC 8 escapes
-        TimeWarp.Terminal.Terminal.Instance = noLinks;
+        TimeWarp.Terminal.Terminal.Instance = noLinksTestTerminal;
         TimeWarp.Terminal.Terminal.WriteLinkLine("https://example.com", "Example");
-        noLinks.Output.ShouldBe("Example" + Environment.NewLine);
-        noLinks.Output.ShouldNotContain("\u001b");
+        noLinksTestTerminal.Output.ShouldBe("Example" + Environment.NewLine);
+        noLinksTestTerminal.Output.ShouldNotContain("\u001b");
 
         // supported: OSC 8 sequence emitted, still ends with newline
-        TimeWarp.Terminal.Terminal.Instance = withLinks;
+        TimeWarp.Terminal.Terminal.Instance = withLinksTestTerminal;
         TimeWarp.Terminal.Terminal.WriteLinkLine("https://example.com", "Example");
-        withLinks.Output.ShouldContain("\u001b]8;;https://example.com");
-        withLinks.Output.ShouldContain("Example");
-        withLinks.Output.ShouldEndWith(Environment.NewLine);
+        withLinksTestTerminal.Output.ShouldContain("\u001b]8;;https://example.com");
+        withLinksTestTerminal.Output.ShouldContain("Example");
+        withLinksTestTerminal.Output.ShouldEndWith(Environment.NewLine);
       }
       finally
       {
-        TimeWarp.Terminal.Terminal.Instance = original;
+        TimeWarp.Terminal.Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -455,3 +457,4 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
   }
 
 } // namespace TimeWarp.Terminal.Tests.Core.Hyperlink
+#endregion
