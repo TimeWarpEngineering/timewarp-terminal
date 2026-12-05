@@ -48,6 +48,7 @@ Acceptance: `./bin/dev build` passes, and `./bin/dev check-version` reports sour
 
 - Created: Claude Fable 5.2 (2026-12-05)
 - Implemented: Claude Opus 5.5 (2026-12-05), ganda task work implement node
+- Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session ffa3bfca-952f-4e39-9f53-f7429a5eeb19, max-turns 500, Done — 2026-12-05T11:37:13Z
 
 ## Results
 
