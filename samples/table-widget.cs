@@ -4,17 +4,23 @@
 #region Purpose
 // Demonstrates the Table widget for rendering columnar data.
 #endregion
+
+#region Design
+// Example 13 shows Grow with flex-grow semantics: fixed columns size to their
+// content first, then the Grow column fills whatever terminal width remains.
+// When the fixed columns leave no room, the Grow column gets zero width and the
+// fixed columns shrink proportionally instead.
+#endregion
+
 using TimeWarp.Terminal;
 
-// Create a terminal for colored output
-TimeWarpTerminal terminal = new();
+TimeWarpTerminal timeWarpTerminal = new();
 
-terminal
+timeWarpTerminal
   .WriteLine("Table Widget Demo")
   .WriteLine("==================\n");
 
-// Example 1: Basic table with two columns
-terminal
+timeWarpTerminal
   .WriteLine("1. Basic Table")
   .WriteLine("--------------")
   .WriteTable(t => t
@@ -25,8 +31,7 @@ terminal
     .AddRow("Protocol", "HTTP/2"))
   .WriteLine();
 
-// Example 2: Table with alignment
-terminal
+timeWarpTerminal
   .WriteLine("2. Table with Column Alignment")
   .WriteLine("-------------------------------")
   .WriteTable(t => t
@@ -38,8 +43,7 @@ terminal
     .AddRow("TimeWarp.Terminal", "42,000", "1.0.0"))
   .WriteLine();
 
-// Example 3: Table with styled content
-terminal
+timeWarpTerminal
   .WriteLine("3. Table with Styled Content")
   .WriteLine("----------------------------")
   .WriteTable(t => t
@@ -50,8 +54,7 @@ terminal
     .AddRow("E2E Tests", "FAILED".Red()))
   .WriteLine();
 
-// Example 4: Different border styles
-terminal
+timeWarpTerminal
   .WriteLine("4. Border Styles")
   .WriteLine("----------------");
 
@@ -60,7 +63,7 @@ BorderStyle[] borderStyles = [BorderStyle.Square, BorderStyle.Rounded, BorderSty
 
 for (int i = 0; i < borderStyles.Length; i++)
 {
-  terminal
+  timeWarpTerminal
     .WriteLine($"\n{borderNames[i]} Border:")
     .WriteTable(t => t
       .AddColumn("A")
@@ -69,10 +72,9 @@ for (int i = 0; i < borderStyles.Length; i++)
       .Border(borderStyles[i]));
 }
 
-terminal.WriteLine();
+timeWarpTerminal.WriteLine();
 
-// Example 5: Table with colored border
-terminal
+timeWarpTerminal
   .WriteLine("5. Colored Border")
   .WriteLine("-----------------")
   .WriteTable(t => t
@@ -84,8 +86,7 @@ terminal
     .Border(BorderStyle.Rounded))
   .WriteLine();
 
-// Example 6: Headerless table
-terminal
+timeWarpTerminal
   .WriteLine("6. Headerless Table")
   .WriteLine("-------------------")
   .WriteTable(t => t
@@ -97,8 +98,7 @@ terminal
     .HideHeaders())
   .WriteLine();
 
-// Example 7: Table with row separators
-terminal
+timeWarpTerminal
   .WriteLine("7. Table with Row Separators")
   .WriteLine("----------------------------")
   .WriteTable(t => t
@@ -110,8 +110,7 @@ terminal
     .ShowRowSeparators())
   .WriteLine();
 
-// Example 8: Expanded table
-terminal
+timeWarpTerminal
   .WriteLine("8. Expanded Table (fills terminal width)")
   .WriteLine("-----------------------------------------")
   .WriteTable(t => t
@@ -124,8 +123,7 @@ terminal
     .Border(BorderStyle.Rounded))
   .WriteLine();
 
-// Example 9: Fluent builder pattern
-terminal
+timeWarpTerminal
   .WriteLine("9. Fluent Builder Pattern")
   .WriteLine("-------------------------")
   .WriteTable(t => t
@@ -136,8 +134,7 @@ terminal
     .Border(BorderStyle.Rounded))
   .WriteLine();
 
-// Example 10: Shrink to fit terminal width (default behavior)
-terminal
+timeWarpTerminal
   .WriteLine("10. Shrink to Fit Terminal Width (default)")
   .WriteLine("-------------------------------------------")
   .WriteTable(t => t
@@ -151,10 +148,9 @@ terminal
   .WriteLine("Note: Path column uses TruncateMode.Start to show the end of paths.")
   .WriteLine();
 
-// Example 11: TruncateMode options
 string longText = "This-is-a-very-long-text-that-will-be-truncated-differently";
 
-terminal
+timeWarpTerminal
   .WriteLine("11. TruncateMode Options")
   .WriteLine("------------------------")
   .WriteTable(t => t
@@ -170,8 +166,7 @@ terminal
   .WriteLine("TruncateMode.Middle: 'long…text'   - Shows both ends")
   .WriteLine();
 
-// Example 12: Fluent chaining across Write methods
-terminal
+timeWarpTerminal
   .WriteLine("12. Fluent Chaining")
   .WriteLine("-------------------")
   .WriteRule("Build Output")
@@ -185,12 +180,7 @@ terminal
   .WriteLine("Done!")
   .WriteLine();
 
-// Example 13: Grow column (flexbox-style)
-// Like CSS flex-grow: fixed columns size to their content first,
-// then the Grow column fills whatever terminal width remains.
-// If fixed columns leave no room, the Grow column gets zero width
-// and fixed columns shrink proportionally instead.
-terminal
+timeWarpTerminal
   .WriteLine("13. Grow Column (flex-grow semantics)")
   .WriteLine("--------------------------------------");
 
@@ -201,7 +191,7 @@ TableColumn[] statusColumns =
   new TableColumn("Description") { Grow = true }
 ];
 
-terminal
+timeWarpTerminal
   .WriteLine("Fixed columns narrow — Description gets all remaining width:")
   .WriteTable(t => t
     .AddColumns(statusColumns)

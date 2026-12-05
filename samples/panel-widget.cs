@@ -1,37 +1,35 @@
 #!/usr/bin/env -S dotnet --
-// panel-widget-demo - Demonstrates the Panel widget for bordered boxes
-// GitHub Issue: https://github.com/TimeWarpEngineering/timewarp-terminal/issues/90
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
 #region Purpose
 // Demonstrates the Panel widget for bordered boxes with headers and styled content.
 #endregion
 
+#region Design
+// GitHub issue: https://github.com/TimeWarpEngineering/timewarp-terminal/issues/90
+#endregion
+
 using TimeWarp.Terminal;
 
-// Get a terminal instance
-TimeWarpTerminal terminal = TimeWarpTerminal.Default;
+TimeWarpTerminal timeWarpTerminal = TimeWarpTerminal.Default;
 
-terminal
+timeWarpTerminal
   .WriteLine()
   .WriteLine("Panel Widget Demo".Cyan().Bold())
   .WriteLine("Demonstrates bordered boxes with optional headers and styled content")
   .WriteLine();
 
-// Simple panel with content
-terminal
+timeWarpTerminal
   .WriteLine("1. Simple Panel:")
   .WritePanel("This is important information")
   .WriteLine();
 
-// Panel with header
-terminal
+timeWarpTerminal
   .WriteLine("2. Panel with header:")
   .WritePanel("Content goes here", "Notice")
   .WriteLine();
 
-// Different border styles
-terminal
+timeWarpTerminal
   .WriteLine("3. Different border styles:")
   .WriteLine()
   .WriteLine("   Rounded (default):")
@@ -59,8 +57,7 @@ terminal
     .Border(BorderStyle.Heavy))
   .WriteLine();
 
-// Multi-line content
-terminal
+timeWarpTerminal
   .WriteLine("4. Multi-line content:")
   .WritePanel(panel => panel
     .Header("Team Members")
@@ -68,8 +65,7 @@ terminal
     .Border(BorderStyle.Rounded))
   .WriteLine();
 
-// Padding options
-terminal
+timeWarpTerminal
   .WriteLine("5. Padding options:")
   .WriteLine()
   .WriteLine("   Default padding (horizontal=1, vertical=0):")
@@ -81,8 +77,7 @@ terminal
     .Padding(3, 1))
   .WriteLine();
 
-// Colored borders
-terminal
+timeWarpTerminal
   .WriteLine("6. Colored borders:")
   .WritePanel(panel => panel
     .Header("Success".Green())
@@ -98,8 +93,7 @@ terminal
     .BorderColor(AnsiColors.Red))
   .WriteLine();
 
-// Fixed width panel
-terminal
+timeWarpTerminal
   .WriteLine("7. Fixed width panel (30 characters):")
   .WritePanel(panel => panel
     .Header("Fixed")
@@ -107,8 +101,7 @@ terminal
     .Width(30))
   .WriteLine();
 
-// Styled header and content
-terminal
+timeWarpTerminal
   .WriteLine("8. Styled header and content:")
   .WritePanel(panel => panel
     .Header("💠 Ardalis".Cyan().Bold())
@@ -118,8 +111,7 @@ terminal
     .Padding(2, 1))
   .WriteLine();
 
-// Pre-configured panel via builder
-terminal
+timeWarpTerminal
   .WriteLine("9. Pre-configured Panel via builder:")
   .WritePanel(panel => panel
     .Header("Configuration")
@@ -130,8 +122,7 @@ terminal
     .PaddingVertical(1))
   .WriteLine();
 
-// Practical example — fluent chaining
-terminal
+timeWarpTerminal
   .WriteLine("10. Practical example - fluent chaining:")
   .WriteLine()
   .WriteRule("Build Summary")

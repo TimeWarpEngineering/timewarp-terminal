@@ -89,6 +89,7 @@ Acceptance, in my words:
 - CI fix: run 47496167606 attempt 2 on `611ea52` failed TWA0053 and TWA0023 while compiling `tools/dev-cli`. The pinned DevCli package also renamed the check-version and packages-artifact members the release pipeline calls. Fixed on this branch.
 
 - CI fix (third layer, samples): run 47497481829 on `2a22eb9` passed Clean and Build, then failed Verify Samples at `samples/emoji-table-widget.cs` with TWA0053 (seven comments outside a Purpose/Design region) and TWA0023 (`terminal` must end with the type stem `TimeWarpTerminal`). See `## Resume: fix the samples`.
+- Samples fix: all six samples now pass `./bin/dev verify-samples` (implementer-claude, claude-opus-5-5) — 2026-12-05
 
 ## Resume: fix the samples
 
@@ -127,6 +128,8 @@ Audit fix pass: `readme.md` reached 521 lines and failed `source-file-line-cap` 
 CI on `81388d2` (run 47492455870) failed after `TimeWarp.SourceGenerators` 1.0.0-beta.21 turned TWA0023, TWA0053, and TW0007 into errors. Locals and private parameters now end with the type stem. Public contract names and the `System.Console` mirrors (`In`, `Out`, `Error`, `ForegroundColor`, `BackgroundColor`, and the `SetIn` / `SetOut` / `SetError` parameters) keep their names under `[TypeStemIdentifier]` with a reason, so named arguments stay. Member XML documentation stays attached to each member inside a file-level Design region, because the package generates documentation. File-level `using` directives moved to `global-usings.cs`. A bright-blue SGR note in `tests/terminal-static-06-color.cs` no longer puts `104` in parentheses, which TWA0054 treats as dated text.
 
 CI on `611ea52` (run 47496167606, attempt 2) compiled `tools/dev-cli/dev.cs` and failed the same analyzers there, plus calls to DevCli members that 4.0.0-beta.20 renamed. Dev-cli locals and record parameters now end with the type stem. Banner comments and XML summaries that restated the route descriptions are gone; the why for clearing packages, requiring both package files, sample working directories, and the non-fatal site rebuild sits in Design. The release pipeline reads `LastCheckVersionOutcome`, `GitHubPackageFeedUnreadableException`, `PackagesArtifactStatus`, and `RunArtifact`.
+
+CI on `2a22eb9` (run 47497481829) passed Clean and Build, then failed Verify Samples under the same analyzers. All six samples are fixed in one pass: the `terminal` local is now `timeWarpTerminal` (TWA0023), and comments outside a region are gone (TWA0053). Section comments that restated the `WriteLine` headings were deleted. The GitHub issue links, the Unicode width notes in `emoji-table-widget.cs`, and the Grow semantics note for example 13 in `table-widget.cs` moved into a Design region. The diff touches only identifiers and comments, so every sample prints the same output.
 
 ### How to validate
 
@@ -193,6 +196,10 @@ CI fix for run 47496167606. `./bin/dev test` takes no file argument, so the cove
 - `dotnet run --file tools/dev-cli/dev.cs -- self-install` — installed `./bin/dev`
 - `./bin/dev build` — succeeded, 0 warnings, 0 errors
 - `dotnet run --file tests/continuous-integration-build-01-gate.cs` — passed, 5 tests
+
+Samples fix for run 47497481829. Only the sample step ran, as the resume note asks; nothing in `samples/` feeds the tests.
+
+- `./bin/dev verify-samples` — passed, all 6 samples verified (`emoji-table-widget.cs`, `hyperlink-widget.cs`, `layout-dashboard.cs`, `panel-widget.cs`, `rule-widget.cs`, `table-widget.cs`)
 
 ### Review
 
