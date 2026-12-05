@@ -90,6 +90,7 @@ Acceptance, in my words:
 
 - CI fix (third layer, samples): run 47497481829 on `2a22eb9` passed Clean and Build, then failed Verify Samples at `samples/emoji-table-widget.cs` with TWA0053 (seven comments outside a Purpose/Design region) and TWA0023 (`terminal` must end with the type stem `TimeWarpTerminal`). See `## Resume: fix the samples`.
 - Samples fix: all six samples now pass `./bin/dev verify-samples` (implementer-claude, claude-opus-5-5) — 2026-12-05
+- Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 10aea697-f553-47a8-8594-35942b39a07c, max-turns 500, Done — 2026-12-05T11:00:50Z
 
 ## Resume: fix the samples
 
