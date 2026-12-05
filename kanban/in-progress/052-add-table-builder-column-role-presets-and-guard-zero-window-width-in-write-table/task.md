@@ -88,10 +88,35 @@ Acceptance, in my words:
 - CI fix: run 47492455870 on `81388d2` failed TWA0023 after the SourceGenerators beta.21 bump. The local build also failed TWA0053 and TW0007. Fixed on this branch.
 - CI fix: run 47496167606 attempt 2 on `611ea52` failed TWA0053 and TWA0023 while compiling `tools/dev-cli`. The pinned DevCli package also renamed the check-version and packages-artifact members the release pipeline calls. Fixed on this branch.
 
+- CI fix (third layer, samples): run 47497481829 on `2a22eb9` passed Clean and Build, then failed Verify Samples at `samples/emoji-table-widget.cs` with TWA0053 (seven comments outside a Purpose/Design region) and TWA0023 (`terminal` must end with the type stem `TimeWarpTerminal`). See `## Resume: fix the samples`.
+- Samples fix: all six samples now pass `./bin/dev verify-samples` (implementer-claude, claude-opus-5-5) — 2026-12-05
+- Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 10aea697-f553-47a8-8594-35942b39a07c, max-turns 500, Done — 2026-12-05T11:00:50Z
+- Review oracle: tw-implementation-review round 2 by Grok (grok-4.7), effort 3, roster general, turn cap 200, session f3d4b3a6-1843-4828-a771-20b0423a35de, ganda session 907080 — 2026-12-05. M1 open (suggestion). Disposition not closed.
+- Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7), session f3d4b3a6-1843-4828-a771-20b0423a35de, max-turns 200, artifacts general.md, merged.md, disposition.md — 2026-12-05T11:08:30Z
+- Implement oracle: implement-fix-2 by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 9fad089e-efef-4911-96e6-881d12dfcce4, max-turns 500, Done — 2026-12-05T11:09:14Z
+- Review oracle: tw-implementation-review round 3 by Grok (grok-4.7), effort 2, roster general, turn cap 120, session f7adf851-5764-4f35-b8e7-110c28a05466, ganda session 907080 — 2026-12-05. M1 fixed (suggestion). Disposition clean.
+
+## Resume: fix the samples
+
+The feature in this task is finished and reviewed. Do not re-implement or re-review it. What is left is one more layer of the analyzer migration.
+
+Context: `ganda repo audit --fix` bumped `TimeWarp.SourceGenerators` to 1.0.0-beta.21 on this branch. That turned TWA0023, TWA0053, and TW0007 into errors across the whole repo, in files this task never touched. `source/`, `tests/`, and `tools/dev-cli/` are already fixed on this branch. `samples/` is the only part left.
+
+Do this:
+
+- Fix all six samples in one pass, not only the one CI named. CI stops at the first failing sample: `emoji-table-widget.cs`, `hyperlink-widget.cs`, `layout-dashboard.cs`, `panel-widget.cs`, `rule-widget.cs`, `table-widget.cs`.
+- Follow the same conventions the earlier fixes on this branch used: locals end with the type stem, why and constraints go in a Design region, comments that restate the code are deleted.
+- Samples are what a reader copies. Keep them readable, and keep their output the same.
+- Validate with the sample step only: `./bin/dev verify-samples` must pass for every sample. Do not run the full test suite; the tests were already run under the new analyzers and nothing in `samples/` feeds them.
+- Add the result to `## Results`.
+
+why: Steven 2026-12-05, "relaunch it and fix the samples", and tell the agent what is going on so it does not have to find out.
+
 ## Review
 
-- Round 1: Done
-
+- Round 1: Done (clean, no findings)
+- Round 2: Blocked — open M1
+- Round 3: Done
 ## Notes
 
 - No version bump in this task. Release `2.0.0-beta.6` is a separate task after this merges.
@@ -109,6 +134,8 @@ Audit fix pass: `readme.md` reached 521 lines and failed `source-file-line-cap` 
 CI on `81388d2` (run 47492455870) failed after `TimeWarp.SourceGenerators` 1.0.0-beta.21 turned TWA0023, TWA0053, and TW0007 into errors. Locals and private parameters now end with the type stem. Public contract names and the `System.Console` mirrors (`In`, `Out`, `Error`, `ForegroundColor`, `BackgroundColor`, and the `SetIn` / `SetOut` / `SetError` parameters) keep their names under `[TypeStemIdentifier]` with a reason, so named arguments stay. Member XML documentation stays attached to each member inside a file-level Design region, because the package generates documentation. File-level `using` directives moved to `global-usings.cs`. A bright-blue SGR note in `tests/terminal-static-06-color.cs` no longer puts `104` in parentheses, which TWA0054 treats as dated text.
 
 CI on `611ea52` (run 47496167606, attempt 2) compiled `tools/dev-cli/dev.cs` and failed the same analyzers there, plus calls to DevCli members that 4.0.0-beta.20 renamed. Dev-cli locals and record parameters now end with the type stem. Banner comments and XML summaries that restated the route descriptions are gone; the why for clearing packages, requiring both package files, sample working directories, and the non-fatal site rebuild sits in Design. The release pipeline reads `LastCheckVersionOutcome`, `GitHubPackageFeedUnreadableException`, `PackagesArtifactStatus`, and `RunArtifact`.
+
+CI on `2a22eb9` (run 47497481829) passed Clean and Build, then failed Verify Samples under the same analyzers. All six samples are fixed in one pass: the `terminal` local is now `timeWarpTerminal` (TWA0023), and comments outside a region are gone (TWA0053). Section comments that restated the `WriteLine` headings were deleted. The GitHub issue links, the Unicode width notes in `emoji-table-widget.cs`, and the Grow semantics note for example 13 in `table-widget.cs` moved into a Design region. The diff touches only identifiers and comments, so every sample prints the same output.
 
 ### How to validate
 
@@ -176,12 +203,21 @@ CI fix for run 47496167606. `./bin/dev test` takes no file argument, so the cove
 - `./bin/dev build` — succeeded, 0 warnings, 0 errors
 - `dotnet run --file tests/continuous-integration-build-01-gate.cs` — passed, 5 tests
 
+Samples fix for run 47497481829. Only the sample step ran, as the resume note asks; nothing in `samples/` feeds the tests.
+
+- `./bin/dev verify-samples` — passed, all 6 samples verified (`emoji-table-widget.cs`, `hyperlink-widget.cs`, `layout-dashboard.cs`, `panel-widget.cs`, `rule-widget.cs`, `table-widget.cs`)
+
+Review round 2 fix (M1): the two walk prompts committed at the repository root by the CI-fix passes, `oracle-ci-fix-1-20261205t070928139z.prompt.md` and `oracle-ci-fix-2-20261205t075329019z.prompt.md`, are deleted. They were not product code, docs, or audit output. No product code changed in this pass.
+
+- `./bin/dev build` — succeeded, 0 errors
+- No test file covers the deleted files, so no runfile was rerun.
+
 ### Review
 
-- Rounds: 1. Roster: general. Effort: 2.
-- Counts: bug 0 open / 0 fixed / 0 wontfix; suggestion 0 / 0 / 0; nit 0 / 0 / 0.
-- Disposition: clean. No wontfix and no escalation. The Goal restatement narrows `./bin/dev test` and `ganda repo audit` onto CI and the host; that misread is under `## Learnings` and was not raised as a finding, because this record covers the diff and those gates belong to CI and the host audit node.
-- Paths: `review/review-framework.md`, `review/round-1/general.md`, `review/round-1/merged.md`, `review/disposition.md`.
+- Rounds: 3. Roster: general. Effort: 2, then 3, then 2.
+- Counts (round 3 ledger): bug 0 open / 0 fixed / 0 wontfix; suggestion 0 open / 1 fixed / 0 wontfix; nit 0 / 0 / 0.
+- Disposition: clean. M1 (suggestion) is fixed: the two root oracle prompts are deleted and nothing replaces them. No wontfix and no escalation. Round 1 had no findings. Round 2 left M1 open; round 3 verified the deletion in `7cba23f`. The Goal restatement still narrows `./bin/dev test` and `ganda repo audit` onto CI and the host; that misread stays under `## Learnings` and was not raised as a finding, because this record lists every runfile under `tests/` and those gates belong to CI and the host audit node.
+- Paths: `review/review-framework.md`, `review/round-3/general.md`, `review/round-3/merged.md`, `review/disposition.md`. Rounds 1 and 2 stay as written.
 
 ## Learnings
 
