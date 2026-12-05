@@ -1,3 +1,5 @@
+#region Design
+// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -69,10 +71,10 @@ public static class TerminalTableExtensions
     ArgumentNullException.ThrowIfNull(terminal);
     ArgumentNullException.ThrowIfNull(configure);
 
-    TableBuilder builder = new();
-    configure(builder);
+    TableBuilder tableBuilder = new();
+    configure(tableBuilder);
 
-    Table table = builder.Build();
+    Table table = tableBuilder.Build();
     WriteTableInternal(terminal, table);
     return terminal;
   }
@@ -91,15 +93,15 @@ public static class TerminalTableExtensions
   /// Natural width does not shrink, truncate to a window, drop columns, or grow.
   /// A <see cref="ITerminal.WindowWidth"/> below 1 on a terminal renders at the default 80 columns.
   /// </remarks>
-  public static ITerminal WriteTable(this ITerminal terminal, Action<TableBuilder> configure, ConsoleColor? foregroundColor = null, ConsoleColor? backgroundColor = null)
+  public static ITerminal WriteTable(this ITerminal terminal, Action<TableBuilder> configure, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? foregroundColor = null, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? backgroundColor = null)
   {
     ArgumentNullException.ThrowIfNull(terminal);
     ArgumentNullException.ThrowIfNull(configure);
 
-    TableBuilder builder = new();
-    configure(builder);
+    TableBuilder tableBuilder = new();
+    configure(tableBuilder);
 
-    Table table = builder.Build();
+    Table table = tableBuilder.Build();
     WriteLinesWithColor(terminal, RenderForOutput(terminal, table), foregroundColor, backgroundColor);
     return terminal;
   }
@@ -118,7 +120,7 @@ public static class TerminalTableExtensions
   /// Natural width does not shrink, truncate to a window, drop columns, or grow.
   /// A <see cref="ITerminal.WindowWidth"/> below 1 on a terminal renders at the default 80 columns.
   /// </remarks>
-  public static ITerminal WriteTable(this ITerminal terminal, Table table, ConsoleColor? foregroundColor = null, ConsoleColor? backgroundColor = null)
+  public static ITerminal WriteTable(this ITerminal terminal, Table table, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? foregroundColor = null, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? backgroundColor = null)
   {
     ArgumentNullException.ThrowIfNull(terminal);
     ArgumentNullException.ThrowIfNull(table);
@@ -127,12 +129,12 @@ public static class TerminalTableExtensions
     return terminal;
   }
 
-  private static void WriteLinesWithColor(ITerminal terminal, string[] lines, ConsoleColor? foregroundColor, ConsoleColor? backgroundColor)
+  private static void WriteLinesWithColor(ITerminal terminal, string[] lines, ConsoleColor? foregroundConsoleColor, ConsoleColor? backgroundConsoleColor)
   {
-    bool useColor = (foregroundColor.HasValue || backgroundColor.HasValue) && terminal.SupportsColor;
+    bool useColor = (foregroundConsoleColor.HasValue || backgroundConsoleColor.HasValue) && terminal.SupportsColor;
     string colorPrefix = useColor
-      ? (foregroundColor.HasValue ? AnsiColors.GetForeground(foregroundColor.Value) : "") +
-        (backgroundColor.HasValue ? AnsiColors.GetBackground(backgroundColor.Value) : "")
+      ? (foregroundConsoleColor.HasValue ? AnsiColors.GetForeground(foregroundConsoleColor.Value) : "") +
+        (backgroundConsoleColor.HasValue ? AnsiColors.GetBackground(backgroundConsoleColor.Value) : "")
       : "";
     foreach (string line in lines)
     {
@@ -193,3 +195,4 @@ public static class TerminalTableExtensions
     return windowWidth < 1 ? table.Render() : table.Render(windowWidth);
   }
 }
+#endregion

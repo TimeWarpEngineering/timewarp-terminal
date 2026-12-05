@@ -1,3 +1,5 @@
+#region Design
+// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -58,6 +60,7 @@ public sealed class Panel
   /// Gets or sets the border style for the panel.
   /// Defaults to <see cref="BorderStyle.Rounded"/>.
   /// </summary>
+  [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")]
   public BorderStyle Border { get; set; } = BorderStyle.Rounded;
 
   /// <summary>
@@ -302,7 +305,7 @@ public sealed class PanelBuilder : IBuilder<Panel>
   /// </summary>
   /// <param name="style">The border style to use.</param>
   /// <returns>This builder for method chaining.</returns>
-  public PanelBuilder Border(BorderStyle style)
+  public PanelBuilder Border([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] BorderStyle style)
   {
     Panel.Border = style;
     return this;
@@ -404,3 +407,4 @@ public sealed class PanelBuilder : IBuilder<Panel>
   /// <returns>The configured panel.</returns>
   public Panel ToPanel() => Build();
 }
+#endregion

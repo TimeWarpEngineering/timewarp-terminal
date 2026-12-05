@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test Terminal static facade class - Properties
 #endregion
@@ -21,7 +23,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticProperties
     public static async Task Should_get_window_width_from_instance()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { WindowWidth = 120 };
       Terminal.Instance = testTerminal;
 
@@ -35,7 +37,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticProperties
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -44,7 +46,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticProperties
     public static async Task Should_get_is_interactive_from_instance()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { IsInteractive = true };
       Terminal.Instance = testTerminal;
 
@@ -58,7 +60,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticProperties
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -67,7 +69,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticProperties
     public static async Task Should_get_supports_color_from_instance()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { SupportsColor = true };
       Terminal.Instance = testTerminal;
 
@@ -81,7 +83,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticProperties
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -90,7 +92,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticProperties
     public static async Task Should_get_supports_hyperlinks_from_instance()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { SupportsHyperlinks = true };
       Terminal.Instance = testTerminal;
 
@@ -104,7 +106,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticProperties
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -113,7 +115,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticProperties
     public static async Task Should_default_supports_color_to_true_in_test_terminal()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -124,7 +126,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticProperties
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -133,7 +135,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticProperties
     public static async Task Should_default_supports_hyperlinks_to_false_in_test_terminal()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -144,7 +146,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticProperties
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -153,10 +155,10 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticProperties
     public static async Task Should_require_both_stdin_and_stdout_for_is_interactive()
     {
       // Arrange
-      TimeWarpTerminal terminal = TimeWarpTerminal.Default;
+      TimeWarpTerminal timeWarpTerminal = TimeWarpTerminal.Default;
 
       // Act
-      bool interactive = terminal.IsInteractive;
+      bool interactive = timeWarpTerminal.IsInteractive;
 
       // Assert - interactive requires BOTH stdin and stdout attached to a terminal
       // (e.g., `app | tee` redirects stdout only and must not report interactive)
@@ -209,11 +211,11 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticProperties
     public static async Task Should_not_throw_for_treat_control_c_as_input_without_console()
     {
       // Arrange
-      TimeWarpTerminal terminal = TimeWarpTerminal.Default;
+      TimeWarpTerminal timeWarpTerminal = TimeWarpTerminal.Default;
 
       // Act & Assert - getter and setter must follow the swallow-and-default policy
-      bool value = Should.NotThrow(() => terminal.TreatControlCAsInput);
-      Should.NotThrow(() => terminal.TreatControlCAsInput = value);
+      bool value = Should.NotThrow(() => timeWarpTerminal.TreatControlCAsInput);
+      Should.NotThrow(() => timeWarpTerminal.TreatControlCAsInput = value);
 
       if (Console.IsInputRedirected)
       {
@@ -226,3 +228,4 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticProperties
   }
 
 } // namespace TimeWarp.Terminal.Tests.Core.TerminalStaticProperties
+#endregion

@@ -1,3 +1,5 @@
+#region Design
+// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -224,7 +226,7 @@ public static class AnsiColors
   /// </summary>
   /// <param name="color">The ConsoleColor to convert.</param>
   /// <returns>The ANSI escape code for the specified foreground color.</returns>
-  public static string GetForeground(ConsoleColor color) => color switch
+  public static string GetForeground([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor color) => color switch
   {
     ConsoleColor.Black => Black,
     ConsoleColor.DarkRed => Red,
@@ -247,13 +249,13 @@ public static class AnsiColors
 
   /// <summary>
   /// Converts a <see cref="ConsoleColor"/> to its corresponding ANSI background code.
-  /// Dark colors map to the dim SGR range (40-47) and normal colors map to the bright
-  /// range (100-107); <see cref="ConsoleColor.Gray"/> is dim white (47) and
-  /// <see cref="ConsoleColor.DarkGray"/> is bright black (100).
+  /// Dark colors map to the dim SGR range 40-47 and normal colors map to the bright
+  /// range 100-107. <see cref="ConsoleColor.Gray"/> is dim white, code 47, and
+  /// <see cref="ConsoleColor.DarkGray"/> is bright black, code 100.
   /// </summary>
   /// <param name="color">The ConsoleColor to convert.</param>
   /// <returns>The ANSI escape code for the specified background color.</returns>
-  public static string GetBackground(ConsoleColor color) => color switch
+  public static string GetBackground([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor color) => color switch
   {
     ConsoleColor.Black => BgBlack,
     ConsoleColor.DarkRed => BgRed,
@@ -274,3 +276,4 @@ public static class AnsiColors
     _ => BgBrightWhite
   };
 }
+#endregion

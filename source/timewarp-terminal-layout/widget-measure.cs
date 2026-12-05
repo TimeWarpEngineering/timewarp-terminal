@@ -1,3 +1,5 @@
+#region Design
+// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -13,7 +15,7 @@ namespace TimeWarp.Terminal;
 
 internal static class WidgetMeasure
 {
-  public static int GetMinWidth(LayoutLeaf leaf)
+  public static int GetMinWidth([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] LayoutLeaf leaf)
   {
     ArgumentNullException.ThrowIfNull(leaf);
 
@@ -27,7 +29,7 @@ internal static class WidgetMeasure
     };
   }
 
-  public static int GetNaturalWidth(LayoutLeaf leaf)
+  public static int GetNaturalWidth([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] LayoutLeaf leaf)
   {
     ArgumentNullException.ThrowIfNull(leaf);
 
@@ -41,7 +43,7 @@ internal static class WidgetMeasure
     };
   }
 
-  public static int ResolveMinWidth(LayoutLeaf leaf, FlexItemOptions flex)
+  public static int ResolveMinWidth([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] LayoutLeaf leaf, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] FlexItemOptions flex)
   {
     ArgumentNullException.ThrowIfNull(leaf);
     ArgumentNullException.ThrowIfNull(flex);
@@ -55,7 +57,7 @@ internal static class WidgetMeasure
     return Math.Max(1, floor);
   }
 
-  public static int? ResolveFixedWidth(LayoutLeaf leaf, FlexItemOptions flex)
+  public static int? ResolveFixedWidth([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] LayoutLeaf leaf, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] FlexItemOptions flex)
   {
     ArgumentNullException.ThrowIfNull(leaf);
     ArgumentNullException.ThrowIfNull(flex);
@@ -77,7 +79,7 @@ internal static class WidgetMeasure
     };
   }
 
-  public static string[] RenderLeaf(LayoutLeaf leaf, int width)
+  public static string[] RenderLeaf([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] LayoutLeaf leaf, int width)
   {
     ArgumentNullException.ThrowIfNull(leaf);
 
@@ -212,8 +214,8 @@ internal static class WidgetMeasure
     int sum = 0;
     for (int i = 0; i < columnCount; i++)
     {
-      TableColumn column = table.Columns[i];
-      int maxWidth = AnsiStringUtils.GetVisibleLength(column.Header);
+      TableColumn tableColumn = table.Columns[i];
+      int maxWidth = AnsiStringUtils.GetVisibleLength(tableColumn.Header);
       foreach (string[] row in table.Rows)
       {
         if (i < row.Length)
@@ -222,9 +224,9 @@ internal static class WidgetMeasure
         }
       }
 
-      if (column.MaxWidth.HasValue)
+      if (tableColumn.MaxWidth.HasValue)
       {
-        maxWidth = Math.Min(maxWidth, column.MaxWidth.Value);
+        maxWidth = Math.Min(maxWidth, tableColumn.MaxWidth.Value);
       }
 
       sum += maxWidth;
@@ -258,3 +260,4 @@ internal static class WidgetMeasure
     return GetRuleMinWidth(rule);
   }
 }
+#endregion

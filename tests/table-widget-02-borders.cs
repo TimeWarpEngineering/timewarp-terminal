@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test Table widget border styles
 #endregion
@@ -187,3 +189,4 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetBorders
   }
 
 } // namespace TimeWarp.Terminal.Tests.Core.TableWidgetBorders
+#endregion

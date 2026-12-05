@@ -1,3 +1,5 @@
+#region Design
+// Member documentation stays attached to its member inside this region.
 // CA1822: Analyzer bug - doesn't recognize C# 14 extension block receiver 'text' as instance data
 #pragma warning disable CA1822
 // CA1054: OSC 8 hyperlinks use raw URL strings by design for ergonomic fluent API
@@ -70,7 +72,7 @@ public static class AnsiHyperlinks
   {
     ArgumentNullException.ThrowIfNull(url);
 
-    StringBuilder? builder = null;
+    StringBuilder? stringBuilder = null;
 
     for (int i = 0; i < url.Length; i++)
     {
@@ -78,16 +80,16 @@ public static class AnsiHyperlinks
 
       if (c is < '\x20' or (>= '\x7f' and <= '\x9f'))
       {
-        builder ??= new StringBuilder(url.Length + 8).Append(url, 0, i);
-        _ = builder.Append('%').Append(((int)c).ToString("X2", CultureInfo.InvariantCulture));
+        stringBuilder ??= new StringBuilder(url.Length + 8).Append(url, 0, i);
+        _ = stringBuilder.Append('%').Append(((int)c).ToString("X2", CultureInfo.InvariantCulture));
       }
       else
       {
-        _ = builder?.Append(c);
+        _ = stringBuilder?.Append(c);
       }
     }
 
-    return builder?.ToString() ?? url;
+    return stringBuilder?.ToString() ?? url;
   }
 
   /// <summary>
@@ -142,3 +144,4 @@ public static class AnsiHyperlinkExtensions
     public string Link(string url) => AnsiHyperlinks.CreateLink(url, text);
   }
 }
+#endregion

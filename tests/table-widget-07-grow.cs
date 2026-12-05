@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test Table widget Grow column functionality
 #endregion
@@ -21,10 +23,10 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
     public static async Task Should_grow_column_to_fill_terminal_width()
     {
       // Arrange
-      TableColumn growColumn = new("Description") { Grow = true };
+      TableColumn tableColumn = new("Description") { Grow = true };
       Table table = new TableBuilder()
         .AddColumn("ID")
-        .AddColumn(growColumn)
+        .AddColumn(tableColumn)
         .AddRow("1", "Short text")
         .Border(BorderStyle.Rounded)
         .Build();
@@ -42,10 +44,10 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
     public static async Task Should_keep_fixed_columns_at_natural_width()
     {
       // Arrange - ID column is fixed, Description grows
-      TableColumn growColumn = new("Description") { Grow = true };
+      TableColumn tableColumn = new("Description") { Grow = true };
       Table table = new TableBuilder()
         .AddColumn("ID")
-        .AddColumn(growColumn)
+        .AddColumn(tableColumn)
         .AddRow("1", "Some text")
         .Border(BorderStyle.Rounded)
         .Build();
@@ -65,12 +67,12 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
     public static async Task Should_split_remaining_space_evenly_between_multiple_grow_columns()
     {
       // Arrange - two grow columns share remaining space
-      TableColumn col1 = new("Left") { Grow = true };
-      TableColumn col2 = new("Right") { Grow = true };
+      TableColumn col1TableColumn = new("Left") { Grow = true };
+      TableColumn col2TableColumn = new("Right") { Grow = true };
       Table table = new TableBuilder()
         .AddColumn("ID")
-        .AddColumn(col1)
-        .AddColumn(col2)
+        .AddColumn(col1TableColumn)
+        .AddColumn(col2TableColumn)
         .AddRow("1", "A", "B")
         .Border(BorderStyle.Rounded)
         .Build();
@@ -88,10 +90,10 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
     public static async Task Should_shrink_fixed_columns_when_overflow()
     {
       // Arrange - fixed columns are wide, terminal is narrow
-      TableColumn growColumn = new("Description") { Grow = true };
+      TableColumn tableColumn = new("Description") { Grow = true };
       Table table = new TableBuilder()
         .AddColumn(new TableColumn("Fixed Header"))
-        .AddColumn(growColumn)
+        .AddColumn(tableColumn)
         .AddRow("Fixed content", "Grow content")
         .Border(BorderStyle.Rounded)
         .Build();
@@ -109,10 +111,10 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
     public static async Task Should_give_grow_column_min_width_when_no_space_available()
     {
       // Arrange - very narrow terminal, no room for grow column
-      TableColumn growColumn = new("G") { Grow = true };
+      TableColumn tableColumn = new("G") { Grow = true };
       Table table = new TableBuilder()
         .AddColumn(new TableColumn("Fixed") { MinWidth = 10 })
-        .AddColumn(growColumn)
+        .AddColumn(tableColumn)
         .AddRow("Fixed text", "Grow text")
         .Border(BorderStyle.Rounded)
         .Build();
@@ -129,11 +131,11 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
     public static async Task Should_grow_column_with_three_fixed_columns()
     {
       // Arrange - real-world: ID, Status, Description (grows), Timestamp
-      TableColumn descColumn = new("Description") { Grow = true };
+      TableColumn tableColumn = new("Description") { Grow = true };
       Table table = new TableBuilder()
         .AddColumn("ID")
         .AddColumn("Status")
-        .AddColumn(descColumn)
+        .AddColumn(tableColumn)
         .AddColumn("Time")
         .AddRow("1", "Active", "This description will expand to fill available space", "12:00")
         .Border(BorderStyle.Rounded)
@@ -152,10 +154,10 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
     public static async Task Should_render_grow_column_with_ellipsis_when_fixed_overflow()
     {
       // Arrange - fixed columns exceed terminal, grow column falls back to MinWidth and truncates
-      TableColumn growColumn = new("Description") { Grow = true, MinWidth = 4 };
+      TableColumn tableColumn = new("Description") { Grow = true, MinWidth = 4 };
       Table table = new TableBuilder()
         .AddColumn(new TableColumn("VeryLongFixedColumnHeader"))
-        .AddColumn(growColumn)
+        .AddColumn(tableColumn)
         .AddRow("Very long fixed content that takes a lot of space", "Some description text here")
         .Border(BorderStyle.Rounded)
         .Build();
@@ -175,10 +177,10 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
       // grow columns were hard-set to width 0 and their content silently vanished.
       // A grow column must never be sized below max(default minimum, MinWidth).
       // Arrange
-      TableColumn growColumn = new("Grow") { Grow = true, MinWidth = 6 };
+      TableColumn tableColumn = new("Grow") { Grow = true, MinWidth = 6 };
       Table table = new TableBuilder()
         .AddColumn(new TableColumn("Fixed"))
-        .AddColumn(growColumn)
+        .AddColumn(tableColumn)
         .AddRow(new string('x', 50), "GrowDataValue")
         .Border(BorderStyle.Rounded)
         .Build();
@@ -208,10 +210,10 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
       // Arrange - create a table where fixed columns are wide enough to consume most space
       // leaving no room for grow column to expand, but grow column should still show
       // its natural content width (not be forced to MinWidth)
-      TableColumn growColumn = new("Branch") { Grow = true };
+      TableColumn tableColumn = new("Branch") { Grow = true };
       Table table = new TableBuilder()
         .AddColumn(new TableColumn("Repository") { TruncateMode = TruncateMode.Start })
-        .AddColumn(growColumn)
+        .AddColumn(tableColumn)
         .AddColumn(new TableColumn("Path") { TruncateMode = TruncateMode.Start })
         .AddRow("timewarp-terminal", "Cramer-2025-12-22-dev", "/very/long/path/here")
         .Border(BorderStyle.Rounded)
@@ -231,11 +233,11 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
     {
       // Two Grow columns with unequal content share from the floor, not from the natural width.
       // At width 80 the floors are 2 and 2, the surplus is 69, and the extra cell goes left: 37 and 36.
-      TableColumn left = new("A") { Grow = true };
-      TableColumn right = new("B") { Grow = true };
+      TableColumn leftTableColumn = new("A") { Grow = true };
+      TableColumn rightTableColumn = new("B") { Grow = true };
       Table table = new TableBuilder()
-        .AddColumn(left)
-        .AddColumn(right)
+        .AddColumn(leftTableColumn)
+        .AddColumn(rightTableColumn)
         .AddRow("a", new string('b', 30))
         .Build();
 
@@ -254,9 +256,9 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
     {
       // Name grows and does not shrink. Its content is 30 cells. Desc is shrinkable and 100 cells.
       // Width 67 leaves 60 cells. Name stays at 30 while Desc, still above its floor of 2, takes 30.
-      TableColumn name = new("Name") { Grow = true, Shrink = false };
+      TableColumn tableColumn = new("Name") { Grow = true, Shrink = false };
       Table table = new TableBuilder()
-        .AddColumn(name)
+        .AddColumn(tableColumn)
         .AddColumn("Desc")
         .AddRow(new string('n', 30), new string('d', 100))
         .Build();
@@ -279,11 +281,11 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
     {
       // The wider column grows and does not shrink. Its 30 cells fit inside the even share,
       // so the basis stays at the floor and width 80 is still 37 and 36.
-      TableColumn left = new("A") { Grow = true };
-      TableColumn right = new("B") { Grow = true, Shrink = false };
+      TableColumn leftTableColumn = new("A") { Grow = true };
+      TableColumn rightTableColumn = new("B") { Grow = true, Shrink = false };
       Table table = new TableBuilder()
-        .AddColumn(left)
-        .AddColumn(right)
+        .AddColumn(leftTableColumn)
+        .AddColumn(rightTableColumn)
         .AddRow("a", new string('b', 30))
         .Build();
 
@@ -321,3 +323,4 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
   }
 
 } // namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
+#endregion

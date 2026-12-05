@@ -1,3 +1,5 @@
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Integer cell corrections after the Flexbox column-width pass.
 #endregion
@@ -164,3 +166,4 @@ public sealed partial class Table
     return checked((int)rounded);
   }
 }
+#endregion

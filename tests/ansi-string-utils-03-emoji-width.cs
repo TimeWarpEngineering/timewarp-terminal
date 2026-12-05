@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test AnsiStringUtils with emoji and wide characters
 #endregion
@@ -100,3 +102,4 @@ namespace TimeWarp.Terminal.Tests.Core.AnsiStringUtilsEmoji
   }
 
 } // namespace TimeWarp.Terminal.Tests.Core.AnsiStringUtilsEmoji
+#endregion

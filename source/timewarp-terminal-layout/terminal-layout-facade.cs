@@ -1,3 +1,5 @@
+#region Design
+// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -24,7 +26,8 @@ public static class TerminalLayout
   /// <param name="backgroundColor">Optional background color.</param>
   public static void WriteLayout(
     Action<LayoutBuilder> configure,
-    ConsoleColor? foregroundColor,
-    ConsoleColor? backgroundColor = null)
+    [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? foregroundColor,
+    [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? backgroundColor = null)
     => TimeWarp.Terminal.Terminal.Instance.WriteLayout(configure, foregroundColor, backgroundColor);
 }
+#endregion

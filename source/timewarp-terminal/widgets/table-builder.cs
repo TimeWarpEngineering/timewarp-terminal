@@ -1,3 +1,5 @@
+#region Design
+// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -56,7 +58,7 @@ public sealed class TableBuilder : IBuilder<Table>
   /// </summary>
   /// <param name="column">The column to add.</param>
   /// <returns>This builder for method chaining.</returns>
-  public TableBuilder AddColumn(TableColumn column)
+  public TableBuilder AddColumn([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] TableColumn column)
   {
     _ = Table.AddColumn(column);
     return this;
@@ -85,9 +87,9 @@ public sealed class TableBuilder : IBuilder<Table>
     int? maxWidth = null,
     TruncateMode truncateMode = TruncateMode.End)
   {
-    TableColumn column = CreateColumn(header, alignment, minWidth, maxWidth, truncateMode);
-    column.Shrink = false;
-    return AddColumn(column);
+    TableColumn tableColumn = CreateColumn(header, alignment, minWidth, maxWidth, truncateMode);
+    tableColumn.Shrink = false;
+    return AddColumn(tableColumn);
   }
 
   /// <summary>
@@ -114,9 +116,9 @@ public sealed class TableBuilder : IBuilder<Table>
     int? maxWidth = null,
     TruncateMode truncateMode = TruncateMode.End)
   {
-    TableColumn column = CreateColumn(header, alignment, minWidth, maxWidth, truncateMode);
-    column.Grow = true;
-    return AddColumn(column);
+    TableColumn tableColumn = CreateColumn(header, alignment, minWidth, maxWidth, truncateMode);
+    tableColumn.Grow = true;
+    return AddColumn(tableColumn);
   }
 
   /// <summary>
@@ -144,10 +146,10 @@ public sealed class TableBuilder : IBuilder<Table>
     int? maxWidth = null,
     TruncateMode truncateMode = TruncateMode.End)
   {
-    TableColumn column = CreateColumn(header, alignment, minWidth, maxWidth, truncateMode);
-    column.Grow = false;
-    column.Shrink = true;
-    return AddColumn(column);
+    TableColumn tableColumn = CreateColumn(header, alignment, minWidth, maxWidth, truncateMode);
+    tableColumn.Grow = false;
+    tableColumn.Shrink = true;
+    return AddColumn(tableColumn);
   }
 
   /// <summary>
@@ -171,15 +173,15 @@ public sealed class TableBuilder : IBuilder<Table>
   /// <exception cref="ArgumentNullException"><paramref name="header"/> is <see langword="null"/>.</exception>
   public TableBuilder AddOptionalColumn(
     string header,
-    ColumnDrop drop,
+    [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ColumnDrop drop,
     Alignment alignment = Alignment.Left,
     int? minWidth = null,
     int? maxWidth = null,
     TruncateMode truncateMode = TruncateMode.End)
   {
-    TableColumn column = CreateColumn(header, alignment, minWidth, maxWidth, truncateMode);
-    column.DropPriority = drop == ColumnDrop.None ? null : (int)drop;
-    return AddColumn(column);
+    TableColumn tableColumn = CreateColumn(header, alignment, minWidth, maxWidth, truncateMode);
+    tableColumn.DropPriority = drop == ColumnDrop.None ? null : (int)drop;
+    return AddColumn(tableColumn);
   }
 
   private static TableColumn CreateColumn(
@@ -237,7 +239,7 @@ public sealed class TableBuilder : IBuilder<Table>
   /// </summary>
   /// <param name="style">The border style to use.</param>
   /// <returns>This builder for method chaining.</returns>
-  public TableBuilder Border(BorderStyle style)
+  public TableBuilder Border([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] BorderStyle style)
   {
     Table.Border = style;
     return this;
@@ -295,7 +297,7 @@ public sealed class TableBuilder : IBuilder<Table>
   /// <returns>The configured table.</returns>
   public Table Build()
   {
-    Table snapshot = new()
+    Table table = new()
     {
       Border = Table.Border,
       BorderColor = Table.BorderColor,
@@ -306,17 +308,17 @@ public sealed class TableBuilder : IBuilder<Table>
 
     // Copy the lists so the snapshot is independent of the builder.
     // TableColumn instances are settings objects and may be shared.
-    foreach (TableColumn column in Table.Columns)
+    foreach (TableColumn tableColumn in Table.Columns)
     {
-      _ = snapshot.AddColumn(column);
+      _ = table.AddColumn(tableColumn);
     }
 
     foreach (string[] row in Table.Rows)
     {
-      _ = snapshot.AddRow(row);
+      _ = table.AddRow(row);
     }
 
-    return snapshot;
+    return table;
   }
 
   /// <summary>
@@ -326,3 +328,4 @@ public sealed class TableBuilder : IBuilder<Table>
   /// <returns>The configured table.</returns>
   public Table ToTable() => Build();
 }
+#endregion

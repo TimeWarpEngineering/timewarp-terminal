@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test Table natural width when output is redirected, and window fitting on a terminal.
 #endregion
@@ -140,7 +142,7 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetNaturalWidth
         ("static-table-color", () => Terminal.WriteTable(WideTable(), ConsoleColor.Green))
       ];
 
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       try
       {
         foreach ((string name, Action write) in writes)
@@ -154,15 +156,15 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetNaturalWidth
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
     }
 
-    private static void ConfigureWide(TableBuilder table)
+    private static void ConfigureWide(TableBuilder tableBuilder)
     {
-      _ = table
+      _ = tableBuilder
         .AddColumn(new TableColumn("Fit"))
         .AddColumn(new TableColumn("Hold") { Shrink = false })
         .AddColumn(new TableColumn("Drop") { DropPriority = 1 })
@@ -174,61 +176,61 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetNaturalWidth
 
     private static Table WideTable()
     {
-      TableBuilder builder = new();
-      ConfigureWide(builder);
-      return builder.Build();
+      TableBuilder tableBuilder = new();
+      ConfigureWide(tableBuilder);
+      return tableBuilder.Build();
     }
 
     private static void AssertRedirected(Action<ITerminal> write, int windowWidth, string name)
     {
-      using TestTerminal terminal = new()
+      using TestTerminal testTerminal = new()
       {
         IsOutputRedirected = true,
         WindowWidth = windowWidth
       };
 
-      write(terminal);
-      AssertOutput(terminal.Output, NaturalWidth, exact: true, $"{name} redirected {windowWidth}");
-      AssertFullContent(terminal.Output, name);
+      write(testTerminal);
+      AssertOutput(testTerminal.Output, NaturalWidth, exact: true, $"{name} redirected {windowWidth}");
+      AssertFullContent(testTerminal.Output, name);
     }
 
     private static void AssertFitted(Action<ITerminal> write, int windowWidth, string name)
     {
-      using TestTerminal terminal = new()
+      using TestTerminal testTerminal = new()
       {
         IsOutputRedirected = false,
         WindowWidth = windowWidth
       };
 
-      write(terminal);
-      AssertOutput(terminal.Output, windowWidth, exact: false, $"{name} window {windowWidth}");
+      write(testTerminal);
+      AssertOutput(testTerminal.Output, windowWidth, exact: false, $"{name} window {windowWidth}");
     }
 
     private static void AssertStaticRedirected(Action write, int windowWidth, string name)
     {
-      using TestTerminal terminal = new()
+      using TestTerminal testTerminal = new()
       {
         IsOutputRedirected = true,
         WindowWidth = windowWidth
       };
 
-      Terminal.Instance = terminal;
+      Terminal.Instance = testTerminal;
       write();
-      AssertOutput(terminal.Output, NaturalWidth, exact: true, $"{name} redirected {windowWidth}");
-      AssertFullContent(terminal.Output, name);
+      AssertOutput(testTerminal.Output, NaturalWidth, exact: true, $"{name} redirected {windowWidth}");
+      AssertFullContent(testTerminal.Output, name);
     }
 
     private static void AssertStaticFitted(Action write, int windowWidth, string name)
     {
-      using TestTerminal terminal = new()
+      using TestTerminal testTerminal = new()
       {
         IsOutputRedirected = false,
         WindowWidth = windowWidth
       };
 
-      Terminal.Instance = terminal;
+      Terminal.Instance = testTerminal;
       write();
-      AssertOutput(terminal.Output, windowWidth, exact: false, $"{name} window {windowWidth}");
+      AssertOutput(testTerminal.Output, windowWidth, exact: false, $"{name} window {windowWidth}");
     }
 
     private static void AssertLines(string[] lines, int width, string label)
@@ -279,3 +281,4 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetNaturalWidth
   }
 
 } // namespace TimeWarp.Terminal.Tests.Core.TableWidgetNaturalWidth
+#endregion

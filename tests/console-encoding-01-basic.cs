@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test IConsole encoding and redirection properties
 #endregion
@@ -23,10 +25,10 @@ namespace TimeWarp.Terminal.Tests.Core.ConsoleEncoding
     public static async Task Should_default_input_encoding_to_utf8_in_test_console()
     {
       // Arrange & Act
-      using TestConsole console = new();
+      using TestConsole testConsole = new();
 
       // Assert
-      console.InputEncoding.ShouldBe(Encoding.UTF8);
+      testConsole.InputEncoding.ShouldBe(Encoding.UTF8);
 
       await Task.CompletedTask;
     }
@@ -34,10 +36,10 @@ namespace TimeWarp.Terminal.Tests.Core.ConsoleEncoding
     public static async Task Should_default_output_encoding_to_utf8_in_test_console()
     {
       // Arrange & Act
-      using TestConsole console = new();
+      using TestConsole testConsole = new();
 
       // Assert
-      console.OutputEncoding.ShouldBe(Encoding.UTF8);
+      testConsole.OutputEncoding.ShouldBe(Encoding.UTF8);
 
       await Task.CompletedTask;
     }
@@ -45,14 +47,14 @@ namespace TimeWarp.Terminal.Tests.Core.ConsoleEncoding
     public static async Task Should_set_input_encoding_in_test_console()
     {
       // Arrange
-      using TestConsole console = new();
-      Encoding unicode = Encoding.Unicode;
+      using TestConsole testConsole = new();
+      Encoding encoding = Encoding.Unicode;
 
       // Act
-      console.InputEncoding = unicode;
+      testConsole.InputEncoding = encoding;
 
       // Assert
-      console.InputEncoding.ShouldBe(unicode);
+      testConsole.InputEncoding.ShouldBe(encoding);
 
       await Task.CompletedTask;
     }
@@ -60,14 +62,14 @@ namespace TimeWarp.Terminal.Tests.Core.ConsoleEncoding
     public static async Task Should_set_output_encoding_in_test_console()
     {
       // Arrange
-      using TestConsole console = new();
-      Encoding ascii = Encoding.ASCII;
+      using TestConsole testConsole = new();
+      Encoding encoding = Encoding.ASCII;
 
       // Act
-      console.OutputEncoding = ascii;
+      testConsole.OutputEncoding = encoding;
 
       // Assert
-      console.OutputEncoding.ShouldBe(ascii);
+      testConsole.OutputEncoding.ShouldBe(encoding);
 
       await Task.CompletedTask;
     }
@@ -75,10 +77,10 @@ namespace TimeWarp.Terminal.Tests.Core.ConsoleEncoding
     public static async Task Should_default_is_input_redirected_to_false_in_test_console()
     {
       // Arrange & Act
-      using TestConsole console = new();
+      using TestConsole testConsole = new();
 
       // Assert
-      console.IsInputRedirected.ShouldBeFalse();
+      testConsole.IsInputRedirected.ShouldBeFalse();
 
       await Task.CompletedTask;
     }
@@ -86,10 +88,10 @@ namespace TimeWarp.Terminal.Tests.Core.ConsoleEncoding
     public static async Task Should_default_is_output_redirected_to_false_in_test_console()
     {
       // Arrange & Act
-      using TestConsole console = new();
+      using TestConsole testConsole = new();
 
       // Assert
-      console.IsOutputRedirected.ShouldBeFalse();
+      testConsole.IsOutputRedirected.ShouldBeFalse();
 
       await Task.CompletedTask;
     }
@@ -97,10 +99,10 @@ namespace TimeWarp.Terminal.Tests.Core.ConsoleEncoding
     public static async Task Should_default_is_error_redirected_to_false_in_test_console()
     {
       // Arrange & Act
-      using TestConsole console = new();
+      using TestConsole testConsole = new();
 
       // Assert
-      console.IsErrorRedirected.ShouldBeFalse();
+      testConsole.IsErrorRedirected.ShouldBeFalse();
 
       await Task.CompletedTask;
     }
@@ -108,13 +110,13 @@ namespace TimeWarp.Terminal.Tests.Core.ConsoleEncoding
     public static async Task Should_set_is_input_redirected_in_test_console()
     {
       // Arrange
-      using TestConsole console = new();
+      using TestConsole testConsole = new();
 
       // Act
-      console.IsInputRedirected = true;
+      testConsole.IsInputRedirected = true;
 
       // Assert
-      console.IsInputRedirected.ShouldBeTrue();
+      testConsole.IsInputRedirected.ShouldBeTrue();
 
       await Task.CompletedTask;
     }
@@ -122,13 +124,13 @@ namespace TimeWarp.Terminal.Tests.Core.ConsoleEncoding
     public static async Task Should_set_is_output_redirected_in_test_console()
     {
       // Arrange
-      using TestConsole console = new();
+      using TestConsole testConsole = new();
 
       // Act
-      console.IsOutputRedirected = true;
+      testConsole.IsOutputRedirected = true;
 
       // Assert
-      console.IsOutputRedirected.ShouldBeTrue();
+      testConsole.IsOutputRedirected.ShouldBeTrue();
 
       await Task.CompletedTask;
     }
@@ -136,13 +138,13 @@ namespace TimeWarp.Terminal.Tests.Core.ConsoleEncoding
     public static async Task Should_set_is_error_redirected_in_test_console()
     {
       // Arrange
-      using TestConsole console = new();
+      using TestConsole testConsole = new();
 
       // Act
-      console.IsErrorRedirected = true;
+      testConsole.IsErrorRedirected = true;
 
       // Assert
-      console.IsErrorRedirected.ShouldBeTrue();
+      testConsole.IsErrorRedirected.ShouldBeTrue();
 
       await Task.CompletedTask;
     }
@@ -158,10 +160,10 @@ namespace TimeWarp.Terminal.Tests.Core.ConsoleEncoding
     public static async Task Should_default_input_encoding_to_utf8_in_test_terminal()
     {
       // Arrange & Act
-      using TestTerminal terminal = new();
+      using TestTerminal testTerminal = new();
 
       // Assert
-      terminal.InputEncoding.ShouldBe(Encoding.UTF8);
+      testTerminal.InputEncoding.ShouldBe(Encoding.UTF8);
 
       await Task.CompletedTask;
     }
@@ -169,10 +171,10 @@ namespace TimeWarp.Terminal.Tests.Core.ConsoleEncoding
     public static async Task Should_default_output_encoding_to_utf8_in_test_terminal()
     {
       // Arrange & Act
-      using TestTerminal terminal = new();
+      using TestTerminal testTerminal = new();
 
       // Assert
-      terminal.OutputEncoding.ShouldBe(Encoding.UTF8);
+      testTerminal.OutputEncoding.ShouldBe(Encoding.UTF8);
 
       await Task.CompletedTask;
     }
@@ -180,14 +182,14 @@ namespace TimeWarp.Terminal.Tests.Core.ConsoleEncoding
     public static async Task Should_set_input_encoding_in_test_terminal()
     {
       // Arrange
-      using TestTerminal terminal = new();
-      Encoding unicode = Encoding.Unicode;
+      using TestTerminal testTerminal = new();
+      Encoding encoding = Encoding.Unicode;
 
       // Act
-      terminal.InputEncoding = unicode;
+      testTerminal.InputEncoding = encoding;
 
       // Assert
-      terminal.InputEncoding.ShouldBe(unicode);
+      testTerminal.InputEncoding.ShouldBe(encoding);
 
       await Task.CompletedTask;
     }
@@ -195,14 +197,14 @@ namespace TimeWarp.Terminal.Tests.Core.ConsoleEncoding
     public static async Task Should_set_output_encoding_in_test_terminal()
     {
       // Arrange
-      using TestTerminal terminal = new();
-      Encoding ascii = Encoding.ASCII;
+      using TestTerminal testTerminal = new();
+      Encoding encoding = Encoding.ASCII;
 
       // Act
-      terminal.OutputEncoding = ascii;
+      testTerminal.OutputEncoding = encoding;
 
       // Assert
-      terminal.OutputEncoding.ShouldBe(ascii);
+      testTerminal.OutputEncoding.ShouldBe(encoding);
 
       await Task.CompletedTask;
     }
@@ -210,10 +212,10 @@ namespace TimeWarp.Terminal.Tests.Core.ConsoleEncoding
     public static async Task Should_default_is_input_redirected_to_false_in_test_terminal()
     {
       // Arrange & Act
-      using TestTerminal terminal = new();
+      using TestTerminal testTerminal = new();
 
       // Assert
-      terminal.IsInputRedirected.ShouldBeFalse();
+      testTerminal.IsInputRedirected.ShouldBeFalse();
 
       await Task.CompletedTask;
     }
@@ -221,10 +223,10 @@ namespace TimeWarp.Terminal.Tests.Core.ConsoleEncoding
     public static async Task Should_default_is_output_redirected_to_false_in_test_terminal()
     {
       // Arrange & Act
-      using TestTerminal terminal = new();
+      using TestTerminal testTerminal = new();
 
       // Assert
-      terminal.IsOutputRedirected.ShouldBeFalse();
+      testTerminal.IsOutputRedirected.ShouldBeFalse();
 
       await Task.CompletedTask;
     }
@@ -232,10 +234,10 @@ namespace TimeWarp.Terminal.Tests.Core.ConsoleEncoding
     public static async Task Should_default_is_error_redirected_to_false_in_test_terminal()
     {
       // Arrange & Act
-      using TestTerminal terminal = new();
+      using TestTerminal testTerminal = new();
 
       // Assert
-      terminal.IsErrorRedirected.ShouldBeFalse();
+      testTerminal.IsErrorRedirected.ShouldBeFalse();
 
       await Task.CompletedTask;
     }
@@ -243,13 +245,13 @@ namespace TimeWarp.Terminal.Tests.Core.ConsoleEncoding
     public static async Task Should_set_is_input_redirected_in_test_terminal()
     {
       // Arrange
-      using TestTerminal terminal = new();
+      using TestTerminal testTerminal = new();
 
       // Act
-      terminal.IsInputRedirected = true;
+      testTerminal.IsInputRedirected = true;
 
       // Assert
-      terminal.IsInputRedirected.ShouldBeTrue();
+      testTerminal.IsInputRedirected.ShouldBeTrue();
 
       await Task.CompletedTask;
     }
@@ -257,13 +259,13 @@ namespace TimeWarp.Terminal.Tests.Core.ConsoleEncoding
     public static async Task Should_set_is_output_redirected_in_test_terminal()
     {
       // Arrange
-      using TestTerminal terminal = new();
+      using TestTerminal testTerminal = new();
 
       // Act
-      terminal.IsOutputRedirected = true;
+      testTerminal.IsOutputRedirected = true;
 
       // Assert
-      terminal.IsOutputRedirected.ShouldBeTrue();
+      testTerminal.IsOutputRedirected.ShouldBeTrue();
 
       await Task.CompletedTask;
     }
@@ -271,13 +273,13 @@ namespace TimeWarp.Terminal.Tests.Core.ConsoleEncoding
     public static async Task Should_set_is_error_redirected_in_test_terminal()
     {
       // Arrange
-      using TestTerminal terminal = new();
+      using TestTerminal testTerminal = new();
 
       // Act
-      terminal.IsErrorRedirected = true;
+      testTerminal.IsErrorRedirected = true;
 
       // Assert
-      terminal.IsErrorRedirected.ShouldBeTrue();
+      testTerminal.IsErrorRedirected.ShouldBeTrue();
 
       await Task.CompletedTask;
     }
@@ -285,19 +287,19 @@ namespace TimeWarp.Terminal.Tests.Core.ConsoleEncoding
     public static async Task Should_access_encoding_via_iconsole_interface()
     {
       // Arrange
-      using TestTerminal terminal = new();
+      using TestTerminal testTerminal = new();
 #pragma warning disable CA1859 // Intentionally testing IConsole interface access
-      IConsole console = terminal;
+      IConsole console = testTerminal;
 #pragma warning restore CA1859
-      Encoding utf32 = Encoding.UTF32;
+      Encoding encoding = Encoding.UTF32;
 
       // Act
-      console.InputEncoding = utf32;
-      console.OutputEncoding = utf32;
+      console.InputEncoding = encoding;
+      console.OutputEncoding = encoding;
 
       // Assert
-      console.InputEncoding.ShouldBe(utf32);
-      console.OutputEncoding.ShouldBe(utf32);
+      console.InputEncoding.ShouldBe(encoding);
+      console.OutputEncoding.ShouldBe(encoding);
 
       await Task.CompletedTask;
     }
@@ -305,9 +307,9 @@ namespace TimeWarp.Terminal.Tests.Core.ConsoleEncoding
     public static async Task Should_access_redirection_via_iconsole_interface()
     {
       // Arrange
-      using TestTerminal terminal = new();
+      using TestTerminal testTerminal = new();
 #pragma warning disable CA1859 // Intentionally testing IConsole interface access
-      IConsole console = terminal;
+      IConsole console = testTerminal;
 #pragma warning restore CA1859
 
       // Act
@@ -323,3 +325,4 @@ namespace TimeWarp.Terminal.Tests.Core.ConsoleEncoding
   }
 
 } // namespace TimeWarp.Terminal.Tests.Core.ConsoleEncoding
+#endregion

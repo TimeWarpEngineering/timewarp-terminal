@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test ITerminal stream access APIs.
 #endregion
@@ -22,14 +24,14 @@ namespace TimeWarp.Terminal.Tests.Core.StreamAccess
     public static async Task Should_return_stream_from_open_standard_input_in_test_terminal()
     {
       // Arrange
-      using TestTerminal terminal = new();
+      using TestTerminal testTerminal = new();
 
       // Act
-      Stream stream = terminal.OpenStandardInput();
+      Stream stream = testTerminal.OpenStandardInput();
 
       // Assert
       stream.ShouldNotBeNull();
-      stream.ShouldBeSameAs(terminal.StandardInputStream);
+      stream.ShouldBeSameAs(testTerminal.StandardInputStream);
 
       await Task.CompletedTask;
     }
@@ -37,14 +39,14 @@ namespace TimeWarp.Terminal.Tests.Core.StreamAccess
     public static async Task Should_return_stream_from_open_standard_output_in_test_terminal()
     {
       // Arrange
-      using TestTerminal terminal = new();
+      using TestTerminal testTerminal = new();
 
       // Act
-      Stream stream = terminal.OpenStandardOutput();
+      Stream stream = testTerminal.OpenStandardOutput();
 
       // Assert
       stream.ShouldNotBeNull();
-      stream.ShouldBeSameAs(terminal.StandardOutputStream);
+      stream.ShouldBeSameAs(testTerminal.StandardOutputStream);
 
       await Task.CompletedTask;
     }
@@ -52,14 +54,14 @@ namespace TimeWarp.Terminal.Tests.Core.StreamAccess
     public static async Task Should_return_stream_from_open_standard_error_in_test_terminal()
     {
       // Arrange
-      using TestTerminal terminal = new();
+      using TestTerminal testTerminal = new();
 
       // Act
-      Stream stream = terminal.OpenStandardError();
+      Stream stream = testTerminal.OpenStandardError();
 
       // Assert
       stream.ShouldNotBeNull();
-      stream.ShouldBeSameAs(terminal.StandardErrorStream);
+      stream.ShouldBeSameAs(testTerminal.StandardErrorStream);
 
       await Task.CompletedTask;
     }
@@ -67,13 +69,13 @@ namespace TimeWarp.Terminal.Tests.Core.StreamAccess
     public static async Task Should_return_text_reader_from_in_property_in_test_terminal()
     {
       // Arrange
-      using TestTerminal terminal = new();
+      using TestTerminal testTerminal = new();
 
       // Act
-      TextReader reader = terminal.In;
+      TextReader textReader = testTerminal.In;
 
       // Assert
-      reader.ShouldNotBeNull();
+      textReader.ShouldNotBeNull();
 
       await Task.CompletedTask;
     }
@@ -81,13 +83,13 @@ namespace TimeWarp.Terminal.Tests.Core.StreamAccess
     public static async Task Should_return_text_writer_from_out_property_in_test_terminal()
     {
       // Arrange
-      using TestTerminal terminal = new();
+      using TestTerminal testTerminal = new();
 
       // Act
-      TextWriter writer = terminal.Out;
+      TextWriter textWriter = testTerminal.Out;
 
       // Assert
-      writer.ShouldNotBeNull();
+      textWriter.ShouldNotBeNull();
 
       await Task.CompletedTask;
     }
@@ -95,13 +97,13 @@ namespace TimeWarp.Terminal.Tests.Core.StreamAccess
     public static async Task Should_return_text_writer_from_error_property_in_test_terminal()
     {
       // Arrange
-      using TestTerminal terminal = new();
+      using TestTerminal testTerminal = new();
 
       // Act
-      TextWriter writer = terminal.Error;
+      TextWriter textWriter = testTerminal.Error;
 
       // Assert
-      writer.ShouldNotBeNull();
+      textWriter.ShouldNotBeNull();
 
       await Task.CompletedTask;
     }
@@ -109,14 +111,14 @@ namespace TimeWarp.Terminal.Tests.Core.StreamAccess
     public static async Task Should_set_in_reader_via_set_in_in_test_terminal()
     {
       // Arrange
-      using TestTerminal terminal = new();
-      StringReader newReader = new("test input");
+      using TestTerminal testTerminal = new();
+      StringReader stringReader = new("test input");
 
       // Act
-      terminal.SetIn(newReader);
+      testTerminal.SetIn(stringReader);
 
       // Assert
-      terminal.In.ShouldBeSameAs(newReader);
+      testTerminal.In.ShouldBeSameAs(stringReader);
 
       await Task.CompletedTask;
     }
@@ -124,14 +126,14 @@ namespace TimeWarp.Terminal.Tests.Core.StreamAccess
     public static async Task Should_set_out_writer_via_set_out_in_test_terminal()
     {
       // Arrange
-      using TestTerminal terminal = new();
-      StringWriter newWriter = new();
+      using TestTerminal testTerminal = new();
+      StringWriter stringWriter = new();
 
       // Act
-      terminal.SetOut(newWriter);
+      testTerminal.SetOut(stringWriter);
 
       // Assert
-      terminal.Out.ShouldBeSameAs(newWriter);
+      testTerminal.Out.ShouldBeSameAs(stringWriter);
 
       await Task.CompletedTask;
     }
@@ -139,14 +141,14 @@ namespace TimeWarp.Terminal.Tests.Core.StreamAccess
     public static async Task Should_set_error_writer_via_set_error_in_test_terminal()
     {
       // Arrange
-      using TestTerminal terminal = new();
-      StringWriter newWriter = new();
+      using TestTerminal testTerminal = new();
+      StringWriter stringWriter = new();
 
       // Act
-      terminal.SetError(newWriter);
+      testTerminal.SetError(stringWriter);
 
       // Assert
-      terminal.Error.ShouldBeSameAs(newWriter);
+      testTerminal.Error.ShouldBeSameAs(stringWriter);
 
       await Task.CompletedTask;
     }
@@ -154,15 +156,15 @@ namespace TimeWarp.Terminal.Tests.Core.StreamAccess
     public static async Task Should_allow_custom_standard_input_stream_in_test_terminal()
     {
       // Arrange
-      using TestTerminal terminal = new();
-      MemoryStream customStream = new();
+      using TestTerminal testTerminal = new();
+      MemoryStream memoryStream = new();
 
       // Act
-      terminal.StandardInputStream = customStream;
-      Stream stream = terminal.OpenStandardInput();
+      testTerminal.StandardInputStream = memoryStream;
+      Stream stream = testTerminal.OpenStandardInput();
 
       // Assert
-      stream.ShouldBeSameAs(customStream);
+      stream.ShouldBeSameAs(memoryStream);
 
       await Task.CompletedTask;
     }
@@ -170,15 +172,15 @@ namespace TimeWarp.Terminal.Tests.Core.StreamAccess
     public static async Task Should_allow_custom_standard_output_stream_in_test_terminal()
     {
       // Arrange
-      using TestTerminal terminal = new();
-      MemoryStream customStream = new();
+      using TestTerminal testTerminal = new();
+      MemoryStream memoryStream = new();
 
       // Act
-      terminal.StandardOutputStream = customStream;
-      Stream stream = terminal.OpenStandardOutput();
+      testTerminal.StandardOutputStream = memoryStream;
+      Stream stream = testTerminal.OpenStandardOutput();
 
       // Assert
-      stream.ShouldBeSameAs(customStream);
+      stream.ShouldBeSameAs(memoryStream);
 
       await Task.CompletedTask;
     }
@@ -186,15 +188,15 @@ namespace TimeWarp.Terminal.Tests.Core.StreamAccess
     public static async Task Should_allow_custom_standard_error_stream_in_test_terminal()
     {
       // Arrange
-      using TestTerminal terminal = new();
-      MemoryStream customStream = new();
+      using TestTerminal testTerminal = new();
+      MemoryStream memoryStream = new();
 
       // Act
-      terminal.StandardErrorStream = customStream;
-      Stream stream = terminal.OpenStandardError();
+      testTerminal.StandardErrorStream = memoryStream;
+      Stream stream = testTerminal.OpenStandardError();
 
       // Assert
-      stream.ShouldBeSameAs(customStream);
+      stream.ShouldBeSameAs(memoryStream);
 
       await Task.CompletedTask;
     }
@@ -202,16 +204,16 @@ namespace TimeWarp.Terminal.Tests.Core.StreamAccess
     public static async Task Should_not_dispose_consumer_assigned_standard_output_stream_in_test_terminal()
     {
       // Arrange
-      TestTerminal terminal = new();
-      using MemoryStream customStream = new();
-      terminal.StandardOutputStream = customStream;
+      TestTerminal testTerminal = new();
+      using MemoryStream memoryStream = new();
+      testTerminal.StandardOutputStream = memoryStream;
 
       // Act
-      terminal.Dispose();
+      testTerminal.Dispose();
 
       // Assert - consumer-assigned stream must remain usable after TestTerminal.Dispose
-      customStream.WriteByte(0x41);
-      customStream.Length.ShouldBe(1L);
+      memoryStream.WriteByte(0x41);
+      memoryStream.Length.ShouldBe(1L);
 
       await Task.CompletedTask;
     }
@@ -219,16 +221,16 @@ namespace TimeWarp.Terminal.Tests.Core.StreamAccess
     public static async Task Should_write_to_set_out_writer_in_test_terminal()
     {
       // Arrange
-      using TestTerminal terminal = new();
-      using StringWriter redirected = new();
-      terminal.SetOut(redirected);
+      using TestTerminal testTerminal = new();
+      using StringWriter stringWriter = new();
+      testTerminal.SetOut(stringWriter);
 
       // Act
-      await terminal.WriteLineAsync("hello-out");
+      await testTerminal.WriteLineAsync("hello-out");
 
       // Assert
-      redirected.ToString().ShouldContain("hello-out");
-      terminal.Output.ShouldContain("hello-out");
+      stringWriter.ToString().ShouldContain("hello-out");
+      testTerminal.Output.ShouldContain("hello-out");
 
       await Task.CompletedTask;
     }
@@ -236,16 +238,16 @@ namespace TimeWarp.Terminal.Tests.Core.StreamAccess
     public static async Task Should_write_error_to_set_error_writer_in_test_terminal()
     {
       // Arrange
-      using TestTerminal terminal = new();
-      using StringWriter redirected = new();
-      terminal.SetError(redirected);
+      using TestTerminal testTerminal = new();
+      using StringWriter stringWriter = new();
+      testTerminal.SetError(stringWriter);
 
       // Act
-      await terminal.WriteErrorLineAsync("hello-err");
+      await testTerminal.WriteErrorLineAsync("hello-err");
 
       // Assert
-      redirected.ToString().ShouldContain("hello-err");
-      terminal.ErrorOutput.ShouldContain("hello-err");
+      stringWriter.ToString().ShouldContain("hello-err");
+      testTerminal.ErrorOutput.ShouldContain("hello-err");
 
       await Task.CompletedTask;
     }
@@ -253,11 +255,11 @@ namespace TimeWarp.Terminal.Tests.Core.StreamAccess
     public static async Task Should_read_line_from_set_in_reader_in_test_terminal()
     {
       // Arrange
-      using TestTerminal terminal = new("constructor");
-      terminal.SetIn(new StringReader("redirected"));
+      using TestTerminal testTerminal = new("constructor");
+      testTerminal.SetIn(new StringReader("redirected"));
 
       // Act
-      string? line = terminal.ReadLine();
+      string? line = testTerminal.ReadLine();
 
       // Assert
       line.ShouldBe("redirected");
@@ -268,11 +270,11 @@ namespace TimeWarp.Terminal.Tests.Core.StreamAccess
     public static async Task Should_read_from_set_in_reader_in_test_terminal()
     {
       // Arrange
-      using TestTerminal terminal = new();
-      terminal.SetIn(new StringReader("Z"));
+      using TestTerminal testTerminal = new();
+      testTerminal.SetIn(new StringReader("Z"));
 
       // Act
-      int result = terminal.Read();
+      int result = testTerminal.Read();
 
       // Assert
       result.ShouldBe('Z');
@@ -283,26 +285,26 @@ namespace TimeWarp.Terminal.Tests.Core.StreamAccess
     public static async Task Should_access_stream_apis_via_iconsole_interface()
     {
       // Arrange
-      using TestTerminal terminal = new();
+      using TestTerminal testTerminal = new();
 #pragma warning disable CA1859 // Intentionally testing IConsole interface access
-      IConsole console = terminal;
+      IConsole console = testTerminal;
 #pragma warning restore CA1859
 
       // Act
       Stream inputStream = console.OpenStandardInput();
       Stream outputStream = console.OpenStandardOutput();
       Stream errorStream = console.OpenStandardError();
-      TextReader reader = console.In;
-      TextWriter outWriter = console.Out;
-      TextWriter errorWriter = console.Error;
+      TextReader textReader = console.In;
+      TextWriter outTextWriter = console.Out;
+      TextWriter errorTextWriter = console.Error;
 
       // Assert
       inputStream.ShouldNotBeNull();
       outputStream.ShouldNotBeNull();
       errorStream.ShouldNotBeNull();
-      reader.ShouldNotBeNull();
-      outWriter.ShouldNotBeNull();
-      errorWriter.ShouldNotBeNull();
+      textReader.ShouldNotBeNull();
+      outTextWriter.ShouldNotBeNull();
+      errorTextWriter.ShouldNotBeNull();
 
       await Task.CompletedTask;
     }
@@ -310,26 +312,27 @@ namespace TimeWarp.Terminal.Tests.Core.StreamAccess
     public static async Task Should_set_readers_writers_via_iconsole_interface()
     {
       // Arrange
-      using TestTerminal terminal = new();
+      using TestTerminal testTerminal = new();
 #pragma warning disable CA1859 // Intentionally testing IConsole interface access
-      IConsole console = terminal;
+      IConsole console = testTerminal;
 #pragma warning restore CA1859
-      StringReader newReader = new("test");
-      StringWriter newOutWriter = new();
-      StringWriter newErrorWriter = new();
+      StringReader stringReader = new("test");
+      StringWriter newOutStringWriter = new();
+      StringWriter newErrorStringWriter = new();
 
       // Act
-      console.SetIn(newReader);
-      console.SetOut(newOutWriter);
-      console.SetError(newErrorWriter);
+      console.SetIn(stringReader);
+      console.SetOut(newOutStringWriter);
+      console.SetError(newErrorStringWriter);
 
       // Assert
-      console.In.ShouldBeSameAs(newReader);
-      console.Out.ShouldBeSameAs(newOutWriter);
-      console.Error.ShouldBeSameAs(newErrorWriter);
+      console.In.ShouldBeSameAs(stringReader);
+      console.Out.ShouldBeSameAs(newOutStringWriter);
+      console.Error.ShouldBeSameAs(newErrorStringWriter);
 
       await Task.CompletedTask;
     }
   }
 
 } // namespace TimeWarp.Terminal.Tests.Core.StreamAccess
+#endregion

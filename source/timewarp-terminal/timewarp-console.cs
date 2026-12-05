@@ -1,3 +1,5 @@
+#region Design
+// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -16,6 +18,7 @@ public sealed class TimeWarpConsole : IConsole
   /// <summary>
   /// Gets the default singleton instance of <see cref="TimeWarpConsole"/>.
   /// </summary>
+  [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")]
   public static TimeWarpConsole Default { get; } = new();
 
   /// <inheritdoc />
@@ -111,3 +114,4 @@ public sealed class TimeWarpConsole : IConsole
   public void SetError(TextWriter writer)
     => Console.SetError(writer);
 }
+#endregion

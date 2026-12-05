@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal-layout/timewarp-terminal-layout.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test Row vs Column direction stacking
 #endregion
@@ -59,3 +61,4 @@ namespace TimeWarp.Terminal.Tests.FlexLayout.RowColumn
   }
 
 } // namespace TimeWarp.Terminal.Tests.FlexLayout.RowColumn
+#endregion

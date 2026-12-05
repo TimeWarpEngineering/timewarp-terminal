@@ -1,3 +1,5 @@
+#region Design
+// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -9,11 +11,11 @@ namespace TimeWarp.Terminal;
 /// </summary>
 public sealed class LayoutBuilder : IBuilder<Layout>
 {
-  private FlexDirection DirectionValue = FlexDirection.Column;
+  private FlexDirection FlexDirection = FlexDirection.Column;
   private int GapValue;
-  private TimeWarp.Flexbox.Wrap WrapValue = TimeWarp.Flexbox.Wrap.NoWrap;
-  private Align AlignItemsValue = Align.Stretch;
-  private Justify JustifyContentValue = Justify.FlexStart;
+  private TimeWarp.Flexbox.Wrap WrapValueWrap = TimeWarp.Flexbox.Wrap.NoWrap;
+  private Align Align = Align.Stretch;
+  private Justify Justify = Justify.FlexStart;
   private readonly List<LayoutChild> Children = [];
 
   /// <summary>
@@ -21,9 +23,9 @@ public sealed class LayoutBuilder : IBuilder<Layout>
   /// </summary>
   /// <param name="direction">Row or column direction.</param>
   /// <returns>This builder for chaining.</returns>
-  public LayoutBuilder Direction(FlexDirection direction)
+  public LayoutBuilder Direction([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] FlexDirection direction)
   {
-    DirectionValue = direction;
+    FlexDirection = direction;
     return this;
   }
 
@@ -46,7 +48,7 @@ public sealed class LayoutBuilder : IBuilder<Layout>
   /// <returns>This builder for chaining.</returns>
   public LayoutBuilder Wrap(TimeWarp.Flexbox.Wrap wrap)
   {
-    WrapValue = wrap;
+    WrapValueWrap = wrap;
     return this;
   }
 
@@ -57,7 +59,7 @@ public sealed class LayoutBuilder : IBuilder<Layout>
   /// <returns>This builder for chaining.</returns>
   public LayoutBuilder AlignItems(Align align)
   {
-    AlignItemsValue = align;
+    Align = align;
     return this;
   }
 
@@ -68,7 +70,7 @@ public sealed class LayoutBuilder : IBuilder<Layout>
   /// <returns>This builder for chaining.</returns>
   public LayoutBuilder JustifyContent(Justify justify)
   {
-    JustifyContentValue = justify;
+    Justify = justify;
     return this;
   }
 
@@ -225,13 +227,13 @@ public sealed class LayoutBuilder : IBuilder<Layout>
   public LayoutBuilder Row(Action<LayoutBuilder> configure)
   {
     ArgumentNullException.ThrowIfNull(configure);
-    LayoutBuilder nested = new();
-    nested.DirectionValue = FlexDirection.Row;
-    configure(nested);
+    LayoutBuilder layoutBuilder = new();
+    layoutBuilder.FlexDirection = FlexDirection.Row;
+    configure(layoutBuilder);
     Children.Add(new LayoutChild
     {
       Flex = new FlexItemOptions(),
-      Nested = nested.ToContainer()
+      Nested = layoutBuilder.ToContainer()
     });
     return this;
   }
@@ -244,13 +246,13 @@ public sealed class LayoutBuilder : IBuilder<Layout>
   public LayoutBuilder Column(Action<LayoutBuilder> configure)
   {
     ArgumentNullException.ThrowIfNull(configure);
-    LayoutBuilder nested = new();
-    nested.DirectionValue = FlexDirection.Column;
-    configure(nested);
+    LayoutBuilder layoutBuilder = new();
+    layoutBuilder.FlexDirection = FlexDirection.Column;
+    configure(layoutBuilder);
     Children.Add(new LayoutChild
     {
       Flex = new FlexItemOptions(),
-      Nested = nested.ToContainer()
+      Nested = layoutBuilder.ToContainer()
     });
     return this;
   }
@@ -266,8 +268,8 @@ public sealed class LayoutBuilder : IBuilder<Layout>
   public Layout ToLayout() => Build();
 
   private LayoutBuilder AddLeaf(
-    FlexItemOptions flex,
-    LayoutLeafKind kind,
+    FlexItemOptions flexItemOptions,
+    LayoutLeafKind layoutLeafKind,
     string? text = null,
     Panel? panel = null,
     Table? table = null,
@@ -275,10 +277,10 @@ public sealed class LayoutBuilder : IBuilder<Layout>
   {
     Children.Add(new LayoutChild
     {
-      Flex = flex,
+      Flex = flexItemOptions,
       Leaf = new LayoutLeaf
       {
-        Kind = kind,
+        Kind = layoutLeafKind,
         Text = text,
         Panel = panel,
         Table = table,
@@ -290,18 +292,19 @@ public sealed class LayoutBuilder : IBuilder<Layout>
 
   private static FlexItemOptions ConfigureFlex(Action<FlexItemBuilder> flex)
   {
-    FlexItemBuilder builder = new();
-    flex(builder);
-    return builder.ToOptions();
+    FlexItemBuilder flexItemBuilder = new();
+    flex(flexItemBuilder);
+    return flexItemBuilder.ToOptions();
   }
 
   private LayoutContainer ToContainer() => new()
   {
-    Direction = DirectionValue,
+    Direction = FlexDirection,
     Gap = GapValue,
-    Wrap = WrapValue,
-    AlignItems = AlignItemsValue,
-    JustifyContent = JustifyContentValue,
+    Wrap = WrapValueWrap,
+    AlignItems = Align,
+    JustifyContent = Justify,
     Children = [.. Children]
   };
 }
+#endregion

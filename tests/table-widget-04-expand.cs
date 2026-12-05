@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test Table widget expand functionality
 #endregion
@@ -86,9 +88,9 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetExpand
       // Regression: Expand distributed extra width to every column, pushing
       // MaxWidth-capped columns past their cap.
       // Arrange
-      TableColumn cappedColumn = new("A") { MaxWidth = 5 };
+      TableColumn tableColumn = new("A") { MaxWidth = 5 };
       Table table = new TableBuilder()
-        .AddColumn(cappedColumn)
+        .AddColumn(tableColumn)
         .AddColumn("B")
         .AddRow("abc", "1")
         .Expand()
@@ -111,11 +113,11 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetExpand
     public static async Task Should_stop_expanding_when_all_columns_are_capped()
     {
       // Arrange - every column has a MaxWidth, so expansion must stop at the caps
-      TableColumn col1 = new("A") { MaxWidth = 5 };
-      TableColumn col2 = new("B") { MaxWidth = 5 };
+      TableColumn col1TableColumn = new("A") { MaxWidth = 5 };
+      TableColumn col2TableColumn = new("B") { MaxWidth = 5 };
       Table table = new TableBuilder()
-        .AddColumn(col1)
-        .AddColumn(col2)
+        .AddColumn(col1TableColumn)
+        .AddColumn(col2TableColumn)
         .AddRow("abc", "1")
         .Expand()
         .Build();
@@ -198,3 +200,4 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetExpand
   }
 
 } // namespace TimeWarp.Terminal.Tests.Core.TableWidgetExpand
+#endregion

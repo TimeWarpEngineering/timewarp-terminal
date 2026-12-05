@@ -1,6 +1,6 @@
+#region Design
+// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
-
-using TimeWarp.Flexbox;
 
 #region Purpose
 // Flexbox column widths for Table, including no-shrink columns and drop priority.
@@ -79,8 +79,8 @@ public sealed partial class Table
     int[] widths = new int[ColumnsList.Count];
     for (int i = 0; i < ColumnsList.Count; i++)
     {
-      TableColumn column = ColumnsList[i];
-      int maxWidth = AnsiStringUtils.GetVisibleLength(column.Header);
+      TableColumn tableColumn = ColumnsList[i];
+      int maxWidth = AnsiStringUtils.GetVisibleLength(tableColumn.Header);
       foreach (string[] row in RowsList)
       {
         if (i < row.Length && row[i] is not null)
@@ -90,7 +90,7 @@ public sealed partial class Table
         }
       }
 
-      if (column.MaxWidth is int columnMax)
+      if (tableColumn.MaxWidth is int columnMax)
       {
         maxWidth = Math.Min(maxWidth, columnMax);
       }
@@ -177,7 +177,7 @@ public sealed partial class Table
     List<int> visible,
     int[] naturalWidths,
     int containerWidth,
-    ColumnWidthPass pass)
+    ColumnWidthPass columnWidthPass)
   {
     int slotCount = visible.Count;
     int[] basis = new int[slotCount];
@@ -195,14 +195,14 @@ public sealed partial class Table
       }
     }
 
-    bool expand = pass == ColumnWidthPass.Fit && Expand && !anyGrowColumn && Border != BorderStyle.None;
+    bool expand = columnWidthPass == ColumnWidthPass.Fit && Expand && !anyGrowColumn && Border != BorderStyle.None;
     for (int slot = 0; slot < slotCount; slot++)
     {
-      TableColumn column = ColumnsList[visible[slot]];
+      TableColumn tableColumn = ColumnsList[visible[slot]];
       int natural = naturalWidths[visible[slot]];
-      maximum[slot] = column.MaxWidth is int maxWidth && maxWidth >= 0 ? maxWidth : null;
+      maximum[slot] = tableColumn.MaxWidth is int maxWidth && maxWidth >= 0 ? maxWidth : null;
       bool expands = expand && (maximum[slot] is not int cap || natural < cap);
-      AssignSlot(column, natural, expands, pass, slot, basis, minimum, grow, shrink);
+      AssignSlot(tableColumn, natural, expands, columnWidthPass, slot, basis, minimum, grow, shrink);
     }
 
     Config config = new() { PointScaleFactor = 1.0f };
@@ -226,12 +226,12 @@ public sealed partial class Table
       pinned: flexWidths);
 
     int sum = Sum(widths);
-    if (pass == ColumnWidthPass.Fit && sum < containerWidth && Array.Exists(grow, value => value > 0f))
+    if (columnWidthPass == ColumnWidthPass.Fit && sum < containerWidth && Array.Exists(grow, value => value > 0f))
     {
       AddSpareCells(widths, maximum, containerWidth - sum);
     }
 
-    if (pass == ColumnWidthPass.Fit && Sum(widths) <= containerWidth)
+    if (columnWidthPass == ColumnWidthPass.Fit && Sum(widths) <= containerWidth)
     {
       PlaceRemainderLeft(widths, basis, minimum, grow, maximum);
     }
@@ -240,22 +240,22 @@ public sealed partial class Table
   }
 
   private static void AssignSlot(
-    TableColumn column,
+    TableColumn tableColumn,
     int natural,
     bool expands,
-    ColumnWidthPass pass,
+    ColumnWidthPass columnWidthPass,
     int slot,
     int[] basis,
     int[] minimum,
     float[] grow,
     float[] shrink)
   {
-    if (pass == ColumnWidthPass.DropFloors)
+    if (columnWidthPass == ColumnWidthPass.DropFloors)
     {
       // HoldFloors already left each no-shrink column at one cell. Keep it there and
       // shrink only the floors. A natural-width basis makes that column wider on a
       // narrower terminal.
-      if (!column.Shrink)
+      if (!tableColumn.Shrink)
       {
         basis[slot] = 1;
         minimum[slot] = 1;
@@ -264,7 +264,7 @@ public sealed partial class Table
         return;
       }
 
-      int floor = column.Grow ? GrowFloor(column) : ShrinkFloor(column, natural);
+      int floor = tableColumn.Grow ? GrowFloor(tableColumn) : ShrinkFloor(tableColumn, natural);
       basis[slot] = floor;
       minimum[slot] = 1;
       grow[slot] = 0f;
@@ -272,11 +272,11 @@ public sealed partial class Table
       return;
     }
 
-    if (pass == ColumnWidthPass.HoldFloors)
+    if (columnWidthPass == ColumnWidthPass.HoldFloors)
     {
-      if (column.Shrink)
+      if (tableColumn.Shrink)
       {
-        int floor = column.Grow ? GrowFloor(column) : ShrinkFloor(column, natural);
+        int floor = tableColumn.Grow ? GrowFloor(tableColumn) : ShrinkFloor(tableColumn, natural);
         basis[slot] = floor;
         minimum[slot] = floor;
         grow[slot] = 0f;
@@ -291,35 +291,35 @@ public sealed partial class Table
       return;
     }
 
-    if (column.Grow)
+    if (tableColumn.Grow)
     {
-      int floor = GrowFloor(column);
+      int floor = GrowFloor(tableColumn);
       basis[slot] = floor;
       // Shrink false holds the natural width, already capped by MaxWidth, while a
       // shrinkable neighbor is above its floor. The basis stays at the floor so an
       // even split is unchanged when that width fits inside the share.
-      minimum[slot] = column.Shrink ? floor : Math.Max(floor, natural);
+      minimum[slot] = tableColumn.Shrink ? floor : Math.Max(floor, natural);
       grow[slot] = 1f;
-      shrink[slot] = column.Shrink ? 1f : 0f;
+      shrink[slot] = tableColumn.Shrink ? 1f : 0f;
       return;
     }
 
     basis[slot] = natural;
-    minimum[slot] = column.Shrink ? ShrinkFloor(column, natural) : natural;
+    minimum[slot] = tableColumn.Shrink ? ShrinkFloor(tableColumn, natural) : natural;
     grow[slot] = expands ? 1f : 0f;
-    shrink[slot] = column.Shrink ? 1f : 0f;
+    shrink[slot] = tableColumn.Shrink ? 1f : 0f;
   }
 
-  private static int GrowFloor(TableColumn column)
+  private static int GrowFloor(TableColumn tableColumn)
   {
-    int requested = column.MinWidth ?? DefaultMinColumnWidth;
+    int requested = tableColumn.MinWidth ?? DefaultMinColumnWidth;
     if (requested < 0)
     {
       requested = 0;
     }
 
     int floor = Math.Max(DefaultMinColumnWidth, requested);
-    if (column.MaxWidth is int maxWidth && maxWidth >= 0 && floor > maxWidth)
+    if (tableColumn.MaxWidth is int maxWidth && maxWidth >= 0 && floor > maxWidth)
     {
       floor = maxWidth;
     }
@@ -327,9 +327,9 @@ public sealed partial class Table
     return floor;
   }
 
-  private static int ShrinkFloor(TableColumn column, int natural)
+  private static int ShrinkFloor(TableColumn tableColumn, int natural)
   {
-    int floor = column.MinWidth ?? DefaultMinColumnWidth;
+    int floor = tableColumn.MinWidth ?? DefaultMinColumnWidth;
     if (floor < 0)
     {
       floor = 0;
@@ -348,38 +348,38 @@ public sealed partial class Table
     float[] shrink,
     int[]? pinned)
   {
-    Node row = new(config);
-    row.Style.FlexDirection = FlexDirection.Row;
-    row.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(containerWidth));
+    Node rowNode = new(config);
+    rowNode.Style.FlexDirection = FlexDirection.Row;
+    rowNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(containerWidth));
 
     int slotCount = basis.Length;
     Node[] items = new Node[slotCount];
     for (int slot = 0; slot < slotCount; slot++)
     {
-      Node item = new(config);
+      Node itemNode = new(config);
       if (pinned is not null)
       {
-        item.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(pinned[slot]));
-        item.Style.FlexGrow = 0f;
-        item.Style.FlexShrink = 0f;
+        itemNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(pinned[slot]));
+        itemNode.Style.FlexGrow = 0f;
+        itemNode.Style.FlexShrink = 0f;
       }
       else
       {
-        item.Style.FlexGrow = grow[slot];
-        item.Style.FlexShrink = shrink[slot];
-        item.Style.FlexBasis = StyleSizeLength.Points(basis[slot]);
-        item.Style.SetMinDimension(Dimension.Width, StyleSizeLength.Points(minimum[slot]));
+        itemNode.Style.FlexGrow = grow[slot];
+        itemNode.Style.FlexShrink = shrink[slot];
+        itemNode.Style.FlexBasis = StyleSizeLength.Points(basis[slot]);
+        itemNode.Style.SetMinDimension(Dimension.Width, StyleSizeLength.Points(minimum[slot]));
         if (maximum[slot] is int maxWidth)
         {
-          item.Style.SetMaxDimension(Dimension.Width, StyleSizeLength.Points(maxWidth));
+          itemNode.Style.SetMaxDimension(Dimension.Width, StyleSizeLength.Points(maxWidth));
         }
       }
 
-      row.InsertChild(item, slot);
-      items[slot] = item;
+      rowNode.InsertChild(itemNode, slot);
+      items[slot] = itemNode;
     }
 
-    row.CalculateLayout(containerWidth, float.NaN, Direction.LTR);
+    rowNode.CalculateLayout(containerWidth, float.NaN, Direction.LTR);
 
     int[] widths = new int[slotCount];
     for (int slot = 0; slot < slotCount; slot++)
@@ -391,3 +391,4 @@ public sealed partial class Table
   }
 
 }
+#endregion

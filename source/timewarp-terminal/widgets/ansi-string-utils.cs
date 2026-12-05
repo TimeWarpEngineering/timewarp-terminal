@@ -1,3 +1,5 @@
+#region Design
+// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -222,30 +224,30 @@ public static partial class AnsiStringUtils
   /// </summary>
   internal static string TakeVisibleFromStart(string text, int maxColumns)
   {
-    StringBuilder result = new();
-    StringBuilder sgrState = new();
+    StringBuilder resultStringBuilder = new();
+    StringBuilder sgrStateStringBuilder = new();
     string? hyperlinkState = null;
     int width = 0;
     bool cut = false;
 
-    foreach (TextSegment segment in ParseTextSegments(text))
+    foreach (TextSegment textSegment in ParseTextSegments(text))
     {
       if (cut)
       {
         break;
       }
 
-      if (segment.IsAnsiCode)
+      if (textSegment.IsAnsiCode)
       {
-        _ = result.Append(segment.Text);
-        UpdateAnsiState(sgrState, ref hyperlinkState, segment.Text);
+        _ = resultStringBuilder.Append(textSegment.Text);
+        UpdateAnsiState(sgrStateStringBuilder, ref hyperlinkState, textSegment.Text);
         continue;
       }
 
-      TextElementEnumerator graphemeEnum = StringInfo.GetTextElementEnumerator(segment.Text);
-      while (graphemeEnum.MoveNext())
+      TextElementEnumerator textElementEnumerator = StringInfo.GetTextElementEnumerator(textSegment.Text);
+      while (textElementEnumerator.MoveNext())
       {
-        string grapheme = graphemeEnum.GetTextElement();
+        string grapheme = textElementEnumerator.GetTextElement();
         int graphemeWidth = UnicodeWidth.GetTextWidth(grapheme);
 
         if (width + graphemeWidth > maxColumns)
@@ -254,7 +256,7 @@ public static partial class AnsiStringUtils
           break;
         }
 
-        _ = result.Append(grapheme);
+        _ = resultStringBuilder.Append(grapheme);
         width += graphemeWidth;
       }
     }
@@ -263,16 +265,16 @@ public static partial class AnsiStringUtils
     {
       if (hyperlinkState is not null)
       {
-        _ = result.Append(HyperlinkClose);
+        _ = resultStringBuilder.Append(HyperlinkClose);
       }
 
-      if (sgrState.Length > 0)
+      if (sgrStateStringBuilder.Length > 0)
       {
-        _ = result.Append(AnsiColors.Reset);
+        _ = resultStringBuilder.Append(AnsiColors.Reset);
       }
     }
 
-    return result.ToString();
+    return resultStringBuilder.ToString();
   }
 
   /// <summary>
@@ -289,17 +291,17 @@ public static partial class AnsiStringUtils
     List<int> graphemeWidths = [];
     int totalWidth = 0;
 
-    foreach (TextSegment segment in segments)
+    foreach (TextSegment segmentTextSegment in segments)
     {
-      if (segment.IsAnsiCode)
+      if (segmentTextSegment.IsAnsiCode)
       {
         continue;
       }
 
-      TextElementEnumerator graphemeEnum = StringInfo.GetTextElementEnumerator(segment.Text);
-      while (graphemeEnum.MoveNext())
+      TextElementEnumerator graphemeEnumTextElementEnumerator = StringInfo.GetTextElementEnumerator(segmentTextSegment.Text);
+      while (graphemeEnumTextElementEnumerator.MoveNext())
       {
-        int graphemeWidth = UnicodeWidth.GetTextWidth(graphemeEnum.GetTextElement());
+        int graphemeWidth = UnicodeWidth.GetTextWidth(graphemeEnumTextElementEnumerator.GetTextElement());
         graphemeWidths.Add(graphemeWidth);
         totalWidth += graphemeWidth;
       }
@@ -324,31 +326,31 @@ public static partial class AnsiStringUtils
     int skipWidth = totalWidth - keepWidth;
 
     // Second pass: fold discarded-prefix codes into carry state, emit the kept span verbatim
-    StringBuilder kept = new();
-    StringBuilder sgrState = new();
+    StringBuilder keptStringBuilder = new();
+    StringBuilder sgrStateStringBuilder = new();
     string? hyperlinkState = null;
     int accumulated = 0;
 
-    foreach (TextSegment segment in segments)
+    foreach (TextSegment other2segmentTextSegment in segments)
     {
-      if (segment.IsAnsiCode)
+      if (other2segmentTextSegment.IsAnsiCode)
       {
         if (accumulated < skipWidth)
         {
-          UpdateAnsiState(sgrState, ref hyperlinkState, segment.Text);
+          UpdateAnsiState(sgrStateStringBuilder, ref hyperlinkState, other2segmentTextSegment.Text);
         }
         else
         {
-          _ = kept.Append(segment.Text);
+          _ = keptStringBuilder.Append(other2segmentTextSegment.Text);
         }
 
         continue;
       }
 
-      TextElementEnumerator graphemeEnum = StringInfo.GetTextElementEnumerator(segment.Text);
-      while (graphemeEnum.MoveNext())
+      TextElementEnumerator other2graphemeEnumTextElementEnumerator = StringInfo.GetTextElementEnumerator(other2segmentTextSegment.Text);
+      while (other2graphemeEnumTextElementEnumerator.MoveNext())
       {
-        string grapheme = graphemeEnum.GetTextElement();
+        string grapheme = other2graphemeEnumTextElementEnumerator.GetTextElement();
 
         if (accumulated < skipWidth)
         {
@@ -356,22 +358,23 @@ public static partial class AnsiStringUtils
         }
         else
         {
-          _ = kept.Append(grapheme);
+          _ = keptStringBuilder.Append(grapheme);
         }
       }
     }
 
-    StringBuilder result = new();
-    _ = result.Append(sgrState);
+    StringBuilder resultStringBuilder = new();
+    _ = resultStringBuilder.Append(sgrStateStringBuilder);
 
     if (hyperlinkState is not null)
     {
-      _ = result.Append(hyperlinkState);
+      _ = resultStringBuilder.Append(hyperlinkState);
     }
 
-    _ = result.Append(kept);
+    _ = resultStringBuilder.Append(keptStringBuilder);
 
-    return result.ToString();
+    return resultStringBuilder.ToString();
   }
 
 }
+#endregion

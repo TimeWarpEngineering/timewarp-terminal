@@ -1,3 +1,5 @@
+#region Design
+// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -61,13 +63,13 @@ namespace TimeWarp.Terminal;
 /// </remarks>
 public sealed partial class TestTerminal : ITerminal, IDisposable
 {
-  private readonly StringReader InputReader;
-  private readonly StringWriter OutputWriter;
-  private readonly StringWriter ErrorWriter;
+  private readonly StringReader StringReader;
+  private readonly StringWriter OutputStringWriter;
+  private readonly StringWriter ErrorStringWriter;
   private readonly Queue<ConsoleKeyInfo> KeyQueue;
-  private readonly MemoryStream OwnedStandardInputStream;
-  private readonly MemoryStream OwnedStandardOutputStream;
-  private readonly MemoryStream OwnedStandardErrorStream;
+  private readonly MemoryStream OwnedStandardInputMemoryStream;
+  private readonly MemoryStream OwnedStandardOutputMemoryStream;
+  private readonly MemoryStream OwnedStandardErrorMemoryStream;
   private bool Disposed;
 
   /// <summary>
@@ -157,22 +159,22 @@ public sealed partial class TestTerminal : ITerminal, IDisposable
   /// </param>
   public TestTerminal(string input = "")
   {
-    InputReader = new StringReader(input);
-    OutputWriter = new StringWriter();
-    ErrorWriter = new StringWriter();
+    StringReader = new StringReader(input);
+    OutputStringWriter = new StringWriter();
+    ErrorStringWriter = new StringWriter();
     KeyQueue = new Queue<ConsoleKeyInfo>();
     WindowWidth = 80;
     IsInteractive = false; // Testing is non-interactive by default
     SupportsColor = true;
-    In = InputReader;
-    Out = OutputWriter;
-    Error = ErrorWriter;
-    OwnedStandardInputStream = new MemoryStream();
-    OwnedStandardOutputStream = new MemoryStream();
-    OwnedStandardErrorStream = new MemoryStream();
-    StandardInputStream = OwnedStandardInputStream;
-    StandardOutputStream = OwnedStandardOutputStream;
-    StandardErrorStream = OwnedStandardErrorStream;
+    In = StringReader;
+    Out = OutputStringWriter;
+    Error = ErrorStringWriter;
+    OwnedStandardInputMemoryStream = new MemoryStream();
+    OwnedStandardOutputMemoryStream = new MemoryStream();
+    OwnedStandardErrorMemoryStream = new MemoryStream();
+    StandardInputStream = OwnedStandardInputMemoryStream;
+    StandardOutputStream = OwnedStandardOutputMemoryStream;
+    StandardErrorStream = OwnedStandardErrorMemoryStream;
 
     // Suppress unused field warnings - these fields will be used when REPL is updated to use ITerminal
     _ = CursorLeft;
@@ -191,12 +193,12 @@ public sealed partial class TestTerminal : ITerminal, IDisposable
   /// <summary>
   /// Gets all standard output written to this terminal.
   /// </summary>
-  public string Output => OutputWriter.ToString();
+  public string Output => OutputStringWriter.ToString();
 
   /// <summary>
   /// Gets all error output written to this terminal.
   /// </summary>
-  public string ErrorOutput => ErrorWriter.ToString();
+  public string ErrorOutput => ErrorStringWriter.ToString();
 
   /// <summary>
   /// Gets all output (both standard and error) combined.
@@ -205,7 +207,7 @@ public sealed partial class TestTerminal : ITerminal, IDisposable
   /// <inheritdoc />
   public ITerminal Write(string message)
   {
-    WriteTo(Out, OutputWriter, message, newLine: false);
+    WriteTo(Out, OutputStringWriter, message, newLine: false);
     return this;
   }
 
@@ -215,7 +217,7 @@ public sealed partial class TestTerminal : ITerminal, IDisposable
   /// <inheritdoc />
   public ITerminal WriteLine(string? message = null)
   {
-    WriteTo(Out, OutputWriter, message ?? string.Empty, newLine: true);
+    WriteTo(Out, OutputStringWriter, message ?? string.Empty, newLine: true);
     return this;
   }
 
@@ -224,12 +226,12 @@ public sealed partial class TestTerminal : ITerminal, IDisposable
 
   /// <inheritdoc />
   public async Task WriteLineAsync(string? message = null)
-    => await WriteLineToAsync(Out, OutputWriter, message ?? string.Empty).ConfigureAwait(false);
+    => await WriteLineToAsync(Out, OutputStringWriter, message ?? string.Empty).ConfigureAwait(false);
 
   /// <inheritdoc />
   public ITerminal WriteErrorLine(string? message = null)
   {
-    WriteTo(Error, ErrorWriter, message ?? string.Empty, newLine: true);
+    WriteTo(Error, ErrorStringWriter, message ?? string.Empty, newLine: true);
     return this;
   }
 
@@ -238,7 +240,7 @@ public sealed partial class TestTerminal : ITerminal, IDisposable
 
   /// <inheritdoc />
   public async Task WriteErrorLineAsync(string? message = null)
-    => await WriteLineToAsync(Error, ErrorWriter, message ?? string.Empty).ConfigureAwait(false);
+    => await WriteLineToAsync(Error, ErrorStringWriter, message ?? string.Empty).ConfigureAwait(false);
 
   /// <inheritdoc />
   public string? ReadLine()
@@ -249,8 +251,8 @@ public sealed partial class TestTerminal : ITerminal, IDisposable
   {
     if (KeyQueue.Count > 0)
     {
-      ConsoleKeyInfo keyInfo = KeyQueue.Dequeue();
-      return keyInfo.KeyChar;
+      ConsoleKeyInfo consoleKeyInfo = KeyQueue.Dequeue();
+      return consoleKeyInfo.KeyChar;
     }
 
     return In.Read();
@@ -291,9 +293,9 @@ public sealed partial class TestTerminal : ITerminal, IDisposable
     // Convert line characters to keys and queue them
     foreach (char c in line)
     {
-      ConsoleKey key = CharToConsoleKey(c);
+      ConsoleKey consoleKey = CharToConsoleKey(c);
       bool shift = char.IsAsciiLetterUpper(c);
-      KeyQueue.Enqueue(new ConsoleKeyInfo(c, key, shift, false, false));
+      KeyQueue.Enqueue(new ConsoleKeyInfo(c, consoleKey, shift, false, false));
     }
 
     // Add Enter at end of line
@@ -357,13 +359,13 @@ public sealed partial class TestTerminal : ITerminal, IDisposable
     BackgroundColor = ConsoleColor.Black;
   }
 
-  private ConsoleCancelEventHandler? CancelKeyPressHandler;
+  private ConsoleCancelEventHandler? ConsoleCancelEventHandler;
 
   /// <inheritdoc />
   public event ConsoleCancelEventHandler? CancelKeyPress
   {
-    add => CancelKeyPressHandler += value;
-    remove => CancelKeyPressHandler -= value;
+    add => ConsoleCancelEventHandler += value;
+    remove => ConsoleCancelEventHandler -= value;
   }
 
   /// <summary>
@@ -377,18 +379,18 @@ public sealed partial class TestTerminal : ITerminal, IDisposable
   /// The non-public <see cref="ConsoleCancelEventArgs"/> constructor could not be found or invoked,
   /// meaning the BCL internals have changed and this helper cannot construct the event args.
   /// </exception>
-  public void SimulateCancelKeyPress(ConsoleSpecialKey specialKey = ConsoleSpecialKey.ControlC)
+  public void SimulateCancelKeyPress([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleSpecialKey specialKey = ConsoleSpecialKey.ControlC)
   {
-    if (CancelKeyPressHandler is null)
+    if (ConsoleCancelEventHandler is null)
     {
       return;
     }
 
     // ConsoleCancelEventArgs has no public constructor, so we use reflection
-    System.Reflection.ConstructorInfo? constructor = typeof(ConsoleCancelEventArgs)
+    System.Reflection.ConstructorInfo? constructorInfo = typeof(ConsoleCancelEventArgs)
       .GetConstructor(System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance, [typeof(ConsoleSpecialKey)]);
 
-    if (constructor is null)
+    if (constructorInfo is null)
     {
       throw new InvalidOperationException
       (
@@ -397,10 +399,10 @@ public sealed partial class TestTerminal : ITerminal, IDisposable
       );
     }
 
-    ConsoleCancelEventArgs args;
+    ConsoleCancelEventArgs consoleCancelEventArgs;
     try
     {
-      args = (ConsoleCancelEventArgs)constructor.Invoke([specialKey]);
+      consoleCancelEventArgs = (ConsoleCancelEventArgs)constructorInfo.Invoke([specialKey]);
     }
     catch (Exception exception) when (exception is System.Reflection.TargetInvocationException or MemberAccessException)
     {
@@ -412,7 +414,7 @@ public sealed partial class TestTerminal : ITerminal, IDisposable
       );
     }
 
-    CancelKeyPressHandler.Invoke(this, args);
+    ConsoleCancelEventHandler.Invoke(this, consoleCancelEventArgs);
   }
 
   /// <inheritdoc />
@@ -425,7 +427,7 @@ public sealed partial class TestTerminal : ITerminal, IDisposable
   /// write a marker.
   /// </remarks>
   public void Clear()
-    => OutputWriter.WriteLine("[CLEAR]");
+    => OutputStringWriter.WriteLine("[CLEAR]");
 
   /// <summary>
   /// Gets the number of times <see cref="Beep()"/> has been called.
@@ -464,3 +466,4 @@ public sealed partial class TestTerminal : ITerminal, IDisposable
   public bool KeyAvailable => KeyQueue.Count > 0 || In.Peek() != -1;
 
 }
+#endregion

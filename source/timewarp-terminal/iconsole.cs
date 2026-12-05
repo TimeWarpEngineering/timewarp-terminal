@@ -1,3 +1,5 @@
+#region Design
+// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -133,35 +135,39 @@ public interface IConsole
   /// Gets the standard input reader.
   /// </summary>
   /// <value>A <see cref="TextReader"/> that represents the standard input stream.</value>
+  [TypeStemIdentifier("Matches System.Console.")]
   TextReader In { get; }
 
   /// <summary>
   /// Gets the standard output writer.
   /// </summary>
   /// <value>A <see cref="TextWriter"/> that represents the standard output stream.</value>
+  [TypeStemIdentifier("Matches System.Console.")]
   TextWriter Out { get; }
 
   /// <summary>
   /// Gets the standard error writer.
   /// </summary>
   /// <value>A <see cref="TextWriter"/> that represents the standard error output stream.</value>
+  [TypeStemIdentifier("Matches System.Console.")]
   TextWriter Error { get; }
 
   /// <summary>
   /// Sets the <see cref="In"/> property to the specified <see cref="TextReader"/>.
   /// </summary>
   /// <param name="reader">A <see cref="TextReader"/> that represents the new standard input stream.</param>
-  void SetIn(TextReader reader);
+  void SetIn([TypeStemIdentifier("Matches System.Console.")] TextReader reader);
 
   /// <summary>
   /// Sets the <see cref="Out"/> property to the specified <see cref="TextWriter"/>.
   /// </summary>
   /// <param name="writer">A <see cref="TextWriter"/> that represents the new standard output stream.</param>
-  void SetOut(TextWriter writer);
+  void SetOut([TypeStemIdentifier("Matches System.Console.")] TextWriter writer);
 
   /// <summary>
   /// Sets the <see cref="Error"/> property to the specified <see cref="TextWriter"/>.
   /// </summary>
   /// <param name="writer">A <see cref="TextWriter"/> that represents the new standard error output stream.</param>
-  void SetError(TextWriter writer);
+  void SetError([TypeStemIdentifier("Matches System.Console.")] TextWriter writer);
 }
+#endregion

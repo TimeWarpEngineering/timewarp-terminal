@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test Table widget shrink functionality
 #endregion
@@ -65,13 +67,13 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrink
     public static async Task Should_respect_column_min_width()
     {
       // Arrange
-      TableColumn columnWithMinWidth = new("Description")
+      TableColumn tableColumn = new("Description")
       {
         MinWidth = 20
       };
       Table table = new TableBuilder()
         .AddColumn("ID")
-        .AddColumn(columnWithMinWidth)
+        .AddColumn(tableColumn)
         .AddRow("1", "This is a long description that would normally be truncated heavily")
         .Build();
 
@@ -181,18 +183,18 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrink
       // Arrange & Act & Assert for each border style
       BorderStyle[] styles = [BorderStyle.Square, BorderStyle.Rounded, BorderStyle.Doubled, BorderStyle.Heavy];
 
-      foreach (BorderStyle style in styles)
+      foreach (BorderStyle borderStyle in styles)
       {
         Table table = new TableBuilder()
           .AddColumn("Long Column Header Name")
           .AddRow("Some content that is fairly long")
-          .Border(style)
+          .Border(borderStyle)
           .Build();
 
         string[] lines = table.Render(30);
 
         int topLineWidth = TimeWarp.Terminal.AnsiStringUtils.GetVisibleLength(lines[0]);
-        topLineWidth.ShouldBeLessThanOrEqualTo(30, $"Border style {style} should fit within 30 chars");
+        topLineWidth.ShouldBeLessThanOrEqualTo(30, $"Border style {borderStyle} should fit within 30 chars");
       }
 
       await Task.CompletedTask;
@@ -221,13 +223,13 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrink
     public static async Task Should_truncate_at_start_with_truncate_mode_start()
     {
       // Arrange
-      TableColumn pathColumn = new("Path")
+      TableColumn tableColumn = new("Path")
       {
         TruncateMode = TruncateMode.Start,
         MaxWidth = 20
       };
       Table table = new TableBuilder()
-        .AddColumn(pathColumn)
+        .AddColumn(tableColumn)
         .AddRow("/home/user/worktrees/github.com/TimeWarpEngineering/timewarp-nuru")
         .Build();
 
@@ -248,13 +250,13 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrink
     public static async Task Should_truncate_at_middle_with_truncate_mode_middle()
     {
       // Arrange
-      TableColumn column = new("Description")
+      TableColumn tableColumn = new("Description")
       {
         TruncateMode = TruncateMode.Middle,
         MaxWidth = 20
       };
       Table table = new TableBuilder()
-        .AddColumn(column)
+        .AddColumn(tableColumn)
         .AddRow("beginning-of-text-middle-part-end-of-text")
         .Build();
 
@@ -296,17 +298,17 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrink
     public static async Task Should_show_end_of_path_when_shrinking_with_start_mode()
     {
       // Arrange - This is the real-world use case from the issue
-      TableColumn repoColumn = new("Repository");
-      TableColumn pathColumn = new("Worktree Path")
+      TableColumn repoTableColumn = new("Repository");
+      TableColumn pathTableColumn = new("Worktree Path")
       {
         TruncateMode = TruncateMode.Start
       };
-      TableColumn branchColumn = new("Branch");
+      TableColumn branchTableColumn = new("Branch");
 
       Table table = new TableBuilder()
-        .AddColumn(repoColumn)
-        .AddColumn(pathColumn)
-        .AddColumn(branchColumn)
+        .AddColumn(repoTableColumn)
+        .AddColumn(pathTableColumn)
+        .AddColumn(branchTableColumn)
         .AddRow("timewarp-nuru", "/home/user/worktrees/github.com/TimeWarpEngineering/timewarp-nuru/feature-branch-name", "feature-xyz")
         .Build();
 
@@ -393,3 +395,4 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrink
   }
 
 } // namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrink
+#endregion

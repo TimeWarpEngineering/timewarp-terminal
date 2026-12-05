@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test Table widget with emoji content
 #endregion
@@ -106,3 +108,4 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetEmoji
   }
 
 } // namespace TimeWarp.Terminal.Tests.Core.TableWidgetEmoji
+#endregion

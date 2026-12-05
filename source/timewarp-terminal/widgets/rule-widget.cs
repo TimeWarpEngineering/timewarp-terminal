@@ -1,3 +1,5 @@
+#region Design
+// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -36,6 +38,7 @@ public sealed class Rule
   /// Gets or sets the line style for the rule.
   /// Defaults to <see cref="LineStyle.Thin"/>.
   /// </summary>
+  [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")]
   public LineStyle Style { get; set; } = LineStyle.Thin;
 
   /// <summary>
@@ -126,7 +129,7 @@ public sealed class RuleBuilder : IBuilder<Rule>
   /// </summary>
   /// <param name="style">The line style to use.</param>
   /// <returns>This builder for method chaining.</returns>
-  public RuleBuilder Style(LineStyle style)
+  public RuleBuilder Style([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] LineStyle style)
   {
     Rule.Style = style;
     return this;
@@ -178,3 +181,4 @@ public sealed class RuleBuilder : IBuilder<Rule>
   /// <returns>The configured rule.</returns>
   public Rule ToRule() => Build();
 }
+#endregion

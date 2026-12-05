@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test Terminal format method overloads
 #endregion
@@ -25,7 +27,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
     public static async Task Should_write_format_single_arg()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -39,7 +41,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -48,7 +50,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
     public static async Task Should_write_format_two_args()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -62,7 +64,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -71,7 +73,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
     public static async Task Should_write_format_three_args()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -85,7 +87,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -94,7 +96,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
     public static async Task Should_write_format_params()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -108,7 +110,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -119,7 +121,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
     public static async Task Should_writeline_format_single_arg()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -133,7 +135,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -142,7 +144,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
     public static async Task Should_writeline_format_two_args()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -156,7 +158,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -165,7 +167,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
     public static async Task Should_writeline_format_three_args()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -179,7 +181,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -188,7 +190,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
     public static async Task Should_writeline_format_params()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -202,7 +204,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -213,7 +215,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
     public static async Task Should_write_error_format_single_arg()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -227,7 +229,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -236,7 +238,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
     public static async Task Should_write_error_format_two_args()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -250,7 +252,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -259,7 +261,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
     public static async Task Should_write_error_format_three_args()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -273,7 +275,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -282,7 +284,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
     public static async Task Should_write_error_format_params()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -296,7 +298,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -307,7 +309,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
     public static async Task Should_write_format_with_numeric()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -321,7 +323,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -330,7 +332,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
     public static async Task Should_writeline_format_with_numeric()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -344,7 +346,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -355,7 +357,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
     public static async Task Should_write_format_null_arg()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -369,7 +371,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -378,7 +380,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
     public static async Task Should_write_error_format_null_arg()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -392,7 +394,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -403,15 +405,15 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
     public static async Task Should_format_with_custom_format_provider()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
       try
       {
         // Act - a provider with a comma decimal separator, independent of OS cultures
-        System.Globalization.NumberFormatInfo commaProvider = new() { NumberDecimalSeparator = "," };
-        Terminal.FormatProvider = commaProvider;
+        System.Globalization.NumberFormatInfo numberFormatInfo = new() { NumberDecimalSeparator = "," };
+        Terminal.FormatProvider = numberFormatInfo;
         Terminal.Write("Value: {0:0.0}", 1.5);
 
         // Assert
@@ -420,7 +422,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
       finally
       {
         Terminal.FormatProvider = null;
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -429,7 +431,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
     public static async Task Should_format_with_current_culture_by_default()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -445,7 +447,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -453,3 +455,4 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
   }
 
 } // namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
+#endregion

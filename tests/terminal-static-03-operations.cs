@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test Terminal static facade class - Operations
 #endregion
@@ -24,7 +26,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticOperations
     public static async Task Should_clear_terminal()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
       Terminal.WriteLine("Some content");
@@ -39,7 +41,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticOperations
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -48,7 +50,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticOperations
     public static async Task Should_set_cursor_position()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -64,7 +66,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticOperations
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -73,7 +75,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticOperations
     public static async Task Should_get_cursor_position()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
       testTerminal.SetCursorPosition(15, 20);
@@ -89,7 +91,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticOperations
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -98,7 +100,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticOperations
     public static async Task Should_read_line_from_instance()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new("user input");
       Terminal.Instance = testTerminal;
 
@@ -112,7 +114,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticOperations
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -121,7 +123,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticOperations
     public static async Task Should_read_key_from_instance()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       testTerminal.QueueKeyInfo(new ConsoleKeyInfo('A', ConsoleKey.A, false, false, false));
       Terminal.Instance = testTerminal;
@@ -129,15 +131,15 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticOperations
       try
       {
         // Act
-        ConsoleKeyInfo key = Terminal.ReadKey();
+        ConsoleKeyInfo consoleKeyInfo = Terminal.ReadKey();
 
         // Assert
-        key.Key.ShouldBe(ConsoleKey.A);
-        key.KeyChar.ShouldBe('A');
+        consoleKeyInfo.Key.ShouldBe(ConsoleKey.A);
+        consoleKeyInfo.KeyChar.ShouldBe('A');
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -146,7 +148,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticOperations
     public static async Task Should_read_key_with_intercept()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       testTerminal.QueueKeyInfo(new ConsoleKeyInfo('B', ConsoleKey.B, false, false, false));
       Terminal.Instance = testTerminal;
@@ -154,14 +156,14 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticOperations
       try
       {
         // Act
-        ConsoleKeyInfo key = Terminal.ReadKey(intercept: true);
+        ConsoleKeyInfo consoleKeyInfo = Terminal.ReadKey(intercept: true);
 
         // Assert
-        key.Key.ShouldBe(ConsoleKey.B);
+        consoleKeyInfo.Key.ShouldBe(ConsoleKey.B);
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -170,7 +172,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticOperations
     public static async Task Should_return_null_when_readline_has_no_input()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new(); // Empty input
       Terminal.Instance = testTerminal;
 
@@ -184,7 +186,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticOperations
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -192,3 +194,4 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticOperations
   }
 
 } // namespace TimeWarp.Terminal.Tests.Core.TerminalStaticOperations
+#endregion

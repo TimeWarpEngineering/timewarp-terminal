@@ -1,3 +1,5 @@
+#region Design
+// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -19,7 +21,7 @@ public sealed partial class TestTerminal
   /// <param name="shift">Whether Shift is pressed.</param>
   /// <param name="alt">Whether Alt is pressed.</param>
   /// <param name="ctrl">Whether Ctrl is pressed.</param>
-  public void QueueKey(ConsoleKey key, bool shift = false, bool alt = false, bool ctrl = false)
+  public void QueueKey([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleKey key, bool shift = false, bool alt = false, bool ctrl = false)
   {
     char keyChar = key switch
     {
@@ -88,7 +90,7 @@ public sealed partial class TestTerminal
   /// Queues a <see cref="ConsoleKeyInfo"/> directly.
   /// </summary>
   /// <param name="keyInfo">The key info to queue.</param>
-  public void QueueKeyInfo(ConsoleKeyInfo keyInfo)
+  public void QueueKeyInfo([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleKeyInfo keyInfo)
     => KeyQueue.Enqueue(keyInfo);
 
   /// <summary>
@@ -100,9 +102,9 @@ public sealed partial class TestTerminal
     ArgumentNullException.ThrowIfNull(text);
     foreach (char c in text)
     {
-      ConsoleKey key = CharToConsoleKey(c);
+      ConsoleKey consoleKey = CharToConsoleKey(c);
       bool shift = char.IsAsciiLetterUpper(c);
-      KeyQueue.Enqueue(new ConsoleKeyInfo(c, key, shift, false, false));
+      KeyQueue.Enqueue(new ConsoleKeyInfo(c, consoleKey, shift, false, false));
     }
   }
 
@@ -120,7 +122,7 @@ public sealed partial class TestTerminal
   /// Queues an arrow key press.
   /// </summary>
   /// <param name="direction">The arrow direction (UpArrow, DownArrow, LeftArrow, RightArrow).</param>
-  public void QueueArrow(ConsoleKey direction)
+  public void QueueArrow([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleKey direction)
   {
     if (direction is ConsoleKey.UpArrow or ConsoleKey.DownArrow
         or ConsoleKey.LeftArrow or ConsoleKey.RightArrow)
@@ -134,8 +136,8 @@ public sealed partial class TestTerminal
   /// </summary>
   public void ClearOutput()
   {
-    _ = OutputWriter.GetStringBuilder().Clear();
-    _ = ErrorWriter.GetStringBuilder().Clear();
+    _ = OutputStringWriter.GetStringBuilder().Clear();
+    _ = ErrorStringWriter.GetStringBuilder().Clear();
   }
 
   /// <summary>
@@ -188,50 +190,50 @@ public sealed partial class TestTerminal
       TestTerminalContext.ClearCurrent();
     }
 
-    InputReader.Dispose();
-    OutputWriter.Dispose();
-    ErrorWriter.Dispose();
+    StringReader.Dispose();
+    OutputStringWriter.Dispose();
+    ErrorStringWriter.Dispose();
 
     // Dispose only the streams this instance created in its constructor.
     // Consumer-assigned Standard*Stream replacements are owned by the consumer and must not be disposed here.
-    OwnedStandardInputStream.Dispose();
-    OwnedStandardOutputStream.Dispose();
-    OwnedStandardErrorStream.Dispose();
+    OwnedStandardInputMemoryStream.Dispose();
+    OwnedStandardOutputMemoryStream.Dispose();
+    OwnedStandardErrorMemoryStream.Dispose();
     Disposed = true;
   }
 
-  private static void WriteTo(TextWriter destination, StringWriter capture, string value, bool newLine)
+  private static void WriteTo(TextWriter textWriter, StringWriter stringWriter, string value, bool newLine)
   {
     if (newLine)
     {
-      destination.WriteLine(value);
+      textWriter.WriteLine(value);
     }
     else
     {
-      destination.Write(value);
+      textWriter.Write(value);
     }
 
-    if (ReferenceEquals(destination, capture))
+    if (ReferenceEquals(textWriter, stringWriter))
     {
       return;
     }
 
     if (newLine)
     {
-      capture.WriteLine(value);
+      stringWriter.WriteLine(value);
     }
     else
     {
-      capture.Write(value);
+      stringWriter.Write(value);
     }
   }
 
-  private static async Task WriteLineToAsync(TextWriter destination, StringWriter capture, string value)
+  private static async Task WriteLineToAsync(TextWriter textWriter, StringWriter stringWriter, string value)
   {
-    await destination.WriteLineAsync(value).ConfigureAwait(false);
-    if (!ReferenceEquals(destination, capture))
+    await textWriter.WriteLineAsync(value).ConfigureAwait(false);
+    if (!ReferenceEquals(textWriter, stringWriter))
     {
-      await capture.WriteLineAsync(value).ConfigureAwait(false);
+      await stringWriter.WriteLineAsync(value).ConfigureAwait(false);
     }
   }
 
@@ -253,3 +255,4 @@ public sealed partial class TestTerminal
   };
 
 }
+#endregion

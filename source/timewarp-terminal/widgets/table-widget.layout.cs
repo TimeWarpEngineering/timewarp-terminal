@@ -1,3 +1,5 @@
+#region Design
+// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -94,9 +96,9 @@ public sealed partial class Table
     string colorStart = !string.IsNullOrEmpty(BorderColor) ? BorderColor : "";
     string colorEnd = !string.IsNullOrEmpty(BorderColor) ? AnsiColors.Reset : "";
 
-    StringBuilder sb = new();
-    _ = sb.Append(colorStart);
-    _ = sb.Append(left);
+    StringBuilder stringBuilder = new();
+    _ = stringBuilder.Append(colorStart);
+    _ = stringBuilder.Append(left);
 
     for (int i = 0; i < columnWidths.Length; i++)
     {
@@ -106,7 +108,7 @@ public sealed partial class Table
       }
 
       // Each cell has padding (1 space on each side) plus content width
-      _ = sb.Append(horizontal, columnWidths[i] + 2);
+      _ = stringBuilder.Append(horizontal, columnWidths[i] + 2);
 
       if (i < columnWidths.Length - 1)
       {
@@ -119,15 +121,15 @@ public sealed partial class Table
 
         if (hasNextNonZero)
         {
-          _ = sb.Append(junction);
+          _ = stringBuilder.Append(junction);
         }
       }
     }
 
-    _ = sb.Append(right);
-    _ = sb.Append(colorEnd);
+    _ = stringBuilder.Append(right);
+    _ = stringBuilder.Append(colorEnd);
 
-    return sb.ToString();
+    return stringBuilder.ToString();
   }
 
   private string RenderCellRow(string[] cells, int[] columnWidths, char vertical, bool isHeader)
@@ -135,10 +137,10 @@ public sealed partial class Table
     string colorStart = !string.IsNullOrEmpty(BorderColor) ? BorderColor : "";
     string colorEnd = !string.IsNullOrEmpty(BorderColor) ? AnsiColors.Reset : "";
 
-    StringBuilder sb = new();
-    _ = sb.Append(colorStart);
-    _ = sb.Append(vertical);
-    _ = sb.Append(colorEnd);
+    StringBuilder stringBuilder = new();
+    _ = stringBuilder.Append(colorStart);
+    _ = stringBuilder.Append(vertical);
+    _ = stringBuilder.Append(colorEnd);
 
     for (int i = 0; i < columnWidths.Length; i++)
     {
@@ -148,38 +150,38 @@ public sealed partial class Table
       }
 
       string cellValue = i < cells.Length ? cells[i] ?? "" : "";
-      TableColumn column = ColumnsList[i];
+      TableColumn tableColumn = ColumnsList[i];
 
       // Apply header color if this is a header and the column has a header color
-      if (isHeader && !string.IsNullOrEmpty(column.HeaderColor))
+      if (isHeader && !string.IsNullOrEmpty(tableColumn.HeaderColor))
       {
-        cellValue = column.HeaderColor + cellValue + AnsiColors.Reset;
+        cellValue = tableColumn.HeaderColor + cellValue + AnsiColors.Reset;
       }
 
       // Truncate if necessary (preserving ANSI codes as much as possible)
       int visibleLength = AnsiStringUtils.GetVisibleLength(cellValue);
       if (visibleLength > columnWidths[i])
       {
-        cellValue = TruncateWithEllipsis(cellValue, columnWidths[i], column.TruncateMode);
+        cellValue = TruncateWithEllipsis(cellValue, columnWidths[i], tableColumn.TruncateMode);
       }
 
       // Apply alignment
-      string alignedCell = AlignCell(cellValue, columnWidths[i], column.Alignment);
+      string alignedCell = AlignCell(cellValue, columnWidths[i], tableColumn.Alignment);
 
-      _ = sb.Append(' '); // Left padding
-      _ = sb.Append(alignedCell);
-      _ = sb.Append(' '); // Right padding
-      _ = sb.Append(colorStart);
-      _ = sb.Append(vertical);
-      _ = sb.Append(colorEnd);
+      _ = stringBuilder.Append(' '); // Left padding
+      _ = stringBuilder.Append(alignedCell);
+      _ = stringBuilder.Append(' '); // Right padding
+      _ = stringBuilder.Append(colorStart);
+      _ = stringBuilder.Append(vertical);
+      _ = stringBuilder.Append(colorEnd);
     }
 
-    return sb.ToString();
+    return stringBuilder.ToString();
   }
 
   private string RenderDataRow(string[] cells, int[] columnWidths, bool isHeader)
   {
-    StringBuilder sb = new();
+    StringBuilder stringBuilder = new();
 
     bool wroteCell = false;
     for (int i = 0; i < columnWidths.Length; i++)
@@ -190,34 +192,34 @@ public sealed partial class Table
       }
 
       string cellValue = i < cells.Length ? cells[i] ?? "" : "";
-      TableColumn column = ColumnsList[i];
+      TableColumn tableColumn = ColumnsList[i];
 
       // Apply header color if this is a header and the column has a header color
-      if (isHeader && !string.IsNullOrEmpty(column.HeaderColor))
+      if (isHeader && !string.IsNullOrEmpty(tableColumn.HeaderColor))
       {
-        cellValue = column.HeaderColor + cellValue + AnsiColors.Reset;
+        cellValue = tableColumn.HeaderColor + cellValue + AnsiColors.Reset;
       }
 
       // Truncate if necessary
       int visibleLength = AnsiStringUtils.GetVisibleLength(cellValue);
       if (visibleLength > columnWidths[i])
       {
-        cellValue = TruncateWithEllipsis(cellValue, columnWidths[i], column.TruncateMode);
+        cellValue = TruncateWithEllipsis(cellValue, columnWidths[i], tableColumn.TruncateMode);
       }
 
       // Apply alignment
-      string alignedCell = AlignCell(cellValue, columnWidths[i], column.Alignment);
+      string alignedCell = AlignCell(cellValue, columnWidths[i], tableColumn.Alignment);
 
       if (wroteCell)
       {
-        _ = sb.Append("  "); // Column separator for borderless tables
+        _ = stringBuilder.Append("  "); // Column separator for borderless tables
       }
 
-      _ = sb.Append(alignedCell);
+      _ = stringBuilder.Append(alignedCell);
       wroteCell = true;
     }
 
-    return sb.ToString();
+    return stringBuilder.ToString();
   }
 
   private static string AlignCell(string content, int width, Alignment alignment)
@@ -231,7 +233,7 @@ public sealed partial class Table
     };
   }
 
-  private static string TruncateWithEllipsis(string text, int maxWidth, TruncateMode mode)
+  private static string TruncateWithEllipsis(string text, int maxWidth, TruncateMode truncateMode)
   {
     // Too narrow for one content column plus the marker: the marker alone, never wider than maxWidth.
     if (maxWidth < DefaultMinColumnWidth)
@@ -249,7 +251,7 @@ public sealed partial class Table
     // ANSI codes in the kept visible span stay in place; the ellipsis is always plain:
     // TakeVisibleFromStart closes any style active at the cut, and TakeVisibleFromEnd replays
     // the style established by the discarded prefix so the kept tail keeps its color.
-    return mode switch
+    return truncateMode switch
     {
       TruncateMode.Start => TruncationMarker + AnsiStringUtils.TakeVisibleFromEnd(text, keptWidth),
       TruncateMode.Middle => TruncateMiddle(text, maxWidth),
@@ -272,3 +274,4 @@ public sealed partial class Table
   }
 
 }
+#endregion

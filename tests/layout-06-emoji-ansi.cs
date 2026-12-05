@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal-layout/timewarp-terminal-layout.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test emoji + ANSI content inside layout items
 #endregion
@@ -53,3 +55,4 @@ namespace TimeWarp.Terminal.Tests.FlexLayout.EmojiAnsi
   }
 
 } // namespace TimeWarp.Terminal.Tests.FlexLayout.EmojiAnsi
+#endregion

@@ -1,3 +1,5 @@
+#region Design
+// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -38,13 +40,13 @@ namespace TimeWarp.Terminal;
 /// </remarks>
 public sealed class TestConsole : IConsole, IDisposable
 {
-  private readonly StringReader InputReader;
-  private readonly StringWriter OutputWriter;
-  private readonly StringWriter ErrorWriter;
+  private readonly StringReader StringReader;
+  private readonly StringWriter OutputStringWriter;
+  private readonly StringWriter ErrorStringWriter;
   private readonly Queue<char> CharacterQueue;
-  private readonly MemoryStream OwnedStandardInputStream;
-  private readonly MemoryStream OwnedStandardOutputStream;
-  private readonly MemoryStream OwnedStandardErrorStream;
+  private readonly MemoryStream OwnedStandardInputMemoryStream;
+  private readonly MemoryStream OwnedStandardOutputMemoryStream;
+  private readonly MemoryStream OwnedStandardErrorMemoryStream;
   private bool Disposed;
 
   /// <summary>
@@ -134,30 +136,30 @@ public sealed class TestConsole : IConsole, IDisposable
   /// </param>
   public TestConsole(string input = "")
   {
-    InputReader = new StringReader(input);
-    OutputWriter = new StringWriter();
-    ErrorWriter = new StringWriter();
+    StringReader = new StringReader(input);
+    OutputStringWriter = new StringWriter();
+    ErrorStringWriter = new StringWriter();
     CharacterQueue = new Queue<char>();
-    In = InputReader;
-    Out = OutputWriter;
-    Error = ErrorWriter;
-    OwnedStandardInputStream = new MemoryStream();
-    OwnedStandardOutputStream = new MemoryStream();
-    OwnedStandardErrorStream = new MemoryStream();
-    StandardInputStream = OwnedStandardInputStream;
-    StandardOutputStream = OwnedStandardOutputStream;
-    StandardErrorStream = OwnedStandardErrorStream;
+    In = StringReader;
+    Out = OutputStringWriter;
+    Error = ErrorStringWriter;
+    OwnedStandardInputMemoryStream = new MemoryStream();
+    OwnedStandardOutputMemoryStream = new MemoryStream();
+    OwnedStandardErrorMemoryStream = new MemoryStream();
+    StandardInputStream = OwnedStandardInputMemoryStream;
+    StandardOutputStream = OwnedStandardOutputMemoryStream;
+    StandardErrorStream = OwnedStandardErrorMemoryStream;
   }
 
   /// <summary>
   /// Gets all standard output written to this console.
   /// </summary>
-  public string Output => OutputWriter.ToString();
+  public string Output => OutputStringWriter.ToString();
 
   /// <summary>
   /// Gets all error output written to this console.
   /// </summary>
-  public string ErrorOutput => ErrorWriter.ToString();
+  public string ErrorOutput => ErrorStringWriter.ToString();
 
   /// <summary>
   /// Gets all output (both standard and error) combined.
@@ -167,31 +169,31 @@ public sealed class TestConsole : IConsole, IDisposable
   /// <inheritdoc />
   public IConsole Write(string message)
   {
-    WriteTo(Out, OutputWriter, message, newLine: false);
+    WriteTo(Out, OutputStringWriter, message, newLine: false);
     return this;
   }
 
   /// <inheritdoc />
   public IConsole WriteLine(string? message = null)
   {
-    WriteTo(Out, OutputWriter, message ?? string.Empty, newLine: true);
+    WriteTo(Out, OutputStringWriter, message ?? string.Empty, newLine: true);
     return this;
   }
 
   /// <inheritdoc />
   public async Task WriteLineAsync(string? message = null)
-    => await WriteLineToAsync(Out, OutputWriter, message ?? string.Empty).ConfigureAwait(false);
+    => await WriteLineToAsync(Out, OutputStringWriter, message ?? string.Empty).ConfigureAwait(false);
 
   /// <inheritdoc />
   public IConsole WriteErrorLine(string? message = null)
   {
-    WriteTo(Error, ErrorWriter, message ?? string.Empty, newLine: true);
+    WriteTo(Error, ErrorStringWriter, message ?? string.Empty, newLine: true);
     return this;
   }
 
   /// <inheritdoc />
   public async Task WriteErrorLineAsync(string? message = null)
-    => await WriteLineToAsync(Error, ErrorWriter, message ?? string.Empty).ConfigureAwait(false);
+    => await WriteLineToAsync(Error, ErrorStringWriter, message ?? string.Empty).ConfigureAwait(false);
 
   /// <inheritdoc />
   public string? ReadLine()
@@ -242,8 +244,8 @@ public sealed class TestConsole : IConsole, IDisposable
   /// </remarks>
   public void ClearOutput()
   {
-    _ = OutputWriter.GetStringBuilder().Clear();
-    _ = ErrorWriter.GetStringBuilder().Clear();
+    _ = OutputStringWriter.GetStringBuilder().Clear();
+    _ = ErrorStringWriter.GetStringBuilder().Clear();
   }
 
   /// <summary>
@@ -286,50 +288,51 @@ public sealed class TestConsole : IConsole, IDisposable
       return;
     }
 
-    InputReader.Dispose();
-    OutputWriter.Dispose();
-    ErrorWriter.Dispose();
+    StringReader.Dispose();
+    OutputStringWriter.Dispose();
+    ErrorStringWriter.Dispose();
 
     // Dispose only the streams this instance created in its constructor.
     // Consumer-assigned Standard*Stream replacements are owned by the consumer and must not be disposed here.
-    OwnedStandardInputStream.Dispose();
-    OwnedStandardOutputStream.Dispose();
-    OwnedStandardErrorStream.Dispose();
+    OwnedStandardInputMemoryStream.Dispose();
+    OwnedStandardOutputMemoryStream.Dispose();
+    OwnedStandardErrorMemoryStream.Dispose();
     Disposed = true;
   }
 
-  private static void WriteTo(TextWriter destination, StringWriter capture, string value, bool newLine)
+  private static void WriteTo(TextWriter textWriter, StringWriter stringWriter, string value, bool newLine)
   {
     if (newLine)
     {
-      destination.WriteLine(value);
+      textWriter.WriteLine(value);
     }
     else
     {
-      destination.Write(value);
+      textWriter.Write(value);
     }
 
-    if (ReferenceEquals(destination, capture))
+    if (ReferenceEquals(textWriter, stringWriter))
     {
       return;
     }
 
     if (newLine)
     {
-      capture.WriteLine(value);
+      stringWriter.WriteLine(value);
     }
     else
     {
-      capture.Write(value);
+      stringWriter.Write(value);
     }
   }
 
-  private static async Task WriteLineToAsync(TextWriter destination, StringWriter capture, string value)
+  private static async Task WriteLineToAsync(TextWriter textWriter, StringWriter stringWriter, string value)
   {
-    await destination.WriteLineAsync(value).ConfigureAwait(false);
-    if (!ReferenceEquals(destination, capture))
+    await textWriter.WriteLineAsync(value).ConfigureAwait(false);
+    if (!ReferenceEquals(textWriter, stringWriter))
     {
-      await capture.WriteLineAsync(value).ConfigureAwait(false);
+      await stringWriter.WriteLineAsync(value).ConfigureAwait(false);
     }
   }
 }
+#endregion

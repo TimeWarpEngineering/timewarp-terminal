@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test Terminal static class color overloads
 #endregion
@@ -25,7 +27,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
     public static async Task Should_write_with_foreground_color()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -41,7 +43,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -50,7 +52,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
     public static async Task Should_writeline_with_foreground_color()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -67,7 +69,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -76,7 +78,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
     public static async Task Should_writeline_with_foreground_and_background_color()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -85,7 +87,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
         // Act
         Terminal.WriteLine("Colored text", ConsoleColor.White, ConsoleColor.Blue);
 
-        // Assert - White maps to bright white (97), Blue maps to bright blue background (104)
+        // Assert - White maps to bright white code 97, and Blue maps to bright blue background code 104
         testTerminal.Output.ShouldContain(AnsiColors.BrightWhite);
         testTerminal.Output.ShouldContain(AnsiColors.BgBrightBlue);
         testTerminal.Output.ShouldContain("Colored text");
@@ -94,7 +96,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -103,7 +105,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
     public static async Task Should_write_error_line_with_foreground_color()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -120,7 +122,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -131,7 +133,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
     public static async Task Should_writetable_with_colors()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { WindowWidth = 40 };
       Terminal.Instance = testTerminal;
 
@@ -154,7 +156,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -163,7 +165,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
     public static async Task Should_writepanel_with_colors()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { WindowWidth = 40 };
       Terminal.Instance = testTerminal;
 
@@ -185,7 +187,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -196,7 +198,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
     public static async Task Should_handle_null_message_with_color()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -217,7 +219,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -247,29 +249,29 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
         [ConsoleColor.White] = ("\x1b[97m", "\x1b[107m")
       };
 
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
       try
       {
         // Act & Assert - verify each ConsoleColor produces its exact ANSI escape code
-        foreach (ConsoleColor color in Enum.GetValues<ConsoleColor>())
+        foreach (ConsoleColor consoleColor in Enum.GetValues<ConsoleColor>())
         {
-          AnsiColors.GetForeground(color).ShouldBe(expected[color].Foreground);
-          AnsiColors.GetBackground(color).ShouldBe(expected[color].Background);
+          AnsiColors.GetForeground(consoleColor).ShouldBe(expected[consoleColor].Foreground);
+          AnsiColors.GetBackground(consoleColor).ShouldBe(expected[consoleColor].Background);
 
           testTerminal.ClearOutput();
-          Terminal.Write($"Test {color}", color);
+          Terminal.Write($"Test {consoleColor}", consoleColor);
 
-          testTerminal.Output.ShouldStartWith(expected[color].Foreground);
+          testTerminal.Output.ShouldStartWith(expected[consoleColor].Foreground);
           testTerminal.Output.ShouldContain(AnsiColors.Reset);
-          testTerminal.Output.ShouldContain($"Test {color}");
+          testTerminal.Output.ShouldContain($"Test {consoleColor}");
         }
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -290,10 +292,10 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
         (ConsoleColor.Black, ConsoleColor.White)
       ];
 
-      foreach ((ConsoleColor dark, ConsoleColor normal) in pairs)
+      foreach ((ConsoleColor darkConsoleColor, ConsoleColor normalConsoleColor) in pairs)
       {
-        AnsiColors.GetForeground(dark).ShouldNotBe(AnsiColors.GetForeground(normal));
-        AnsiColors.GetBackground(dark).ShouldNotBe(AnsiColors.GetBackground(normal));
+        AnsiColors.GetForeground(darkConsoleColor).ShouldNotBe(AnsiColors.GetForeground(normalConsoleColor));
+        AnsiColors.GetBackground(darkConsoleColor).ShouldNotBe(AnsiColors.GetBackground(normalConsoleColor));
       }
 
       // The two grays cross over: DarkGray is bright black, Gray is dim white
@@ -306,7 +308,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
     public static async Task Should_write_with_foreground_and_background_color()
     {
       // Arrange - Write and WriteErrorLine (message, fg, bg) overloads mirror WriteLine's
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -331,7 +333,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -341,7 +343,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
     {
       // Regression: a BorderColor emits its own Reset inside each rendered line, which used to
       // cancel the requested foreground for everything after the first border segment
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { WindowWidth = 40 };
       Terminal.Instance = testTerminal;
 
@@ -362,7 +364,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -373,7 +375,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
     public static async Task Should_write_plain_text_when_color_not_supported()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { SupportsColor = false };
       Terminal.Instance = testTerminal;
 
@@ -392,7 +394,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -401,7 +403,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
     public static async Task Should_write_error_line_plain_when_error_redirected()
     {
       // Arrange - stdout can still support color while stderr is redirected
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new()
       {
         SupportsColor = true,
@@ -425,7 +427,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -434,7 +436,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
     public static async Task Should_write_widgets_plain_when_color_not_supported()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { WindowWidth = 40, SupportsColor = false };
       Terminal.Instance = testTerminal;
 
@@ -451,7 +453,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -459,3 +461,4 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
   }
 
 } // namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
+#endregion

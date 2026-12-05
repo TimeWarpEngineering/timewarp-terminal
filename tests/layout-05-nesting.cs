@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal-layout/timewarp-terminal-layout.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test column of rows (dashboard sketch)
 #endregion
@@ -22,9 +24,9 @@ namespace TimeWarp.Terminal.Tests.FlexLayout.Nesting
 
     public static async Task Should_compose_column_of_rows()
     {
-      Panel status = new PanelBuilder().Header("Status").Content("OK").Build();
-      Panel version = new PanelBuilder().Header("Ver").Content("1.0").Build();
-      Table logs = new TableBuilder()
+      Panel statusPanel = new PanelBuilder().Header("Status").Content("OK").Build();
+      Panel versionPanel = new PanelBuilder().Header("Ver").Content("1.0").Build();
+      Table table = new TableBuilder()
         .AddColumns("Msg")
         .AddRow("boot")
         .Build();
@@ -32,8 +34,8 @@ namespace TimeWarp.Terminal.Tests.FlexLayout.Nesting
       Layout layout = new LayoutBuilder()
         .Direction(FlexDirection.Column)
         .Gap(1)
-        .Row(r => r.Gap(2).Item(status).Item(version))
-        .Row(r => r.Item(i => i.Grow(1), logs))
+        .Row(r => r.Gap(2).Item(statusPanel).Item(versionPanel))
+        .Row(r => r.Item(i => i.Grow(1), table))
         .Build();
 
       IReadOnlyList<LayoutBox> boxes = layout.CalculateBoxes(60);
@@ -57,3 +59,4 @@ namespace TimeWarp.Terminal.Tests.FlexLayout.Nesting
   }
 
 } // namespace TimeWarp.Terminal.Tests.FlexLayout.Nesting
+#endregion

@@ -1,3 +1,5 @@
+#region Design
+// Member documentation stays attached to its member inside this region.
 // CA1054: OSC 8 hyperlinks use raw URL strings by design for ergonomic API
 #pragma warning disable CA1054
 
@@ -92,3 +94,4 @@ public static class TerminalHyperlinkExtensions
     return terminal;
   }
 }
+#endregion

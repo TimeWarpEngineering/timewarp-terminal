@@ -1,3 +1,5 @@
+#region Design
+// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -12,3 +14,4 @@ namespace TimeWarp.Terminal;
 /// <param name="Width">Width in cells.</param>
 /// <param name="Height">Height in cells.</param>
 public readonly record struct LayoutBox(int X, int Y, int Width, int Height);
+#endregion

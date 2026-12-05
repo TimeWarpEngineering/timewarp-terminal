@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test Rule widget basic functionality
 #endregion
@@ -165,28 +167,29 @@ namespace TimeWarp.Terminal.Tests.Core.RuleWidget
       // Regression: Build() returned the live rule instance, so building twice
       // returned the same object and post-Build builder calls mutated it.
       // Arrange
-      RuleBuilder builder = new RuleBuilder()
+      RuleBuilder ruleBuilder = new RuleBuilder()
         .Title("First")
         .Width(20);
 
       // Act
-      Rule first = builder.Build();
+      Rule firstRule = ruleBuilder.Build();
 
-      _ = builder
+      _ = ruleBuilder
         .Title("Second")
         .Width(40);
 
-      Rule second = builder.Build();
+      Rule secondRule = ruleBuilder.Build();
 
       // Assert
-      ReferenceEquals(first, second).ShouldBeFalse();
-      first.Title.ShouldBe("First");
-      first.Width.ShouldBe(20);
-      second.Title.ShouldBe("Second");
-      second.Width.ShouldBe(40);
+      ReferenceEquals(firstRule, secondRule).ShouldBeFalse();
+      firstRule.Title.ShouldBe("First");
+      firstRule.Width.ShouldBe(20);
+      secondRule.Title.ShouldBe("Second");
+      secondRule.Width.ShouldBe(40);
 
       await Task.CompletedTask;
     }
   }
 
 } // namespace TimeWarp.Terminal.Tests.Core.RuleWidget
+#endregion

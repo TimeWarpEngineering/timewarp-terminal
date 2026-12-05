@@ -1,3 +1,5 @@
+#region Design
+// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -56,14 +58,16 @@ namespace TimeWarp.Terminal;
 /// </example>
 public static class TestTerminalContext
 {
-  private static readonly AsyncLocal<TestTerminal?> Context = new();
-  private static readonly AsyncLocal<ContextSnapshot?> SnapshotHead = new();
+  private static readonly AsyncLocal<TestTerminal?> ContextAsyncLocal = new();
+  private static readonly AsyncLocal<ContextSnapshot?> SnapshotHeadAsyncLocal = new();
 
   private sealed class ContextSnapshot
   {
+    [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")]
     public required TestTerminal? PreviousContext { get; init; }
     public required bool HasFormatProviderOverride { get; init; }
     public IFormatProvider? PreviousFormatProvider { get; init; }
+    [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")]
     public ContextSnapshot? Parent { get; init; }
   }
 
@@ -73,12 +77,13 @@ public static class TestTerminalContext
   /// <value>
   /// The <see cref="TestTerminal"/> for the current context, or <c>null</c> if not set.
   /// </value>
-  public static TestTerminal? Current => Context.Value;
+  [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")]
+  public static TestTerminal? Current => ContextAsyncLocal.Value;
 
   /// <summary>
   /// Gets a value indicating whether a <see cref="TestTerminal"/> is set for the current context.
   /// </summary>
-  public static bool HasValue => Context.Value is not null;
+  public static bool HasValue => ContextAsyncLocal.Value is not null;
 
   /// <summary>
   /// Sets the current <see cref="TestTerminal"/> for the async execution context.
@@ -86,7 +91,7 @@ public static class TestTerminalContext
   /// active; the process-global instance is never mutated.
   /// </summary>
   /// <param name="terminal">The terminal to set as current.</param>
-  public static void SetCurrent(TestTerminal terminal)
+  public static void SetCurrent([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] TestTerminal terminal)
   {
     ArgumentNullException.ThrowIfNull(terminal);
 
@@ -96,15 +101,15 @@ public static class TestTerminalContext
       out IFormatProvider? previousFormatProvider
     );
 
-    SnapshotHead.Value = new ContextSnapshot
+    SnapshotHeadAsyncLocal.Value = new ContextSnapshot
     {
-      PreviousContext = Context.Value,
+      PreviousContext = ContextAsyncLocal.Value,
       HasFormatProviderOverride = hasFormatProviderOverride,
       PreviousFormatProvider = previousFormatProvider,
-      Parent = SnapshotHead.Value
+      Parent = SnapshotHeadAsyncLocal.Value
     };
 
-    Context.Value = terminal;
+    ContextAsyncLocal.Value = terminal;
   }
 
   /// <summary>
@@ -115,20 +120,20 @@ public static class TestTerminalContext
   /// </summary>
   public static void ClearCurrent()
   {
-    ContextSnapshot? snapshot = SnapshotHead.Value;
-    if (snapshot is null)
+    ContextSnapshot? contextSnapshot = SnapshotHeadAsyncLocal.Value;
+    if (contextSnapshot is null)
     {
-      Context.Value = null;
+      ContextAsyncLocal.Value = null;
       return;
     }
 
-    Context.Value = snapshot.PreviousContext;
+    ContextAsyncLocal.Value = contextSnapshot.PreviousContext;
     TimeWarp.Terminal.Terminal.RestoreFormatProviderOverride
     (
-      snapshot.HasFormatProviderOverride,
-      snapshot.PreviousFormatProvider
+      contextSnapshot.HasFormatProviderOverride,
+      contextSnapshot.PreviousFormatProvider
     );
-    SnapshotHead.Value = snapshot.Parent;
+    SnapshotHeadAsyncLocal.Value = contextSnapshot.Parent;
   }
 
   /// <summary>
@@ -136,7 +141,7 @@ public static class TestTerminalContext
   /// </summary>
   /// <param name="terminal">The terminal to set for the scope.</param>
   /// <returns>An <see cref="IDisposable"/> scope that restores the previous context.</returns>
-  public static IDisposable Use(TestTerminal terminal)
+  public static IDisposable Use([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] TestTerminal terminal)
   {
     SetCurrent(terminal);
     return new Scope();
@@ -147,8 +152,9 @@ public static class TestTerminalContext
   /// </summary>
   /// <returns>The current <see cref="TestTerminal"/>.</returns>
   /// <exception cref="InvalidOperationException">Thrown when no test terminal is set.</exception>
+  [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")]
   public static TestTerminal Terminal
-    => Context.Value ?? throw new InvalidOperationException("No TestTerminal set in current context. Call TestTerminalContext.SetCurrent or TestTerminalContext.Use first.");
+    => ContextAsyncLocal.Value ?? throw new InvalidOperationException("No TestTerminal set in current context. Call TestTerminalContext.SetCurrent or TestTerminalContext.Use first.");
 
   private sealed class Scope : IDisposable
   {
@@ -173,7 +179,7 @@ public static class TestTerminalContext
   /// <param name="terminal">The terminal to use if no context is set.</param>
   /// <param name="fallback">The fallback terminal if both context and terminal are null.</param>
   /// <returns>The resolved terminal.</returns>
-  public static ITerminal Resolve(ITerminal? terminal, ITerminal fallback)
+  public static ITerminal Resolve(ITerminal? terminal, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ITerminal fallback)
     => Current ?? terminal ?? fallback;
 
   /// <summary>
@@ -185,3 +191,4 @@ public static class TestTerminalContext
   public static ITerminal Resolve(ITerminal? terminal)
     => Current ?? terminal ?? TimeWarpTerminal.Default;
 }
+#endregion

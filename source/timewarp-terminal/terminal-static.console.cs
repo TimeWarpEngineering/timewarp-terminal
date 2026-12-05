@@ -1,3 +1,5 @@
+#region Design
+// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -34,25 +36,28 @@ public static partial class Terminal
   /// Gets the standard input reader.
   /// </summary>
   /// <value>A <see cref="TextReader"/> that represents the standard input stream.</value>
+  [TypeStemIdentifier("Matches System.Console.")]
   public static TextReader In => Instance.In;
 
   /// <summary>
   /// Gets the standard output writer.
   /// </summary>
   /// <value>A <see cref="TextWriter"/> that represents the standard output stream.</value>
+  [TypeStemIdentifier("Matches System.Console.")]
   public static TextWriter Out => Instance.Out;
 
   /// <summary>
   /// Gets the standard error writer.
   /// </summary>
   /// <value>A <see cref="TextWriter"/> that represents the standard error output stream.</value>
+  [TypeStemIdentifier("Matches System.Console.")]
   public static TextWriter Error => Instance.Error;
 
   /// <summary>
   /// Sets the <see cref="In"/> property to the specified <see cref="TextReader"/>.
   /// </summary>
   /// <param name="reader">A <see cref="TextReader"/> that represents the new standard input stream.</param>
-  public static void SetIn(TextReader reader)
+  public static void SetIn([TypeStemIdentifier("Matches System.Console.")] TextReader reader)
   {
     ArgumentNullException.ThrowIfNull(reader);
     Instance.SetIn(reader);
@@ -62,7 +67,7 @@ public static partial class Terminal
   /// Sets the <see cref="Out"/> property to the specified <see cref="TextWriter"/>.
   /// </summary>
   /// <param name="writer">A <see cref="TextWriter"/> that represents the new standard output stream.</param>
-  public static void SetOut(TextWriter writer)
+  public static void SetOut([TypeStemIdentifier("Matches System.Console.")] TextWriter writer)
   {
     ArgumentNullException.ThrowIfNull(writer);
     Instance.SetOut(writer);
@@ -72,7 +77,7 @@ public static partial class Terminal
   /// Sets the <see cref="Error"/> property to the specified <see cref="TextWriter"/>.
   /// </summary>
   /// <param name="writer">A <see cref="TextWriter"/> that represents the new standard error output stream.</param>
-  public static void SetError(TextWriter writer)
+  public static void SetError([TypeStemIdentifier("Matches System.Console.")] TextWriter writer)
   {
     ArgumentNullException.ThrowIfNull(writer);
     Instance.SetError(writer);
@@ -218,6 +223,7 @@ public static partial class Terminal
   /// Gets or sets the foreground color of the console.
   /// </summary>
   /// <value>The foreground color. The default is gray.</value>
+  [TypeStemIdentifier("Matches System.Console.")]
   public static ConsoleColor ForegroundColor
   {
     get => Instance.ForegroundColor;
@@ -228,6 +234,7 @@ public static partial class Terminal
   /// Gets or sets the background color of the console.
   /// </summary>
   /// <value>The background color. The default is black.</value>
+  [TypeStemIdentifier("Matches System.Console.")]
   public static ConsoleColor BackgroundColor
   {
     get => Instance.BackgroundColor;
@@ -270,10 +277,10 @@ public static partial class Terminal
   {
     add
     {
-      lock (CancelKeyPressSync)
+      lock (Lock)
       {
-        CancelKeyPressHandlers += value;
-        if (CancelKeyPressBoundInstance is null)
+        CancelKeyPressHandlersConsoleCancelEventHandler += value;
+        if (CancelKeyPressBoundTerminal is null)
         {
           BindCancelKeyPressForwarder(Instance);
         }
@@ -281,10 +288,10 @@ public static partial class Terminal
     }
     remove
     {
-      lock (CancelKeyPressSync)
+      lock (Lock)
       {
-        CancelKeyPressHandlers -= value;
-        if (CancelKeyPressHandlers is null)
+        CancelKeyPressHandlersConsoleCancelEventHandler -= value;
+        if (CancelKeyPressHandlersConsoleCancelEventHandler is null)
         {
           UnbindCancelKeyPressForwarder();
         }
@@ -387,22 +394,22 @@ public static partial class Terminal
   /// <returns>A tuple containing the column (Left) and row (Top) position of the cursor.</returns>
   public static (int Left, int Top) GetCursorPosition() => Instance.GetCursorPosition();
 
-  private static void OnCancelKeyPress(object? sender, ConsoleCancelEventArgs args)
+  private static void OnCancelKeyPress(object? sender, ConsoleCancelEventArgs consoleCancelEventArgs)
   {
-    ConsoleCancelEventHandler? handler;
-    lock (CancelKeyPressSync)
+    ConsoleCancelEventHandler? consoleCancelEventHandler;
+    lock (Lock)
     {
-      handler = CancelKeyPressHandlers;
+      consoleCancelEventHandler = CancelKeyPressHandlersConsoleCancelEventHandler;
     }
 
-    handler?.Invoke(sender, args);
+    consoleCancelEventHandler?.Invoke(sender, consoleCancelEventArgs);
   }
 
   private static void SyncCancelKeyPressForwarder(ITerminal processGlobalTerminal)
   {
-    lock (CancelKeyPressSync)
+    lock (Lock)
     {
-      if (CancelKeyPressHandlers is null)
+      if (CancelKeyPressHandlersConsoleCancelEventHandler is null)
       {
         return;
       }
@@ -413,25 +420,26 @@ public static partial class Terminal
 
   private static void BindCancelKeyPressForwarder(ITerminal terminal)
   {
-    if (ReferenceEquals(CancelKeyPressBoundInstance, terminal))
+    if (ReferenceEquals(CancelKeyPressBoundTerminal, terminal))
     {
       return;
     }
 
     UnbindCancelKeyPressForwarder();
-    terminal.CancelKeyPress += CancelKeyPressForwarder;
-    CancelKeyPressBoundInstance = terminal;
+    terminal.CancelKeyPress += CancelKeyPressForwarderConsoleCancelEventHandler;
+    CancelKeyPressBoundTerminal = terminal;
   }
 
   private static void UnbindCancelKeyPressForwarder()
   {
-    if (CancelKeyPressBoundInstance is null)
+    if (CancelKeyPressBoundTerminal is null)
     {
       return;
     }
 
-    CancelKeyPressBoundInstance.CancelKeyPress -= CancelKeyPressForwarder;
-    CancelKeyPressBoundInstance = null;
+    CancelKeyPressBoundTerminal.CancelKeyPress -= CancelKeyPressForwarderConsoleCancelEventHandler;
+    CancelKeyPressBoundTerminal = null;
   }
 
 }
+#endregion

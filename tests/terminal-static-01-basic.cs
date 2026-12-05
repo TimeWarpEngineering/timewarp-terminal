@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test Terminal static facade class
 #endregion
@@ -23,11 +25,11 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
     public static async Task Should_default_instance_to_timewarp_terminal()
     {
       // Arrange & Act
-      ITerminal instance = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
 
       // Assert
-      instance.ShouldNotBeNull();
-      instance.ShouldBeOfType<TimeWarpTerminal>();
+      terminal.ShouldNotBeNull();
+      terminal.ShouldBeOfType<TimeWarpTerminal>();
 
       await Task.CompletedTask;
     }
@@ -35,7 +37,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
     public static async Task Should_allow_setting_custom_instance()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
 
       try
@@ -49,7 +51,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
       finally
       {
         // Restore
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -58,7 +60,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
     public static async Task Should_throw_when_setting_null_instance()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
 
       try
       {
@@ -67,7 +69,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -76,7 +78,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
     public static async Task Should_write_to_instance()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -90,7 +92,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -99,7 +101,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
     public static async Task Should_write_empty_string_for_null()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -113,7 +115,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -122,7 +124,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
     public static async Task Should_writeline_to_instance()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -136,7 +138,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -145,7 +147,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
     public static async Task Should_writeline_with_no_args()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -159,7 +161,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -168,7 +170,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
     public static async Task Should_writeline_async()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -182,14 +184,14 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
     }
 
     public static async Task Should_write_error_line()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -203,7 +205,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
 
       await Task.CompletedTask;
@@ -212,7 +214,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
     public static async Task Should_write_error_line_async()
     {
       // Arrange
-      ITerminal original = Terminal.Instance;
+      ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
@@ -226,9 +228,10 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
       }
       finally
       {
-        Terminal.Instance = original;
+        Terminal.Instance = terminal;
       }
     }
   }
 
 } // namespace TimeWarp.Terminal.Tests.Core.TerminalStatic
+#endregion

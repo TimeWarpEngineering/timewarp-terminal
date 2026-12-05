@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal-layout/timewarp-terminal-layout.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test basic side-by-side text layout
 #endregion
@@ -45,3 +47,4 @@ namespace TimeWarp.Terminal.Tests.FlexLayout.Basic
   }
 
 } // namespace TimeWarp.Terminal.Tests.FlexLayout.Basic
+#endregion

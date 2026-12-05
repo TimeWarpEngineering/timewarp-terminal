@@ -69,7 +69,8 @@ Acceptance, in my words:
 - [x] Guard `terminal.WindowWidth < 1` in `TerminalTableExtensions.RenderForOutput` (fall back to `table.Render()`)
 - [x] Add executable Jaribu test runfile covering presets, drop order, and `WindowWidth <= 0` fallback
 - [x] Update `readme.md` and XML docs
-- [ ] `./bin/dev build`, `./bin/dev test`, and `ganda repo audit` pass
+- [x] `./bin/dev build` and every Jaribu runfile under `tests/` pass
+- [ ] `ganda repo audit` — host audit step after the push
 
 ## Acceptance criteria
 
@@ -84,6 +85,7 @@ Acceptance, in my words:
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 07ab68e7-9900-4785-925e-9548b88d7046, max-turns 500, Done — 2026-12-05T06:59:13Z
 - Review oracle: tw-implementation-review round 1 by Grok (grok-4.7), effort 2, roster general, turn cap 120, session 7337c736-6be6-4bde-9636-75dcb77233f9, ganda session 177247; disposition clean (0 open) — 2026-12-05
 - Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7), session 7337c736-6be6-4bde-9636-75dcb77233f9, max-turns 120, artifacts general.md, merged.md, disposition.md — 2026-12-05T07:05:20Z
+- CI fix: run 47492455870 on `81388d2` failed TWA0023 after the SourceGenerators beta.21 bump. The local build also failed TWA0053 and TW0007. Fixed on this branch.
 
 ## Review
 
@@ -103,27 +105,66 @@ Files: `source/timewarp-terminal/widgets/column-drop.cs` (new), `source/timewarp
 
 Audit fix pass: `readme.md` reached 521 lines and failed `source-file-line-cap` (cap 500). The ANSI colors, `ConsoleColor`, hyperlinks, and `AnsiStringUtils` sections moved to `documentation/styling.md`; the readme keeps a short section that links there (absolute GitHub URL, since the readme is packed into the nupkg). The readme is now 412 lines.
 
+CI on `81388d2` (run 47492455870) failed after `TimeWarp.SourceGenerators` 1.0.0-beta.21 turned TWA0023, TWA0053, and TW0007 into errors. Locals and private parameters now end with the type stem. Public contract names and the `System.Console` mirrors (`In`, `Out`, `Error`, `ForegroundColor`, `BackgroundColor`, and the `SetIn` / `SetOut` / `SetError` parameters) keep their names under `[TypeStemIdentifier]` with a reason, so named arguments stay. Member XML documentation stays attached to each member inside a file-level Design region, because the package generates documentation. File-level `using` directives moved to `global-usings.cs`. A bright-blue SGR note in `tests/terminal-static-06-color.cs` no longer puts `104` in parentheses, which TWA0054 treats as dated text.
+
 ### How to validate
 
-Gates run (the dev CLI `test` command takes no file argument, so each runfile ran alone with `dotnet run --file`, one after another):
+The dev CLI `test` command takes no file argument, so each runfile ran alone with `dotnet run --file`, one after another. `./bin/dev test` with no argument was not run. `./bin/dev deps check` was not run; this fix did not change a package reference. `ganda repo audit` is the host audit step.
 
-- `./bin/dev build` — Build succeeded, 0 warnings, 0 errors
-- `dotnet run --file tests/table-widget-10-column-roles.cs` — 9/9 passed (new file)
-- `dotnet run --file tests/table-widget-09-natural-width.cs` — 6/6 passed (covers `WriteTable` width choice)
-- `dotnet run --file tests/table-widget-08-shrink-drop.cs` — 12/12 passed (covers `DropPriority`)
-- `dotnet run --file tests/terminal-static-05-widgets.cs` — 16/16 passed (covers `Terminal.WriteTable` facade)
-- `dotnet run --file tests/table-widget-01-basic.cs` — 10/10 passed (covers `TableBuilder`)
-- `./bin/dev deps check` — not run, no package reference changed
-- Audit fix pass (docs only, no code or tests touched): `wc -l readme.md` — 412 lines; no gate rerun
-- Full `./bin/dev test` and `ganda repo audit` — left to CI and the host audit step
+- `./bin/dev build` — succeeded, 0 warnings, 0 errors
+- `dotnet run --file tests/ansi-string-utils-01-basic.cs` — passed, 21 tests
+- `dotnet run --file tests/ansi-string-utils-02-wrap-text.cs` — passed, 15 tests
+- `dotnet run --file tests/ansi-string-utils-03-emoji-width.cs` — passed, 7 tests
+- `dotnet run --file tests/cancel-key-press-01-basic.cs` — passed (custom runner, all checks printed)
+- `dotnet run --file tests/console-encoding-01-basic.cs` — passed, 22 tests
+- `dotnet run --file tests/continuous-integration-build-01-gate.cs` — passed, 5 tests
+- `dotnet run --file tests/hyperlink-01-basic.cs` — passed, 25 tests
+- `dotnet run --file tests/layout-01-basic.cs` — passed, 1 test
+- `dotnet run --file tests/layout-02-row-column.cs` — passed, 2 tests
+- `dotnet run --file tests/layout-03-grow.cs` — passed, 1 test
+- `dotnet run --file tests/layout-04-wrap.cs` — passed, 1 test
+- `dotnet run --file tests/layout-05-nesting.cs` — passed, 1 test
+- `dotnet run --file tests/layout-06-emoji-ansi.cs` — passed, 1 test
+- `dotnet run --file tests/layout-07-rounding.cs` — passed, 3 tests
+- `dotnet run --file tests/layout-08-min-width.cs` — passed, 1 test
+- `dotnet run --file tests/layout-09-terminal-extensions.cs` — passed, 4 tests
+- `dotnet run --file tests/layout-10-widgets.cs` — passed, 1 test
+- `dotnet run --file tests/panel-widget-01-basic.cs` — passed, 19 tests
+- `dotnet run --file tests/panel-widget-02-terminal-extensions.cs` — passed, 9 tests
+- `dotnet run --file tests/panel-widget-03-word-wrap.cs` — passed, 10 tests
+- `dotnet run --file tests/plain-main-01-capture.cs` — passed, 1 test
+- `dotnet run --file tests/rich-input-01-basic.cs` — passed, 25 tests
+- `dotnet run --file tests/rule-widget-01-basic.cs` — passed, 10 tests
+- `dotnet run --file tests/rule-widget-02-terminal-extensions.cs` — passed, 9 tests
+- `dotnet run --file tests/stream-access-01-basic.cs` — passed, 17 tests
+- `dotnet run --file tests/stream-access-02-terminal.cs` — passed, 19 tests
+- `dotnet run --file tests/table-widget-01-basic.cs` — passed, 10 tests
+- `dotnet run --file tests/table-widget-02-borders.cs` — passed, 6 tests
+- `dotnet run --file tests/table-widget-03-styling.cs` — passed, 11 tests
+- `dotnet run --file tests/table-widget-04-expand.cs` — passed, 7 tests
+- `dotnet run --file tests/table-widget-05-shrink.cs` — passed, 16 tests
+- `dotnet run --file tests/table-widget-06-emoji.cs` — passed, 3 tests
+- `dotnet run --file tests/table-widget-07-grow.cs` — passed, 12 tests
+- `dotnet run --file tests/table-widget-08-shrink-drop.cs` — passed, 12 tests
+- `dotnet run --file tests/table-widget-09-natural-width.cs` — passed, 6 tests
+- `dotnet run --file tests/table-widget-10-column-roles.cs` — passed, 9 tests
+- `dotnet run --file tests/terminal-color-state-01-basic.cs` — passed, 7 tests
+- `dotnet run --file tests/terminal-control-utilities-01-basic.cs` — passed, 13 tests
+- `dotnet run --file tests/terminal-cursor-properties.cs` — passed, 8 tests
+- `dotnet run --file tests/terminal-static-01-basic.cs` — passed, 10 tests
+- `dotnet run --file tests/terminal-static-02-properties.cs` — passed, 10 tests
+- `dotnet run --file tests/terminal-static-03-operations.cs` — passed, 7 tests
+- `dotnet run --file tests/terminal-static-04-format.cs` — passed, 18 tests
+- `dotnet run --file tests/terminal-static-05-widgets.cs` — passed, 16 tests
+- `dotnet run --file tests/terminal-static-06-color.cs` — passed, 14 tests (rerun after the TWA0054 comment fix)
+- `dotnet run --file tests/terminal-static-08-color.cs` — passed, 13 tests
+- `dotnet run --file tests/terminal-static-08-geometry.cs` — passed, 13 tests
+- `dotnet run --file tests/terminal-static-08-streams.cs` — passed, 18 tests
+- `dotnet run --file tests/terminal-window-buffer-geometry.cs` — passed, 9 tests
+- `dotnet run --file tests/test-terminal-context-01-integration.cs` — passed, 12 tests
+- `dotnet run --file tests/unicode-width-01-basic.cs` — passed, 21 tests
 
-Smoke:
-
-```bash
-dotnet run --file tests/table-widget-10-column-roles.cs
-```
-
-Expect: 9 passed. `Should_drop_optional_columns_first_next_later_last` shows the scrambled optional columns leaving in First, Next, Later, Last order at widths 120, 110, 95, 80 while `KEY-0001` stays whole. `Should_render_default_width_when_window_width_is_below_one` shows all four `WriteTable` overloads with `WindowWidth` 0, -1, and -120 printing the same lines as `Table.Render()` (80 columns), and `Table.Render(0)` still returning no lines.
+`table-widget-10-column-roles.cs` still covers the presets, drop order, and the `WindowWidth` below 1 fallback: 9 passed, including `Should_drop_optional_columns_first_next_later_last` and `Should_render_default_width_when_window_width_is_below_one`.
 
 ### Review
 

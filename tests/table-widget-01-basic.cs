@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test Table widget basic functionality
 #endregion
@@ -211,11 +213,11 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidget
       // Regression: AddRow stored a null cells array without validation,
       // deferring the failure to Render far from the call site.
       // Arrange
-      TableBuilder builder = new TableBuilder()
+      TableBuilder tableBuilder = new TableBuilder()
         .AddColumn("Name");
 
       // Act & Assert
-      Should.Throw<ArgumentNullException>(() => builder.AddRow(null!));
+      Should.Throw<ArgumentNullException>(() => tableBuilder.AddRow(null!));
 
       await Task.CompletedTask;
     }
@@ -225,28 +227,29 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidget
       // Regression: Build() returned the live table instance, so building twice
       // returned the same object and post-Build builder calls mutated it.
       // Arrange
-      TableBuilder builder = new TableBuilder()
+      TableBuilder tableBuilder = new TableBuilder()
         .AddColumn("Name")
         .AddRow("First");
 
       // Act
-      Table first = builder.Build();
+      Table firstTable = tableBuilder.Build();
 
-      _ = builder
+      _ = tableBuilder
         .AddColumn("Extra")
         .AddRow("Second", "X");
 
-      Table second = builder.Build();
+      Table secondTable = tableBuilder.Build();
 
       // Assert - each Build() returns a distinct, independent table
-      ReferenceEquals(first, second).ShouldBeFalse();
-      first.Columns.Count.ShouldBe(1);
-      first.Rows.Count.ShouldBe(1);
-      second.Columns.Count.ShouldBe(2);
-      second.Rows.Count.ShouldBe(2);
+      ReferenceEquals(firstTable, secondTable).ShouldBeFalse();
+      firstTable.Columns.Count.ShouldBe(1);
+      firstTable.Rows.Count.ShouldBe(1);
+      secondTable.Columns.Count.ShouldBe(2);
+      secondTable.Rows.Count.ShouldBe(2);
 
       await Task.CompletedTask;
     }
   }
 
 } // namespace TimeWarp.Terminal.Tests.Core.TableWidget
+#endregion

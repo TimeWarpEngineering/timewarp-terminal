@@ -1,3 +1,5 @@
+#region Design
+// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -23,8 +25,6 @@ namespace TimeWarp.Terminal;
 //      sum of rune widths, so combining marks add nothing to the base.
 #endregion
 
-using System.Globalization;
-
 /// <summary>
 /// Calculates terminal display width for Unicode text.
 /// Accounts for wide characters (CJK, emoji), zero-width characters
@@ -48,10 +48,10 @@ public static class UnicodeWidth
       return 0;
     }
 
-    UnicodeCategory category = Rune.GetUnicodeCategory(rune);
+    UnicodeCategory unicodeCategory = Rune.GetUnicodeCategory(rune);
 
     // Zero-width categories
-    if (category is UnicodeCategory.NonSpacingMark
+    if (unicodeCategory is UnicodeCategory.NonSpacingMark
         or UnicodeCategory.EnclosingMark
         or UnicodeCategory.Format)
     {
@@ -346,12 +346,12 @@ public static class UnicodeWidth
       return 0;
     }
 
-    TextElementEnumerator enumerator = StringInfo.GetTextElementEnumerator(text);
+    TextElementEnumerator textElementEnumerator = StringInfo.GetTextElementEnumerator(text);
     int totalWidth = 0;
 
-    while (enumerator.MoveNext())
+    while (textElementEnumerator.MoveNext())
     {
-      string grapheme = enumerator.GetTextElement();
+      string grapheme = textElementEnumerator.GetTextElement();
 
       // Fast path: single ASCII character
       if (grapheme.Length == 1 && grapheme[0] < 128)
@@ -420,3 +420,4 @@ public static class UnicodeWidth
     return totalWidth;
   }
 }
+#endregion

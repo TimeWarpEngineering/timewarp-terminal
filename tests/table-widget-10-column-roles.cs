@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test TableBuilder column role presets, ColumnDrop order, and the WriteTable fallback for WindowWidth below 1.
 #endregion
@@ -52,36 +54,36 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
         .Build();
 
       // Assert
-      TableColumn key = table.Columns[0];
-      key.Header.ShouldBe("Id");
-      key.Shrink.ShouldBeFalse();
-      key.Grow.ShouldBeFalse();
-      key.DropPriority.ShouldBeNull();
+      TableColumn keyTableColumn = table.Columns[0];
+      keyTableColumn.Header.ShouldBe("Id");
+      keyTableColumn.Shrink.ShouldBeFalse();
+      keyTableColumn.Grow.ShouldBeFalse();
+      keyTableColumn.DropPriority.ShouldBeNull();
 
-      TableColumn text = table.Columns[1];
-      text.Header.ShouldBe("Title");
-      text.Grow.ShouldBeTrue();
-      text.Shrink.ShouldBeTrue();
-      text.DropPriority.ShouldBeNull();
+      TableColumn textTableColumn = table.Columns[1];
+      textTableColumn.Header.ShouldBe("Title");
+      textTableColumn.Grow.ShouldBeTrue();
+      textTableColumn.Shrink.ShouldBeTrue();
+      textTableColumn.DropPriority.ShouldBeNull();
 
-      TableColumn content = table.Columns[2];
-      content.Header.ShouldBe("Notes");
-      content.Grow.ShouldBeFalse();
-      content.Shrink.ShouldBeTrue();
-      content.DropPriority.ShouldBeNull();
+      TableColumn contentTableColumn = table.Columns[2];
+      contentTableColumn.Header.ShouldBe("Notes");
+      contentTableColumn.Grow.ShouldBeFalse();
+      contentTableColumn.Shrink.ShouldBeTrue();
+      contentTableColumn.DropPriority.ShouldBeNull();
 
-      TableColumn optional = table.Columns[3];
-      optional.Header.ShouldBe("Path");
-      optional.DropPriority.ShouldBe(300);
-      optional.Grow.ShouldBeFalse();
-      optional.Shrink.ShouldBeTrue();
+      TableColumn optionalTableColumn = table.Columns[3];
+      optionalTableColumn.Header.ShouldBe("Path");
+      optionalTableColumn.DropPriority.ShouldBe(300);
+      optionalTableColumn.Grow.ShouldBeFalse();
+      optionalTableColumn.Shrink.ShouldBeTrue();
 
-      foreach (TableColumn column in table.Columns)
+      foreach (TableColumn columnTableColumn in table.Columns)
       {
-        column.Alignment.ShouldBe(Alignment.Left, column.Header);
-        column.MinWidth.ShouldBeNull(column.Header);
-        column.MaxWidth.ShouldBeNull(column.Header);
-        column.TruncateMode.ShouldBe(TruncateMode.End, column.Header);
+        columnTableColumn.Alignment.ShouldBe(Alignment.Left, columnTableColumn.Header);
+        columnTableColumn.MinWidth.ShouldBeNull(columnTableColumn.Header);
+        columnTableColumn.MaxWidth.ShouldBeNull(columnTableColumn.Header);
+        columnTableColumn.TruncateMode.ShouldBe(TruncateMode.End, columnTableColumn.Header);
       }
 
       await Task.CompletedTask;
@@ -121,10 +123,10 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
         (ColumnDrop.None, null)
       ];
 
-      foreach ((ColumnDrop drop, int? expected) in cases)
+      foreach ((ColumnDrop columnDrop, int? expected) in cases)
       {
-        Table table = new TableBuilder().AddOptionalColumn("Opt", drop).Build();
-        table.Columns[0].DropPriority.ShouldBe(expected, drop.ToString());
+        Table table = new TableBuilder().AddOptionalColumn("Opt", columnDrop).Build();
+        table.Columns[0].DropPriority.ShouldBe(expected, columnDrop.ToString());
       }
 
       await Task.CompletedTask;
@@ -132,17 +134,17 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
 
     public static async Task Should_reject_null_or_empty_header()
     {
-      TableBuilder builder = new();
+      TableBuilder tableBuilder = new();
 
-      Should.Throw<ArgumentNullException>(() => builder.AddKeyColumn(null!));
-      Should.Throw<ArgumentException>(() => builder.AddKeyColumn(""));
-      Should.Throw<ArgumentNullException>(() => builder.AddTextColumn(null!));
-      Should.Throw<ArgumentException>(() => builder.AddTextColumn(""));
-      Should.Throw<ArgumentNullException>(() => builder.AddContentColumn(null!));
-      Should.Throw<ArgumentException>(() => builder.AddContentColumn(""));
-      Should.Throw<ArgumentNullException>(() => builder.AddOptionalColumn(null!, ColumnDrop.First));
-      Should.Throw<ArgumentException>(() => builder.AddOptionalColumn("", ColumnDrop.First));
-      builder.Build().Columns.Count.ShouldBe(0);
+      Should.Throw<ArgumentNullException>(() => tableBuilder.AddKeyColumn(null!));
+      Should.Throw<ArgumentException>(() => tableBuilder.AddKeyColumn(""));
+      Should.Throw<ArgumentNullException>(() => tableBuilder.AddTextColumn(null!));
+      Should.Throw<ArgumentException>(() => tableBuilder.AddTextColumn(""));
+      Should.Throw<ArgumentNullException>(() => tableBuilder.AddContentColumn(null!));
+      Should.Throw<ArgumentException>(() => tableBuilder.AddContentColumn(""));
+      Should.Throw<ArgumentNullException>(() => tableBuilder.AddOptionalColumn(null!, ColumnDrop.First));
+      Should.Throw<ArgumentException>(() => tableBuilder.AddOptionalColumn("", ColumnDrop.First));
+      tableBuilder.Build().Columns.Count.ShouldBe(0);
 
       await Task.CompletedTask;
     }
@@ -218,14 +220,14 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
       }
 
       // Redirected output renders at natural width, whatever the window is.
-      using TestTerminal terminal = new()
+      using TestTerminal testTerminal = new()
       {
         IsOutputRedirected = true,
         WindowWidth = 40
       };
 
-      _ = terminal.WriteTable(table);
-      string output = terminal.Output;
+      _ = testTerminal.WriteTable(table);
+      string output = testTerminal.Output;
       output.ShouldContain(KeyCell);
       output.ShouldContain(title);
       output.ShouldContain(notes);
@@ -256,16 +258,16 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
       {
         foreach (int windowWidth in new[] { 0, -1, -120 })
         {
-          using TestTerminal terminal = new()
+          using TestTerminal testTerminal = new()
           {
             IsOutputRedirected = false,
             WindowWidth = windowWidth
           };
 
-          write(terminal);
+          write(testTerminal);
 
           string label = $"{name} window {windowWidth}";
-          string[] lines = [.. OutputLines(terminal.Output).Select(AnsiStringUtils.StripAnsiCodes)];
+          string[] lines = [.. OutputLines(testTerminal.Output).Select(AnsiStringUtils.StripAnsiCodes)];
           lines.ShouldBe(expected, label);
           string.Join('\n', lines).ShouldContain(KeyCell, Case.Sensitive, label);
           foreach (string line in lines)
@@ -278,9 +280,9 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
       await Task.CompletedTask;
     }
 
-    private static void ConfigureDrop(TableBuilder table)
+    private static void ConfigureDrop(TableBuilder tableBuilder)
     {
-      _ = table
+      _ = tableBuilder
         .AddKeyColumn("Id")
         .AddTextColumn("Title")
         .AddOptionalColumn("Lst", ColumnDrop.Last)
@@ -292,9 +294,9 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
 
     private static Table DropTable()
     {
-      TableBuilder builder = new();
-      ConfigureDrop(builder);
-      return builder.Build();
+      TableBuilder tableBuilder = new();
+      ConfigureDrop(tableBuilder);
+      return tableBuilder.Build();
     }
 
     private static void AssertVisible(Table table, int width, bool first, bool next, bool later, bool last)
@@ -315,12 +317,12 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
       }
     }
 
-    private static void AssertOptions(TableColumn column, Alignment alignment, int minWidth, int maxWidth, TruncateMode truncateMode)
+    private static void AssertOptions(TableColumn tableColumn, Alignment alignment, int minWidth, int maxWidth, TruncateMode truncateMode)
     {
-      column.Alignment.ShouldBe(alignment, column.Header);
-      column.MinWidth.ShouldBe(minWidth, column.Header);
-      column.MaxWidth.ShouldBe(maxWidth, column.Header);
-      column.TruncateMode.ShouldBe(truncateMode, column.Header);
+      tableColumn.Alignment.ShouldBe(alignment, tableColumn.Header);
+      tableColumn.MinWidth.ShouldBe(minWidth, tableColumn.Header);
+      tableColumn.MaxWidth.ShouldBe(maxWidth, tableColumn.Header);
+      tableColumn.TruncateMode.ShouldBe(truncateMode, tableColumn.Header);
     }
 
     private static string[] OutputLines(string output)
@@ -328,3 +330,4 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
   }
 
 } // namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
+#endregion

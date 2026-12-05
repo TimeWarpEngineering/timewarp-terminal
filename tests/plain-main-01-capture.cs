@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Compiles the README plain-Main sample: IConsole and ITerminal writes asserted with TestTerminal.
 #endregion
@@ -32,13 +34,13 @@ namespace TimeWarp.Terminal.Tests.Core.PlainMain
 
     public static async Task Should_capture_iconsole_and_iterminal_output()
     {
-      using TestTerminal terminal = new();
+      using TestTerminal testTerminal = new();
 
-      AppStatus.Write(terminal, "ready");
-      Greeting.Write(terminal, "World");
+      AppStatus.Write(testTerminal, "ready");
+      Greeting.Write(testTerminal, "World");
 
-      terminal.OutputContains("ready").ShouldBeTrue();
-      terminal.OutputContains("Hello, World").ShouldBeTrue();
+      testTerminal.OutputContains("ready").ShouldBeTrue();
+      testTerminal.OutputContains("Hello, World").ShouldBeTrue();
 
       await Task.CompletedTask;
     }
@@ -60,3 +62,4 @@ namespace TimeWarp.Terminal.Tests.Core.PlainMain
     }
   }
 }
+#endregion

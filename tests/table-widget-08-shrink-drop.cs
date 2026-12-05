@@ -1,6 +1,8 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
+#region Design
+// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test Table column Shrink and DropPriority.
 #endregion
@@ -346,3 +348,4 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
   }
 
 } // namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
+#endregion
