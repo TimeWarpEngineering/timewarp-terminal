@@ -88,6 +88,24 @@ Acceptance, in my words:
 - CI fix: run 47492455870 on `81388d2` failed TWA0023 after the SourceGenerators beta.21 bump. The local build also failed TWA0053 and TW0007. Fixed on this branch.
 - CI fix: run 47496167606 attempt 2 on `611ea52` failed TWA0053 and TWA0023 while compiling `tools/dev-cli`. The pinned DevCli package also renamed the check-version and packages-artifact members the release pipeline calls. Fixed on this branch.
 
+- CI fix (third layer, samples): run 47497481829 on `2a22eb9` passed Clean and Build, then failed Verify Samples at `samples/emoji-table-widget.cs` with TWA0053 (seven comments outside a Purpose/Design region) and TWA0023 (`terminal` must end with the type stem `TimeWarpTerminal`). See `## Resume: fix the samples`.
+
+## Resume: fix the samples
+
+The feature in this task is finished and reviewed. Do not re-implement or re-review it. What is left is one more layer of the analyzer migration.
+
+Context: `ganda repo audit --fix` bumped `TimeWarp.SourceGenerators` to 1.0.0-beta.21 on this branch. That turned TWA0023, TWA0053, and TW0007 into errors across the whole repo, in files this task never touched. `source/`, `tests/`, and `tools/dev-cli/` are already fixed on this branch. `samples/` is the only part left.
+
+Do this:
+
+- Fix all six samples in one pass, not only the one CI named. CI stops at the first failing sample: `emoji-table-widget.cs`, `hyperlink-widget.cs`, `layout-dashboard.cs`, `panel-widget.cs`, `rule-widget.cs`, `table-widget.cs`.
+- Follow the same conventions the earlier fixes on this branch used: locals end with the type stem, why and constraints go in a Design region, comments that restate the code are deleted.
+- Samples are what a reader copies. Keep them readable, and keep their output the same.
+- Validate with the sample step only: `./bin/dev verify-samples` must pass for every sample. Do not run the full test suite; the tests were already run under the new analyzers and nothing in `samples/` feeds them.
+- Add the result to `## Results`.
+
+why: Steven 2026-12-05, "relaunch it and fix the samples", and tell the agent what is going on so it does not have to find out.
+
 ## Review
 
 - Round 1: Done
