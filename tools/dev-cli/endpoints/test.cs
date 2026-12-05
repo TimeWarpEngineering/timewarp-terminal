@@ -11,16 +11,8 @@
 // artifacts/coverage/coverage.cobertura.xml (filtered by tests/coverage.runsettings).
 #endregion
 
-// ═══════════════════════════════════════════════════════════════════════════════
-// TEST COMMAND
-// ═══════════════════════════════════════════════════════════════════════════════
-// Run CI test suite
-
 namespace DevCli;
 
-/// <summary>
-/// Run CI test suite
-/// </summary>
 [NuruRoute("test", Description = "Run CI test suite")]
 public sealed class TestCommand : ICommand<Unit>
 {
@@ -134,8 +126,6 @@ public sealed class TestCommand : ICommand<Unit>
 
     private async Task RunRunfilesAsync(string repoRoot, CancellationToken cancellationToken)
     {
-      // The test suite is .NET 11 file-based apps (runfiles) under tests/,
-      // not VSTest projects, so `dotnet test` on the solution finds nothing
       string testsDir = Path.Combine(repoRoot, "tests");
       string[] testFiles = Directory.GetFiles(testsDir, "*.cs", SearchOption.TopDirectoryOnly);
       Array.Sort(testFiles, StringComparer.Ordinal);

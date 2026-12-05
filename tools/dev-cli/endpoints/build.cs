@@ -2,16 +2,8 @@
 // Development CLI for TimeWarp.Terminal repository operations
 #endregion
 
-// ═══════════════════════════════════════════════════════════════════════════════
-// BUILD COMMAND
-// ═══════════════════════════════════════════════════════════════════════════════
-// Build all TimeWarp.Terminal projects
-
 namespace DevCli;
 
-/// <summary>
-/// Build all TimeWarp.Terminal projects
-/// </summary>
 [NuruRoute("build", Description = "Build all TimeWarp.Terminal projects")]
 public sealed class BuildCommand : ICommand<Unit>
 {

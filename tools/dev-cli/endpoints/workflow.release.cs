@@ -5,6 +5,9 @@
 #region Design
 // Same Handler as workflow.cs. This part is the six release steps plus the
 // isolated nupkg/snupkg push and the best-effort site rebuild dispatch.
+// A dispatch failure does not fail a release that already pushed. Locally gh's
+// stored auth suffices. In Actions the job token cannot reach another repo, so
+// REBUILD_DISPATCH_TOKEN is used as GH_TOKEN for that call only.
 #endregion
 
 namespace DevCli;
@@ -28,16 +31,16 @@ public sealed partial class WorkflowCommand
       if (eventName == "release")
       {
         string? refName = Environment.GetEnvironmentVariable("GITHUB_REF_NAME");
-        TagAssertionResult tagResult = TagAssertion.Validate(refName, propsVersion);
+        TagAssertionResult tagAssertionResult = TagAssertion.Validate(refName, propsVersion);
 
-        if (!tagResult.IsValid)
+        if (!tagAssertionResult.IsValid)
         {
-          Terminal.WriteErrorLine($"Release gate failed: {tagResult.Error}");
+          Terminal.WriteErrorLine($"Release gate failed: {tagAssertionResult.Error}");
           AbortPipeline("release tag does not match source version");
           return;
         }
 
-        Terminal.WriteLine($"Tag assertion passed: {tagResult.ExpectedTag}");
+        Terminal.WriteLine($"Tag assertion passed: {tagAssertionResult.ExpectedTag}");
       }
       else
       {
@@ -54,7 +57,7 @@ public sealed partial class WorkflowCommand
       TagPinOutcome tagPinOutcome = await CheckTagPinAsync(propsVersion);
       string pinTag = $"v{propsVersion}";
 
-      switch (tagPinOutcome.Status)
+      switch (tagPinOutcome.TagPinStatus)
       {
         case TagPinStatus.NoTag:
           Terminal.WriteLine($"Tag pin: {pinTag} not yet tagged.");
@@ -75,14 +78,14 @@ public sealed partial class WorkflowCommand
           return;
 
         default:
-          Terminal.WriteErrorLine($"Release gate failed: unhandled tag pin status '{tagPinOutcome.Status}'.");
+          Terminal.WriteErrorLine($"Release gate failed: unhandled tag pin status '{tagPinOutcome.TagPinStatus}'.");
           AbortPipeline("unhandled tag pin status");
           return;
       }
 
-      AncestorCheckOutcome ancestorOutcome = await CheckHeadAncestorOfMasterAsync();
+      AncestorCheckOutcome ancestorCheckOutcome = await CheckHeadAncestorOfMasterAsync();
 
-      switch (ancestorOutcome.Status)
+      switch (ancestorCheckOutcome.AncestorCheckStatus)
       {
         case AncestorCheckStatus.NotAncestor:
           Terminal.WriteErrorLine("Release gate failed: current commit is not an ancestor of master. Releases must be cut from commits on master.");
@@ -95,7 +98,7 @@ public sealed partial class WorkflowCommand
           return;
 
         case AncestorCheckStatus.GitError:
-          Terminal.WriteErrorLine($"Release gate failed: ancestor check could not run — {ancestorOutcome.Detail}");
+          Terminal.WriteErrorLine($"Release gate failed: ancestor check could not run — {ancestorCheckOutcome.Detail}");
           AbortPipeline("ancestor check could not run");
           return;
 
@@ -104,7 +107,7 @@ public sealed partial class WorkflowCommand
           break;
 
         default:
-          Terminal.WriteErrorLine($"Release gate failed: unhandled ancestor check status '{ancestorOutcome.Status}'.");
+          Terminal.WriteErrorLine($"Release gate failed: unhandled ancestor check status '{ancestorCheckOutcome.AncestorCheckStatus}'.");
           AbortPipeline("unhandled ancestor check status");
           return;
       }
@@ -115,7 +118,7 @@ public sealed partial class WorkflowCommand
 
       if (Environment.ExitCode != 0)
       {
-        AbortPipeline(CheckVersionAbort.FormatAbortReason(checkVersionHandler.Outcome, checkVersionHandler.GitHubPackagesFailure));
+        AbortPipeline(CheckVersionAbort.FormatAbortReason(checkVersionHandler.LastCheckVersionOutcome, checkVersionHandler.GitHubPackageFeedUnreadableException));
         return;
       }
 
@@ -131,18 +134,18 @@ public sealed partial class WorkflowCommand
       }
 
       List<ReleasePackage> releasePackages = [];
-      foreach (PackableProject project in packableProjects)
+      foreach (PackableProject packableProject in packableProjects)
       {
-        string? projectVersion = await ResolveProjectVersionAsync(repoRoot, project.ProjectPath, cancellationToken);
+        string? projectVersion = await ResolveProjectVersionAsync(repoRoot, packableProject.ProjectPath, cancellationToken);
 
         if (string.IsNullOrWhiteSpace(projectVersion))
         {
-          Terminal.WriteErrorLine($"Release gate failed: could not evaluate <Version> for {project.PackageId} ({Path.GetRelativePath(repoRoot, project.ProjectPath)}).");
+          Terminal.WriteErrorLine($"Release gate failed: could not evaluate <Version> for {packableProject.PackageId} ({Path.GetRelativePath(repoRoot, packableProject.ProjectPath)}).");
           AbortPipeline("package version unresolvable");
           return;
         }
 
-        releasePackages.Add(new ReleasePackage(project.PackageId, projectVersion));
+        releasePackages.Add(new ReleasePackage(packableProject.PackageId, projectVersion));
       }
 
       List<ReleasePackage> driftedPackages = [.. releasePackages.Where(package => !string.Equals(package.Version, propsVersion, StringComparison.Ordinal))];
@@ -158,9 +161,9 @@ public sealed partial class WorkflowCommand
 
       WriteStepBanner("Step 3/6: Locate CI Run");
 
-      LocateRunOutcome locateOutcome = await LocateCiRunAsync();
+      LocateRunOutcome locateRunOutcome = await LocateCiRunAsync();
 
-      switch (locateOutcome.Status)
+      switch (locateRunOutcome.LocateRunStatus)
       {
         case LocateRunStatus.GhUnavailable:
           Terminal.WriteErrorLine("Release gate failed: release mode promotes CI-built artifacts and requires the gh CLI. On runners GH_TOKEN is provided by workflow.yml; locally install gh and run 'gh auth login'.");
@@ -168,12 +171,12 @@ public sealed partial class WorkflowCommand
           return;
 
         case LocateRunStatus.GhFailed:
-          Terminal.WriteErrorLine($"Release gate failed: gh run list failed — {locateOutcome.Detail}. If this is transient (network/rate limit), retry; for auth issues run 'gh auth login'.");
+          Terminal.WriteErrorLine($"Release gate failed: gh run list failed — {locateRunOutcome.Detail}. If this is transient (network/rate limit), retry; for auth issues run 'gh auth login'.");
           AbortPipeline("gh run list failed");
           return;
 
         case LocateRunStatus.NoMatchingRun:
-          Terminal.WriteErrorLine($"Release gate failed: no successful CI run of workflow.yml exists for commit {locateOutcome.HeadSha}. Only tested CI artifacts are published — this commit must pass CI first. If a run failed, fix and re-run it (gh run rerun <run-id>).");
+          Terminal.WriteErrorLine($"Release gate failed: no successful CI run of workflow.yml exists for commit {locateRunOutcome.HeadSha}. Only tested CI artifacts are published — this commit must pass CI first. If a run failed, fix and re-run it (gh run rerun <run-id>).");
           AbortPipeline("no successful CI run found");
           return;
 
@@ -181,34 +184,34 @@ public sealed partial class WorkflowCommand
           break;
 
         default:
-          Terminal.WriteErrorLine($"Release gate failed: unhandled locate-run status '{locateOutcome.Status}'.");
+          Terminal.WriteErrorLine($"Release gate failed: unhandled locate-run status '{locateRunOutcome.LocateRunStatus}'.");
           AbortPipeline("unhandled locate-run status");
           return;
       }
 
-      Terminal.WriteLine($"Found {locateOutcome.CandidateRuns.Count} candidate CI run(s) for commit {ShortSha(locateOutcome.HeadSha)}.");
+      Terminal.WriteLine($"Found {locateRunOutcome.CandidateRuns.Count} candidate CI run(s) for commit {ShortSha(locateRunOutcome.HeadSha)}.");
 
       WriteStepBanner("Step 4/6: Download Artifact");
 
-      DownloadArtifactOutcome downloadOutcome = await DownloadPackagesArtifactAsync(repoRoot, locateOutcome.CandidateRuns);
+      DownloadArtifactOutcome downloadArtifactOutcome = await DownloadPackagesArtifactAsync(repoRoot, locateRunOutcome.CandidateRuns);
 
-      if (downloadOutcome.Status == DownloadArtifactStatus.Exhausted)
+      if (downloadArtifactOutcome.DownloadArtifactStatus == DownloadArtifactStatus.Exhausted)
       {
-        if (downloadOutcome.ExpiredEncounters.Count > 0)
+        if (downloadArtifactOutcome.ExpiredEncounters.Count > 0)
         {
-          string expiredDetail = string.Join("; ", downloadOutcome.ExpiredEncounters.Select(encounter => $"run {encounter.RunId} ({encounter.Event}): {string.Join(", ", encounter.ArtifactNames)}"));
-          Terminal.WriteErrorLine($"Release gate failed: every candidate CI run's Packages-* artifact has expired — {expiredDetail}. Re-run CI to produce a fresh tested artifact (gh run rerun {downloadOutcome.ExpiredEncounters[0].RunId}).");
+          string expiredDetail = string.Join("; ", downloadArtifactOutcome.ExpiredEncounters.Select(encounter => $"run {encounter.RunId} ({encounter.Event}): {string.Join(", ", encounter.ArtifactNames)}"));
+          Terminal.WriteErrorLine($"Release gate failed: every candidate CI run's Packages-* artifact has expired — {expiredDetail}. Re-run CI to produce a fresh tested artifact (gh run rerun {downloadArtifactOutcome.ExpiredEncounters[0].RunId}).");
         }
         else
         {
-          Terminal.WriteErrorLine($"Release gate failed: no candidate CI run for commit {locateOutcome.HeadSha} uploaded a Packages-* artifact. Re-run CI to produce one (gh run rerun {locateOutcome.CandidateRuns[0].DatabaseId}).");
+          Terminal.WriteErrorLine($"Release gate failed: no candidate CI run for commit {locateRunOutcome.HeadSha} uploaded a Packages-* artifact. Re-run CI to produce one (gh run rerun {locateRunOutcome.CandidateRuns[0].DatabaseId}).");
         }
 
         AbortPipeline("no usable CI artifact found");
         return;
       }
 
-      Terminal.WriteLine($"Downloaded '{downloadOutcome.ArtifactName}' from run {downloadOutcome.Run!.DatabaseId} ({downloadOutcome.Run.Event}).");
+      Terminal.WriteLine($"Downloaded '{downloadArtifactOutcome.ArtifactName}' from run {downloadArtifactOutcome.CiRunSummary!.DatabaseId} ({downloadArtifactOutcome.CiRunSummary.Event}).");
 
       WriteStepBanner("Step 5/6: Verify Package Set");
 
@@ -216,31 +219,31 @@ public sealed partial class WorkflowCommand
       string[] actualNupkgPaths = Directory.Exists(artifactsDir) ? Directory.GetFiles(artifactsDir, "*.nupkg") : [];
       List<string> actualFileNames = [.. actualNupkgPaths.Select(path => Path.GetFileName(path)!)];
 
-      PackageSetVerification verification = CiRunPromotion.VerifyPackageSet(actualFileNames, packableProjects, propsVersion);
+      PackageSetVerification packageSetVerification = CiRunPromotion.VerifyPackageSet(actualFileNames, packableProjects, propsVersion);
 
-      if (!verification.IsMatch)
+      if (!packageSetVerification.IsMatch)
       {
-        if (verification.Missing.Count > 0)
+        if (packageSetVerification.Missing.Count > 0)
         {
-          Terminal.WriteErrorLine($"Release gate failed: downloaded artifact is missing package(s): {string.Join(", ", verification.Missing)}.");
+          Terminal.WriteErrorLine($"Release gate failed: downloaded artifact is missing package(s): {string.Join(", ", packageSetVerification.Missing)}.");
         }
 
-        if (verification.Unexpected.Count > 0)
+        if (packageSetVerification.Unexpected.Count > 0)
         {
-          Terminal.WriteErrorLine($"Release gate failed: downloaded artifact has unexpected package(s): {string.Join(", ", verification.Unexpected)}.");
+          Terminal.WriteErrorLine($"Release gate failed: downloaded artifact has unexpected package(s): {string.Join(", ", packageSetVerification.Unexpected)}.");
         }
 
-        Terminal.WriteErrorLine($"CI run likely predates the version bump — re-run CI on commit {locateOutcome.HeadSha} and retry.");
+        Terminal.WriteErrorLine($"CI run likely predates the version bump — re-run CI on commit {locateRunOutcome.HeadSha} and retry.");
         AbortPipeline("downloaded package set does not match derived packable set");
         return;
       }
 
       List<string> missingSymbols = [];
-      foreach (ReleasePackage package in releasePackages)
+      foreach (ReleasePackage releasePackage in releasePackages)
       {
-        if (!File.Exists(Path.Combine(artifactsDir, package.SymbolFileName)))
+        if (!File.Exists(Path.Combine(artifactsDir, releasePackage.SymbolFileName)))
         {
-          missingSymbols.Add(package.SymbolFileName);
+          missingSymbols.Add(releasePackage.SymbolFileName);
         }
       }
 
@@ -269,9 +272,9 @@ public sealed partial class WorkflowCommand
         return;
       }
 
-      foreach (ReleasePackage package in releasePackages)
+      foreach (ReleasePackage releasePackage in releasePackages)
       {
-        await NotifySoftwareSiteAsync(repoRoot, package.PackageId, package.Version);
+        await NotifySoftwareSiteAsync(repoRoot, releasePackage.PackageId, releasePackage.Version);
       }
 
       Terminal.WriteLine("");
@@ -284,10 +287,10 @@ public sealed partial class WorkflowCommand
     {
       string artifactsDir = Path.Combine(repoRoot, ArtifactsSubPath);
 
-      foreach (ReleasePackage package in packages)
+      foreach (ReleasePackage releasePackage in packages)
       {
-        string nupkgPath = Path.Combine(artifactsDir, package.FileName);
-        string snupkgPath = Path.Combine(artifactsDir, package.SymbolFileName);
+        string nupkgPath = Path.Combine(artifactsDir, releasePackage.FileName);
+        string snupkgPath = Path.Combine(artifactsDir, releasePackage.SymbolFileName);
 
         if (!File.Exists(nupkgPath))
         {
@@ -315,8 +318,6 @@ public sealed partial class WorkflowCommand
       Terminal.WriteLine("\n✓ Packages pushed to NuGet.org");
     }
 
-    // Copy one package into an empty directory and push that copy. dotnet nuget
-    // push of a nupkg also pushes a sibling snupkg when one sits beside it.
     private async Task PushFileIsolatedAsync(string sourcePath, string apiKey, CancellationToken cancellationToken)
     {
       string fileName = Path.GetFileName(sourcePath);
@@ -352,15 +353,11 @@ public sealed partial class WorkflowCommand
 
     private async Task NotifySoftwareSiteAsync(string repoRoot, string packageId, string version)
     {
-      // Best effort. A failure here must never fail a release that already pushed.
-      // Locally gh's stored auth suffices. In Actions the job token cannot reach
-      // another repo, so workflow.yml passes an App installation token as
-      // REBUILD_DISPATCH_TOKEN and this call uses it as GH_TOKEN only.
       Terminal.WriteLine($"\nNotifying timewarp-software to rebuild the site for {packageId}...");
 
       string? rebuildToken = Environment.GetEnvironmentVariable("REBUILD_DISPATCH_TOKEN");
 
-      GhApiBuilder dispatch = Gh.Api("repos/TimeWarpEngineering/timewarp-software/dispatches")
+      GhApiBuilder ghApiBuilder = Gh.Api("repos/TimeWarpEngineering/timewarp-software/dispatches")
         .WithRawField("event_type", "rebuild")
         .WithRawField("client_payload[package]", packageId)
         .WithRawField("client_payload[version]", version)
@@ -369,13 +366,13 @@ public sealed partial class WorkflowCommand
 
       if (!string.IsNullOrEmpty(rebuildToken))
       {
-        dispatch = dispatch.WithEnvironmentVariable("GH_TOKEN", rebuildToken);
+        ghApiBuilder = ghApiBuilder.WithEnvironmentVariable("GH_TOKEN", rebuildToken);
       }
 
       int exitCode;
       try
       {
-        exitCode = await dispatch.RunAsync();
+        exitCode = await ghApiBuilder.RunAsync();
       }
       catch (System.ComponentModel.Win32Exception)
       {
@@ -394,19 +391,19 @@ public sealed partial class WorkflowCommand
 
     private static async Task<string?> ResolveProjectVersionAsync(string repoRoot, string projectPath, CancellationToken cancellationToken)
     {
-      CommandOutput result = await DotNet.MsBuild(projectPath)
+      CommandOutput commandOutput = await DotNet.MsBuild(projectPath)
         .WithGetProperty("Version")
         .WithNoLogo()
         .WithWorkingDirectory(repoRoot)
         .WithNoValidation()
         .CaptureAsync(cancellationToken);
 
-      if (result.ExitCode != 0)
+      if (commandOutput.ExitCode != 0)
       {
         return null;
       }
 
-      string version = result.Stdout.Trim();
+      string version = commandOutput.Stdout.Trim();
       return string.IsNullOrWhiteSpace(version) ? null : version;
     }
   }

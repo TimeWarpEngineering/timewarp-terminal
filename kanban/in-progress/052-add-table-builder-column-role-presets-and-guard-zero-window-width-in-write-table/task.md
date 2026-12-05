@@ -86,6 +86,7 @@ Acceptance, in my words:
 - Review oracle: tw-implementation-review round 1 by Grok (grok-4.7), effort 2, roster general, turn cap 120, session 7337c736-6be6-4bde-9636-75dcb77233f9, ganda session 177247; disposition clean (0 open) — 2026-12-05
 - Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7), session 7337c736-6be6-4bde-9636-75dcb77233f9, max-turns 120, artifacts general.md, merged.md, disposition.md — 2026-12-05T07:05:20Z
 - CI fix: run 47492455870 on `81388d2` failed TWA0023 after the SourceGenerators beta.21 bump. The local build also failed TWA0053 and TW0007. Fixed on this branch.
+- CI fix: run 47496167606 attempt 2 on `611ea52` failed TWA0053 and TWA0023 while compiling `tools/dev-cli`. The pinned DevCli package also renamed the check-version and packages-artifact members the release pipeline calls. Fixed on this branch.
 
 ## Review
 
@@ -106,6 +107,8 @@ Files: `source/timewarp-terminal/widgets/column-drop.cs` (new), `source/timewarp
 Audit fix pass: `readme.md` reached 521 lines and failed `source-file-line-cap` (cap 500). The ANSI colors, `ConsoleColor`, hyperlinks, and `AnsiStringUtils` sections moved to `documentation/styling.md`; the readme keeps a short section that links there (absolute GitHub URL, since the readme is packed into the nupkg). The readme is now 412 lines.
 
 CI on `81388d2` (run 47492455870) failed after `TimeWarp.SourceGenerators` 1.0.0-beta.21 turned TWA0023, TWA0053, and TW0007 into errors. Locals and private parameters now end with the type stem. Public contract names and the `System.Console` mirrors (`In`, `Out`, `Error`, `ForegroundColor`, `BackgroundColor`, and the `SetIn` / `SetOut` / `SetError` parameters) keep their names under `[TypeStemIdentifier]` with a reason, so named arguments stay. Member XML documentation stays attached to each member inside a file-level Design region, because the package generates documentation. File-level `using` directives moved to `global-usings.cs`. A bright-blue SGR note in `tests/terminal-static-06-color.cs` no longer puts `104` in parentheses, which TWA0054 treats as dated text.
+
+CI on `611ea52` (run 47496167606, attempt 2) compiled `tools/dev-cli/dev.cs` and failed the same analyzers there, plus calls to DevCli members that 4.0.0-beta.20 renamed. Dev-cli locals and record parameters now end with the type stem. Banner comments and XML summaries that restated the route descriptions are gone; the why for clearing packages, requiring both package files, sample working directories, and the non-fatal site rebuild sits in Design. The release pipeline reads `LastCheckVersionOutcome`, `GitHubPackageFeedUnreadableException`, `PackagesArtifactStatus`, and `RunArtifact`.
 
 ### How to validate
 
@@ -165,6 +168,13 @@ The dev CLI `test` command takes no file argument, so each runfile ran alone wit
 - `dotnet run --file tests/unicode-width-01-basic.cs` — passed, 21 tests
 
 `table-widget-10-column-roles.cs` still covers the presets, drop order, and the `WindowWidth` below 1 fallback: 9 passed, including `Should_drop_optional_columns_first_next_later_last` and `Should_render_default_width_when_window_width_is_below_one`.
+
+CI fix for run 47496167606. `./bin/dev test` takes no file argument, so the covering runfile ran with `dotnet run --file`. `./bin/dev deps check` was not run; this fix did not change a package reference.
+
+- `dotnet build tools/dev-cli/dev.cs` — succeeded, 0 warnings, 0 errors
+- `dotnet run --file tools/dev-cli/dev.cs -- self-install` — installed `./bin/dev`
+- `./bin/dev build` — succeeded, 0 warnings, 0 errors
+- `dotnet run --file tests/continuous-integration-build-01-gate.cs` — passed, 5 tests
 
 ### Review
 

@@ -2,16 +2,12 @@
 // Development CLI for TimeWarp.Terminal repository operations
 #endregion
 
-// ═══════════════════════════════════════════════════════════════════════════════
-// VERIFY SAMPLES COMMAND
-// ═══════════════════════════════════════════════════════════════════════════════
-// Verify sample compilation
+#region Design
+// Samples run with working directory samples/ so relative paths in the runfiles resolve.
+#endregion
 
 namespace DevCli;
 
-/// <summary>
-/// Verify sample compilation
-/// </summary>
 [NuruRoute("verify-samples", Description = "Verify sample compilation")]
 public sealed class VerifySamplesCommand : ICommand<Unit>
 {
@@ -39,7 +35,6 @@ public sealed class VerifySamplesCommand : ICommand<Unit>
         return Unit.Value;
       }
 
-      // Find all .cs runfiles in samples directory
       string[] sampleFiles = Directory.GetFiles(samplesDir, "*.cs", SearchOption.TopDirectoryOnly);
 
       if (sampleFiles.Length == 0)
@@ -55,7 +50,6 @@ public sealed class VerifySamplesCommand : ICommand<Unit>
         string fileName = Path.GetFileName(sampleFile);
         Terminal.WriteLine($"\n  Verifying {fileName}...");
 
-        // Run from samples directory so relative paths work
         int exitCode = await DotNet.Run()
           .WithFile(sampleFile)
           .WithArguments("--help")
