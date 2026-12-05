@@ -93,6 +93,7 @@ Acceptance, in my words:
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 10aea697-f553-47a8-8594-35942b39a07c, max-turns 500, Done — 2026-12-05T11:00:50Z
 - Review oracle: tw-implementation-review round 2 by Grok (grok-4.7), effort 3, roster general, turn cap 200, session f3d4b3a6-1843-4828-a771-20b0423a35de, ganda session 907080 — 2026-12-05. M1 open (suggestion). Disposition not closed.
 - Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7), session f3d4b3a6-1843-4828-a771-20b0423a35de, max-turns 200, artifacts general.md, merged.md, disposition.md — 2026-12-05T11:08:30Z
+- Implement oracle: implement-fix-2 by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 9fad089e-efef-4911-96e6-881d12dfcce4, max-turns 500, Done — 2026-12-05T11:09:14Z
 
 ## Resume: fix the samples
 
