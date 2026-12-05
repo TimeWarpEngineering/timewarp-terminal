@@ -48,13 +48,27 @@ Add public `ColumnDrop` enum and four fluent methods on `TableBuilder` (in names
   - `WriteTable` with `IsOutputRedirected = false` and `WindowWidth = 0` (and negative width) falling back to default width and printing the table instead of empty output
 - Document the column role presets, `ColumnDrop`, and the `WindowWidth < 1` fallback in `readme.md` and XML docs.
 
+## Goal (implementer restatement)
+
+Move the column-role helpers that `timewarp-ganda` built locally into `TimeWarp.Terminal`, and stop `WriteTable` from printing nothing when a headless terminal reports `WindowWidth` 0.
+
+Acceptance, in my words:
+
+- A public `ColumnDrop` enum exists with `First = 400`, `Next = 300`, `Later = 200`, `Last = 100` (higher drops first).
+- `TableBuilder` has `AddKeyColumn` (`Shrink = false`), `AddTextColumn` (`Grow = true`), `AddContentColumn` (`Grow = false`, `Shrink = true`), and `AddOptionalColumn` (`DropPriority = (int)drop`). Each forwards alignment, min width, max width, and truncate mode, rejects a null or empty header, and has XML docs.
+- A narrow render keeps key columns whole, drops optional columns First, then Next, then Later, then Last, and truncates the text column with `…`.
+- `WriteTable` on a non-redirected terminal with `WindowWidth < 1` renders at the default 80 columns instead of `Render(0)`. `Table.Render(int)` is unchanged.
+- A new executable Jaribu runfile covers the presets, forwarded options, drop order, text plus content columns staying whole (fitted and redirected), and the zero and negative width fallback.
+- `readme.md` documents the presets, `ColumnDrop`, and the fallback.
+- `./bin/dev build` and the new test file pass. CI runs the full suite; the host runs the audit.
+
 ## Checklist
 
-- [ ] Add public `ColumnDrop` enum (`First = 400`, `Next = 300`, `Later = 200`, `Last = 100`)
-- [ ] Add `AddKeyColumn`, `AddTextColumn`, `AddContentColumn`, and `AddOptionalColumn` to `TableBuilder`
-- [ ] Guard `terminal.WindowWidth < 1` in `TerminalTableExtensions.RenderForOutput` (fall back to `table.Render()`)
-- [ ] Add executable Jaribu test runfile covering presets, drop order, and `WindowWidth <= 0` fallback
-- [ ] Update `readme.md` and XML docs
+- [x] Add public `ColumnDrop` enum (`First = 400`, `Next = 300`, `Later = 200`, `Last = 100`)
+- [x] Add `AddKeyColumn`, `AddTextColumn`, `AddContentColumn`, and `AddOptionalColumn` to `TableBuilder`
+- [x] Guard `terminal.WindowWidth < 1` in `TerminalTableExtensions.RenderForOutput` (fall back to `table.Render()`)
+- [x] Add executable Jaribu test runfile covering presets, drop order, and `WindowWidth <= 0` fallback
+- [x] Update `readme.md` and XML docs
 - [ ] `./bin/dev build`, `./bin/dev test`, and `ganda repo audit` pass
 
 ## Acceptance criteria
@@ -73,3 +87,31 @@ Add public `ColumnDrop` enum and four fluent methods on `TableBuilder` (in names
 - No version bump in this task. Release `2.0.0-beta.6` is a separate task after this merges.
 - Follow-up consumer task: `timewarp-ganda` task 795 adopts these APIs, removes `source/timewarp-ganda-foundation/terminal/`, and applies `AddKeyColumn` / `AddTextColumn` to `ganda reposet show`.
 - why: Steven 2026-12-05, asked whether the table column presets and `TableFit` helpers belong in `timewarp-terminal` itself and chose "Move first."
+
+## Results
+
+Adds column role presets to `TableBuilder` so CLIs stop re-implementing them: `AddKeyColumn` (`Shrink = false`), `AddTextColumn` (`Grow = true`), `AddContentColumn` (`Grow = false`, `Shrink = true`), and `AddOptionalColumn` (`DropPriority` from a new public `ColumnDrop` enum: `First = 400`, `Next = 300`, `Later = 200`, `Last = 100`). Each preset forwards alignment, min width, max width, and truncate mode, and rejects a null or empty header. `ColumnDrop` also has `None = 0` because CA1008 requires a zero member on a public enum; it is `default(ColumnDrop)`, not a rank, and `AddOptionalColumn` leaves `DropPriority` null for it. `WriteTable` on a non-redirected terminal whose `WindowWidth` is below 1 (a headless session with no `TERM` can report 0) now renders at the default 80 columns via `Table.Render()` instead of `Render(0)`, which printed nothing. `Table.Render(int)` is unchanged. The readme and XML docs describe the presets, `ColumnDrop`, and the fallback. No version bump; `2.0.0-beta.6` is a separate task.
+
+Files: `source/timewarp-terminal/widgets/column-drop.cs` (new), `source/timewarp-terminal/widgets/table-builder.cs`, `source/timewarp-terminal/widgets/terminal-table-extensions.cs`, `tests/table-widget-10-column-roles.cs` (new, executable), `readme.md`.
+
+### How to validate
+
+Gates run (the dev CLI `test` command takes no file argument, so each runfile ran alone with `dotnet run --file`, one after another):
+
+- `./bin/dev build` — Build succeeded, 0 warnings, 0 errors
+- `dotnet run --file tests/table-widget-10-column-roles.cs` — 9/9 passed (new file)
+- `dotnet run --file tests/table-widget-09-natural-width.cs` — 6/6 passed (covers `WriteTable` width choice)
+- `dotnet run --file tests/table-widget-08-shrink-drop.cs` — 12/12 passed (covers `DropPriority`)
+- `dotnet run --file tests/terminal-static-05-widgets.cs` — 16/16 passed (covers `Terminal.WriteTable` facade)
+- `dotnet run --file tests/table-widget-01-basic.cs` — 10/10 passed (covers `TableBuilder`)
+- `./bin/dev deps check` — not run, no package reference changed
+- Full `./bin/dev test` and `ganda repo audit` — left to CI and the host audit step
+
+Smoke:
+
+```bash
+dotnet run --file tests/table-widget-10-column-roles.cs
+```
+
+Expect: 9 passed. `Should_drop_optional_columns_first_next_later_last` shows the scrambled optional columns leaving in First, Next, Later, Last order at widths 120, 110, 95, 80 while `KEY-0001` stays whole. `Should_render_default_width_when_window_width_is_below_one` shows all four `WriteTable` overloads with `WindowWidth` 0, -1, and -120 printing the same lines as `Table.Render()` (80 columns), and `Table.Render(0)` still returning no lines.
+
