@@ -2,12 +2,67 @@
 
 ## Description
 
-[Brief description of the task]
+`TimeWarp.Terminal` 2.0.0-beta.5 introduced `TableColumn.Shrink` and `TableColumn.DropPriority` (task 049), and task 051 moved redirected natural-width rendering into `ITerminal.WriteTable`. To use those options cleanly across CLI commands, `timewarp-ganda` task 785 built three local helpers under `source/timewarp-ganda-foundation/terminal/`:
+
+- `TableColumnPresets` (`AddKeyColumn`, `AddTextColumn`, `AddContentColumn`, `AddOptionalColumn`)
+- `ColumnDrop` (named drop ranks so call sites do not pass raw integers)
+- `TableFit` (which wrapped redirected natural width plus a `WindowWidth < 1` guard)
+
+These belong in `TimeWarp.Terminal` itself so every CLI using `TableBuilder` and `WriteTable` gets the same column roles and headless safety without re-implementing local helpers.
+
+## Requirements
+
+### 1. Column role presets on `TableBuilder`
+
+Add public `ColumnDrop` enum and four fluent methods on `TableBuilder` (in namespace `TimeWarp.Terminal`):
+
+- **`ColumnDrop` enum** (higher value is removed first; equal values remove the rightmost column):
+  - `First = 400` — removed before the other ranks
+  - `Next = 300` — removed after `First`
+  - `Later = 200` — removed after `Next`
+  - `Last = 100` — removed after `Later` (last optional rank to drop)
+  *(Note: `timewarp-ganda` task 785 had `Last = 200` and `Later = 100`, which read backwards; fix the order here before making the enum public.)*
+- **`AddKeyColumn(string header, Alignment alignment = Alignment.Left, int? minWidth = null, int? maxWidth = null, TruncateMode truncateMode = TruncateMode.End)`**
+  - Sets `Shrink = false` (`Grow` remains `false`, `DropPriority` remains `null`). For identifier/key columns that must stay whole (e.g., `Repo`, `Id`, `#`, `Package`, `Version`).
+- **`AddTextColumn(string header, Alignment alignment = Alignment.Left, int? minWidth = null, int? maxWidth = null, TruncateMode truncateMode = TruncateMode.End)`**
+  - Sets `Grow = true` (`Shrink` remains `true`, `DropPriority` remains `null`). For the primary free-text column (e.g., `Title`, `Task`, `Message`) that grows into spare width and truncates with `…` when narrow.
+- **`AddContentColumn(string header, Alignment alignment = Alignment.Left, int? minWidth = null, int? maxWidth = null, TruncateMode truncateMode = TruncateMode.End)`**
+  - Sets `Grow = false` and `Shrink = true` (`DropPriority` remains `null`). For a free-text column that keeps its content width without claiming spare width and truncates only when the terminal is narrower than that content (useful for a second free-text column so `Grow` does not split spare width evenly and clip the longer cell).
+- **`AddOptionalColumn(string header, ColumnDrop drop, Alignment alignment = Alignment.Left, int? minWidth = null, int? maxWidth = null, TruncateMode truncateMode = TruncateMode.End)`**
+  - Sets `DropPriority = (int)drop`. Removed whole at its named rank before any remaining column shrinks.
+- Validate `header` (`ArgumentException.ThrowIfNullOrEmpty(header)`) consistent with the rest of `TableBuilder` / `TableColumn` and add XML docs on every new public member.
+
+### 2. Guard `WindowWidth < 1` in `WriteTable`
+
+- In `source/timewarp-terminal/widgets/terminal-table-extensions.cs`, `RenderForOutput(ITerminal terminal, Table table)` currently calls `table.Render(terminal.WindowWidth)` whenever `!terminal.IsOutputRedirected`.
+- In headless or no-`TERM` environments, `Console.WindowWidth` can return `0` without throwing `IOException`, causing `Table.Render(0)` to return zero lines and hide the entire table (observed in `timewarp-ganda` task 779).
+- When `!terminal.IsOutputRedirected` and `terminal.WindowWidth < 1`, fall back to `table.Render()` (the default 80-column render) instead of `table.Render(0)`.
+- `Table.Render(int)` with an explicit width keeps its existing behavior.
+
+### 3. Tests and documentation
+
+- Add a Jaribu test runfile (with executable bit set) covering:
+  - Each of the four `TableBuilder` presets and every forwarded option (`Alignment`, `MinWidth`, `MaxWidth`, `TruncateMode`)
+  - `ColumnDrop` removal order (`First` → `Next` → `Later` → `Last`) while key columns stay whole
+  - `AddTextColumn` + `AddContentColumn` staying whole when the table fits and when redirected
+  - `WriteTable` with `IsOutputRedirected = false` and `WindowWidth = 0` (and negative width) falling back to default width and printing the table instead of empty output
+- Document the column role presets, `ColumnDrop`, and the `WindowWidth < 1` fallback in `readme.md` and XML docs.
 
 ## Checklist
 
-- [ ] Item 1
-- [ ] Item 2
+- [ ] Add public `ColumnDrop` enum (`First = 400`, `Next = 300`, `Later = 200`, `Last = 100`)
+- [ ] Add `AddKeyColumn`, `AddTextColumn`, `AddContentColumn`, and `AddOptionalColumn` to `TableBuilder`
+- [ ] Guard `terminal.WindowWidth < 1` in `TerminalTableExtensions.RenderForOutput` (fall back to `table.Render()`)
+- [ ] Add executable Jaribu test runfile covering presets, drop order, and `WindowWidth <= 0` fallback
+- [ ] Update `readme.md` and XML docs
+- [ ] `./bin/dev build`, `./bin/dev test`, and `ganda repo audit` pass
+
+## Acceptance criteria
+
+- `TableBuilder` exposes `AddKeyColumn`, `AddTextColumn`, `AddContentColumn`, and `AddOptionalColumn`, with `ColumnDrop` ordered `First` (400) → `Next` (300) → `Later` (200) → `Last` (100).
+- Rendering a narrow table with key + text + optional columns keeps key columns whole, drops optional columns in `First` → `Next` → `Later` → `Last` order, and truncates text with `…`.
+- `terminal.WriteTable(table)` with `IsOutputRedirected = false` and `WindowWidth = 0` renders the table (does not return empty output) and prints key columns whole.
+- `./bin/dev build`, `./bin/dev test`, and `ganda repo audit` pass.
 
 ## Session
 
@@ -15,4 +70,6 @@
 
 ## Notes
 
-[Additional context]
+- No version bump in this task. Release `2.0.0-beta.6` is a separate task after this merges.
+- Follow-up consumer task: `timewarp-ganda` task 795 adopts these APIs, removes `source/timewarp-ganda-foundation/terminal/`, and applies `AddKeyColumn` / `AddTextColumn` to `ganda reposet show`.
+- why: Steven 2026-12-05, asked whether the table column presets and `TableFit` helpers belong in `timewarp-terminal` itself and chose "Move first."
