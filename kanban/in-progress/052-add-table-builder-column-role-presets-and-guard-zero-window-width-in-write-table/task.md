@@ -99,7 +99,9 @@ Acceptance, in my words:
 
 Adds column role presets to `TableBuilder` so CLIs stop re-implementing them: `AddKeyColumn` (`Shrink = false`), `AddTextColumn` (`Grow = true`), `AddContentColumn` (`Grow = false`, `Shrink = true`), and `AddOptionalColumn` (`DropPriority` from a new public `ColumnDrop` enum: `First = 400`, `Next = 300`, `Later = 200`, `Last = 100`). Each preset forwards alignment, min width, max width, and truncate mode, and rejects a null or empty header. `ColumnDrop` also has `None = 0` because CA1008 requires a zero member on a public enum; it is `default(ColumnDrop)`, not a rank, and `AddOptionalColumn` leaves `DropPriority` null for it. `WriteTable` on a non-redirected terminal whose `WindowWidth` is below 1 (a headless session with no `TERM` can report 0) now renders at the default 80 columns via `Table.Render()` instead of `Render(0)`, which printed nothing. `Table.Render(int)` is unchanged. The readme and XML docs describe the presets, `ColumnDrop`, and the fallback. No version bump; `2.0.0-beta.6` is a separate task.
 
-Files: `source/timewarp-terminal/widgets/column-drop.cs` (new), `source/timewarp-terminal/widgets/table-builder.cs`, `source/timewarp-terminal/widgets/terminal-table-extensions.cs`, `tests/table-widget-10-column-roles.cs` (new, executable), `readme.md`.
+Files: `source/timewarp-terminal/widgets/column-drop.cs` (new), `source/timewarp-terminal/widgets/table-builder.cs`, `source/timewarp-terminal/widgets/terminal-table-extensions.cs`, `tests/table-widget-10-column-roles.cs` (new, executable), `readme.md`, `documentation/styling.md` (new).
+
+Audit fix pass: `readme.md` reached 521 lines and failed `source-file-line-cap` (cap 500). The ANSI colors, `ConsoleColor`, hyperlinks, and `AnsiStringUtils` sections moved to `documentation/styling.md`; the readme keeps a short section that links there (absolute GitHub URL, since the readme is packed into the nupkg). The readme is now 412 lines.
 
 ### How to validate
 
@@ -112,6 +114,7 @@ Gates run (the dev CLI `test` command takes no file argument, so each runfile ra
 - `dotnet run --file tests/terminal-static-05-widgets.cs` — 16/16 passed (covers `Terminal.WriteTable` facade)
 - `dotnet run --file tests/table-widget-01-basic.cs` — 10/10 passed (covers `TableBuilder`)
 - `./bin/dev deps check` — not run, no package reference changed
+- Audit fix pass (docs only, no code or tests touched): `wc -l readme.md` — 412 lines; no gate rerun
 - Full `./bin/dev test` and `ganda repo audit` — left to CI and the host audit step
 
 Smoke:
