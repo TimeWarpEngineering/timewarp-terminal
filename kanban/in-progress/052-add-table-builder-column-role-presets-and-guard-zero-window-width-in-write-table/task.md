@@ -82,6 +82,12 @@ Acceptance, in my words:
 
 - Created: 115728 (2026-12-05)
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 07ab68e7-9900-4785-925e-9548b88d7046, max-turns 500, Done — 2026-12-05T06:59:13Z
+- Review oracle: tw-implementation-review round 1 by Grok (grok-4.7), effort 2, roster general, turn cap 120, session 7337c736-6be6-4bde-9636-75dcb77233f9, ganda session 177247; disposition clean (0 open) — 2026-12-05
+- Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7), session 7337c736-6be6-4bde-9636-75dcb77233f9, max-turns 120, artifacts general.md, merged.md, disposition.md — 2026-12-05T07:05:20Z
+
+## Review
+
+- Round 1: Done
 
 ## Notes
 
@@ -115,4 +121,15 @@ dotnet run --file tests/table-widget-10-column-roles.cs
 ```
 
 Expect: 9 passed. `Should_drop_optional_columns_first_next_later_last` shows the scrambled optional columns leaving in First, Next, Later, Last order at widths 120, 110, 95, 80 while `KEY-0001` stays whole. `Should_render_default_width_when_window_width_is_below_one` shows all four `WriteTable` overloads with `WindowWidth` 0, -1, and -120 printing the same lines as `Table.Render()` (80 columns), and `Table.Render(0)` still returning no lines.
+
+### Review
+
+- Rounds: 1. Roster: general. Effort: 2.
+- Counts: bug 0 open / 0 fixed / 0 wontfix; suggestion 0 / 0 / 0; nit 0 / 0 / 0.
+- Disposition: clean. No wontfix and no escalation. The Goal restatement narrows `./bin/dev test` and `ganda repo audit` onto CI and the host; that misread is under `## Learnings` and was not raised as a finding, because this record covers the diff and those gates belong to CI and the host audit node.
+- Paths: `review/review-framework.md`, `review/round-1/general.md`, `review/round-1/merged.md`, `review/disposition.md`.
+
+## Learnings
+
+- Misread (review round 1): the Goal restatement's done condition says `./bin/dev build` and the new test file pass, with the full suite left to CI and the audit left to the host. The acceptance criteria require `./bin/dev build`, `./bin/dev test`, and `ganda repo audit` to pass. Results follow that narrower split. The presets, drop order, and `WindowWidth < 1` fallback are still what the task asked for.
 
