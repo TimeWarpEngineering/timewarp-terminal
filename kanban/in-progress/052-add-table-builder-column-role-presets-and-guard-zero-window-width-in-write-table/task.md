@@ -91,6 +91,8 @@ Acceptance, in my words:
 - CI fix (third layer, samples): run 47497481829 on `2a22eb9` passed Clean and Build, then failed Verify Samples at `samples/emoji-table-widget.cs` with TWA0053 (seven comments outside a Purpose/Design region) and TWA0023 (`terminal` must end with the type stem `TimeWarpTerminal`). See `## Resume: fix the samples`.
 - Samples fix: all six samples now pass `./bin/dev verify-samples` (implementer-claude, claude-opus-5-5) — 2026-12-05
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 10aea697-f553-47a8-8594-35942b39a07c, max-turns 500, Done — 2026-12-05T11:00:50Z
+- Review oracle: tw-implementation-review round 2 by Grok (grok-4.7), effort 3, roster general, turn cap 200, session f3d4b3a6-1843-4828-a771-20b0423a35de, ganda session 907080 — 2026-12-05. M1 open (suggestion). Disposition not closed.
+- Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7), session f3d4b3a6-1843-4828-a771-20b0423a35de, max-turns 200, artifacts general.md, merged.md, disposition.md — 2026-12-05T11:08:30Z
 
 ## Resume: fix the samples
 
@@ -110,8 +112,8 @@ why: Steven 2026-12-05, "relaunch it and fix the samples", and tell the agent wh
 
 ## Review
 
-- Round 1: Done
-
+- Round 1: Done (clean, no findings)
+- Round 2: Blocked — open M1
 ## Notes
 
 - No version bump in this task. Release `2.0.0-beta.6` is a separate task after this merges.
@@ -202,12 +204,17 @@ Samples fix for run 47497481829. Only the sample step ran, as the resume note as
 
 - `./bin/dev verify-samples` — passed, all 6 samples verified (`emoji-table-widget.cs`, `hyperlink-widget.cs`, `layout-dashboard.cs`, `panel-widget.cs`, `rule-widget.cs`, `table-widget.cs`)
 
+Review round 2 fix (M1): the two walk prompts committed at the repository root by the CI-fix passes, `oracle-ci-fix-1-20261205t070928139z.prompt.md` and `oracle-ci-fix-2-20261205t075329019z.prompt.md`, are deleted. They were not product code, docs, or audit output. No product code changed in this pass.
+
+- `./bin/dev build` — succeeded, 0 errors
+- No test file covers the deleted files, so no runfile was rerun.
+
 ### Review
 
-- Rounds: 1. Roster: general. Effort: 2.
-- Counts: bug 0 open / 0 fixed / 0 wontfix; suggestion 0 / 0 / 0; nit 0 / 0 / 0.
-- Disposition: clean. No wontfix and no escalation. The Goal restatement narrows `./bin/dev test` and `ganda repo audit` onto CI and the host; that misread is under `## Learnings` and was not raised as a finding, because this record covers the diff and those gates belong to CI and the host audit node.
-- Paths: `review/review-framework.md`, `review/round-1/general.md`, `review/round-1/merged.md`, `review/disposition.md`.
+- Rounds: 2. Roster: general. Effort: 2, then 3.
+- Counts (round 2 ledger): bug 0 open / 0 fixed / 0 wontfix; suggestion 1 open / 0 fixed / 0 wontfix; nit 0 / 0 / 0.
+- Disposition: not closed. M1 is open. No wontfix and no escalation. Round 1 had no findings. The Goal restatement still narrows `./bin/dev test` and `ganda repo audit` onto CI and the host; that misread stays under `## Learnings` and was not raised as a finding, because this record lists every runfile under `tests/` and those gates belong to CI and the host audit node.
+- Paths: `review/review-framework.md`, `review/round-2/general.md`, `review/round-2/merged.md`, `review/disposition.md`. Round 1 files stay as written.
 
 ## Learnings
 
