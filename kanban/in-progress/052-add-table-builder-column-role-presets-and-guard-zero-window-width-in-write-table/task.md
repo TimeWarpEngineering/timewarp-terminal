@@ -94,6 +94,7 @@ Acceptance, in my words:
 - Review oracle: tw-implementation-review round 2 by Grok (grok-4.7), effort 3, roster general, turn cap 200, session f3d4b3a6-1843-4828-a771-20b0423a35de, ganda session 907080 — 2026-12-05. M1 open (suggestion). Disposition not closed.
 - Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7), session f3d4b3a6-1843-4828-a771-20b0423a35de, max-turns 200, artifacts general.md, merged.md, disposition.md — 2026-12-05T11:08:30Z
 - Implement oracle: implement-fix-2 by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 9fad089e-efef-4911-96e6-881d12dfcce4, max-turns 500, Done — 2026-12-05T11:09:14Z
+- Review oracle: tw-implementation-review round 3 by Grok (grok-4.7), effort 2, roster general, turn cap 120, session f7adf851-5764-4f35-b8e7-110c28a05466, ganda session 907080 — 2026-12-05. M1 fixed (suggestion). Disposition clean.
 
 ## Resume: fix the samples
 
@@ -115,6 +116,7 @@ why: Steven 2026-12-05, "relaunch it and fix the samples", and tell the agent wh
 
 - Round 1: Done (clean, no findings)
 - Round 2: Blocked — open M1
+- Round 3: Done
 ## Notes
 
 - No version bump in this task. Release `2.0.0-beta.6` is a separate task after this merges.
@@ -212,10 +214,10 @@ Review round 2 fix (M1): the two walk prompts committed at the repository root b
 
 ### Review
 
-- Rounds: 2. Roster: general. Effort: 2, then 3.
-- Counts (round 2 ledger): bug 0 open / 0 fixed / 0 wontfix; suggestion 1 open / 0 fixed / 0 wontfix; nit 0 / 0 / 0.
-- Disposition: not closed. M1 is open. No wontfix and no escalation. Round 1 had no findings. The Goal restatement still narrows `./bin/dev test` and `ganda repo audit` onto CI and the host; that misread stays under `## Learnings` and was not raised as a finding, because this record lists every runfile under `tests/` and those gates belong to CI and the host audit node.
-- Paths: `review/review-framework.md`, `review/round-2/general.md`, `review/round-2/merged.md`, `review/disposition.md`. Round 1 files stay as written.
+- Rounds: 3. Roster: general. Effort: 2, then 3, then 2.
+- Counts (round 3 ledger): bug 0 open / 0 fixed / 0 wontfix; suggestion 0 open / 1 fixed / 0 wontfix; nit 0 / 0 / 0.
+- Disposition: clean. M1 (suggestion) is fixed: the two root oracle prompts are deleted and nothing replaces them. No wontfix and no escalation. Round 1 had no findings. Round 2 left M1 open; round 3 verified the deletion in `7cba23f`. The Goal restatement still narrows `./bin/dev test` and `ganda repo audit` onto CI and the host; that misread stays under `## Learnings` and was not raised as a finding, because this record lists every runfile under `tests/` and those gates belong to CI and the host audit node.
+- Paths: `review/review-framework.md`, `review/round-3/general.md`, `review/round-3/merged.md`, `review/disposition.md`. Rounds 1 and 2 stay as written.
 
 ## Learnings
 
