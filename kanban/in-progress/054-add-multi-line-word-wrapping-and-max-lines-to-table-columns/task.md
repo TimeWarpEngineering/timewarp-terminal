@@ -131,13 +131,20 @@ Fix pass for review round 1 (M1, M2, M3), one runfile at a time with `dotnet run
 - `dotnet run --file tests/table-widget-11-word-wrap.cs` — 9/9 pass (edited: `MaxLines` tests moved out to stay under the 500-line TWA0038 limit)
 - `dotnet run --file tests/table-widget-12-max-lines.cs` — 7/7 pass (new: moved `MaxLines` tests plus joined-overflow-fits, styled explicit newlines across the cap, OSC 8 across the cap)
 
+Fix pass for review round 2 (M4), mode-only change (`100644` → `100755`), each runfile run through its shebang to prove the bit:
+- `./bin/dev build` — pass
+- `./tests/ansi-string-utils-04-split-lines.cs` — 6/6 pass
+- `./tests/table-widget-12-max-lines.cs` — 7/7 pass
+
 ### Review
 
 - Round 1 (`general`, effort 3): 1 `bug` (`M1`), 1 `suggestion` (`M2`), 1 `nit` (`M3`) — all fixed in the fix pass.
   - M1: `FormatCell` cuts the joined overflow with `TruncateWithEllipsis(..., width, TruncateMode.End)`; `CapOverflow` is removed, so `"a\nbc\nde"` at width 5 with `MaxLines = 2` shows `bc de`, not `bc d…`.
   - M2: direct `SplitLines` / `WrapLines` tests and table tests for styled explicit newlines and OSC 8 across the `MaxLines` cap.
   - M3: `WrapLines` example uses width 6; `RenderNatural` and `MaxWidth` XML docs mention `WordWrap`; readme `Sets` column lists `WordWrap = true` for the text and content presets.
-- Artifacts: `review/review-framework.md`, `review/round-1/general.md`, `review/round-1/merged.md`.
+- Artifacts: `review/review-framework.md`, `review/round-1/general.md`, `review/round-1/merged.md`, `review/round-2/general.md`, `review/round-2/merged.md`.
+- Round 2 (`general`, effort 2): `M1`, `M2`, `M3` verified fixed; 1 new `bug` (`M4` — missing executable bit `+x` on `tests/ansi-string-utils-04-split-lines.cs` and `tests/table-widget-12-max-lines.cs`).
+  - M4: fixed — both runfiles are now committed as `100755`, matching every other runfile in `tests/`.
 
 ## Session
 
@@ -146,6 +153,7 @@ Fix pass for review round 1 (M1, M2, M3), one runfile at a time with `dotnet run
 - Review oracle (round 1): general reviewer (agy, effort 3, turn cap 200), session e75b1af7-2069-4995-a9d9-758043696d50, Blocked (fix pass needed for open findings M1, M2, M3) — 2026-12-08
 - Review oracle: review by reviewer-antigravity (antigravity, vendor google, model gemini-4-neon-high), session not reported, max-turns uncapped (no --max-turns flag; bound 200), artifacts general.md, merged.md, warning: 1 turn below the floor of 8 — 2026-12-08T12:38:18Z
 - Implement oracle: implement-fix-2 by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 3159c31c-9873-491a-b081-c58fd6fc6d27, max-turns 500, Done — 2026-12-08T12:41:04Z
+- Review oracle (round 2): general reviewer (agy, effort 2, turn cap 120), session cfa41dbd-e115-420a-a4bd-5ea692e34f06, Blocked (fix pass needed for open findings M4) — 2026-12-08
 
 ## Learnings
 
@@ -154,7 +162,7 @@ Fix pass for review round 1 (M1, M2, M3), one runfile at a time with `dotnet run
 ## Review
 
 - Round 1: Blocked — open M1, M2, M3
-
+- Round 2: Blocked — open M4
 ## Notes
 
 - No version bump in this task; cutting the next beta release is a separate task after this merges.

@@ -6,15 +6,15 @@
 **Plan / brief:** Add `TableColumn.WordWrap` and `TableColumn.MaxLines`, extend `TableBuilder` role presets (`AddTextColumn` / `AddContentColumn` default `wordWrap: true`), extract shared `AnsiStringUtils.SplitLines` / `WrapLines` reused by `Table`, `Panel`, and `WidgetMeasure.RenderText`, unify multi-line row rendering in `table-widget.layout.cs`, update `MeasureNaturalWidths()` and deduplicate `WidgetMeasure.GetTableNaturalWidth`, add `tests/table-widget-11-word-wrap.cs`, update affected tests and docs.
 **Effort:** 3 (general)
 **Reviewer roster:** general
-**Session IDs:** `e75b1af7-2069-4995-a9d9-758043696d50` (round 1 — general)
+**Session IDs:** `e75b1af7-2069-4995-a9d9-758043696d50` (round 1 — general), `cfa41dbd-e115-420a-a4bd-5ea692e34f06` (round 2 — general)
 
 ## Budget (by-diff)
 
-- Lines changed: 1066
-- Effort: 3
+- Lines changed: 602
+- Effort: 2
 - TCB hits: none
 - Roster axes: general
-- Turn cap: 200 (--max-turns; cursor uncapped)
+- Turn cap: 120 (--max-turns; cursor uncapped)
 
 ## Ground rules
 
