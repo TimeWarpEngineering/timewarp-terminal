@@ -4,7 +4,8 @@
 #region Design
 // Member documentation stays attached to its member inside this region.
 #region Purpose
-// Test TableBuilder column role presets, ColumnDrop order, and the WriteTable fallback for WindowWidth below 1.
+// Test TableBuilder column role presets, ColumnDrop order, text wrap or truncation when narrow,
+// and the WriteTable fallback for WindowWidth below 1.
 #endregion
 
 #if !JARIBU_MULTI
@@ -166,7 +167,7 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
       await Task.CompletedTask;
     }
 
-    public static async Task Should_keep_key_whole_and_truncate_text_when_narrow()
+    public static async Task Should_keep_key_whole_and_wrap_text_when_narrow()
     {
       // Arrange
       Table table = DropTable();
@@ -176,16 +177,50 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
         // Act
         string[] lines = table.Render(width);
 
-        // Assert — every optional column is gone, the key is whole, the title is truncated.
+        // Assert — every optional column is gone, the key is whole, the title wraps onto more lines.
+        string label = $"width {width}";
         string row = AnsiStringUtils.StripAnsiCodes(lines[3]);
-        row.ShouldContain(KeyCell, Case.Sensitive, $"width {width}");
-        row.ShouldContain("…", Case.Sensitive, $"width {width}");
-        row.ShouldNotContain(TitleCell, Case.Sensitive, $"width {width}");
-        row.ShouldNotContain(FirstCell, Case.Sensitive, $"width {width}");
-        row.ShouldNotContain(LastCell, Case.Sensitive, $"width {width}");
+        row.ShouldContain(KeyCell, Case.Sensitive, label);
+        row.ShouldNotContain("…", Case.Sensitive, label);
+        row.ShouldNotContain(TitleCell, Case.Sensitive, label);
+        row.ShouldNotContain(FirstCell, Case.Sensitive, label);
+        row.ShouldNotContain(LastCell, Case.Sensitive, label);
+        lines.Length.ShouldBeGreaterThan(5, label);
+        string title = string.Concat(lines.Skip(3).Select(line => AnsiStringUtils.StripAnsiCodes(line).Replace("│", "", StringComparison.Ordinal).Replace("─", "", StringComparison.Ordinal).Replace(KeyCell, "", StringComparison.Ordinal).Trim()));
+        title.ShouldContain(TitleCell, Case.Sensitive, label);
         foreach (string line in lines)
         {
-          AnsiStringUtils.GetVisibleLength(line).ShouldBeLessThanOrEqualTo(width, $"width {width}");
+          AnsiStringUtils.GetVisibleLength(line).ShouldBeLessThanOrEqualTo(width, label);
+        }
+      }
+
+      await Task.CompletedTask;
+    }
+
+    public static async Task Should_truncate_text_when_narrow_and_word_wrap_is_off()
+    {
+      // Arrange
+      Table table = new TableBuilder()
+        .AddKeyColumn("Id")
+        .AddTextColumn("Title", wordWrap: false)
+        .AddRow(KeyCell, TitleCell)
+        .Build();
+
+      foreach (int width in new[] { 60, 40, 30 })
+      {
+        // Act
+        string[] lines = table.Render(width);
+
+        // Assert — one line per row, the key is whole, the title is truncated.
+        string label = $"width {width}";
+        lines.Length.ShouldBe(5, label);
+        string row = AnsiStringUtils.StripAnsiCodes(lines[3]);
+        row.ShouldContain(KeyCell, Case.Sensitive, label);
+        row.ShouldContain("…", Case.Sensitive, label);
+        row.ShouldNotContain(TitleCell, Case.Sensitive, label);
+        foreach (string line in lines)
+        {
+          AnsiStringUtils.GetVisibleLength(line).ShouldBeLessThanOrEqualTo(width, label);
         }
       }
 

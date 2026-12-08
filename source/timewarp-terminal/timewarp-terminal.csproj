@@ -24,6 +24,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="TimeWarp.Terminal.Layout" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Include="../../readme.md" Pack="true" PackagePath="" />
   </ItemGroup>
 

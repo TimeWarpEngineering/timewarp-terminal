@@ -8,6 +8,11 @@ namespace TimeWarp.Terminal;
 
 #region Design
 // Same type as ansi-string-utils.cs. Wrap reads the private ANSI regex and hyperlink closer.
+// SplitLines is the one place that turns explicit newlines into lines. It normalizes \r\n and
+// \r to \n and makes each line self-contained: SGR and OSC 8 state still open at a line end is
+// closed there and replayed at the start of the next line, so a style never reaches the padding
+// or border that follows. WrapLines is SplitLines followed by WrapText on each line. Table, Panel,
+// and the layout text leaf share these two helpers.
 #endregion
 
 public static partial class AnsiStringUtils
@@ -107,6 +112,93 @@ public static partial class AnsiStringUtils
     }
 
     return result;
+  }
+
+  /// <summary>
+  /// Splits text on explicit line breaks, keeping ANSI styling self-contained on each line.
+  /// </summary>
+  /// <param name="text">The text to split, potentially containing ANSI escape codes and line breaks.</param>
+  /// <returns>
+  /// One entry per explicit line. <c>\r\n</c> and <c>\r</c> count as <c>\n</c>.
+  /// Empty or <see langword="null"/> text returns one empty line.
+  /// </returns>
+  /// <remarks>
+  /// SGR styling or an OSC 8 hyperlink still active at the end of a line is closed there and
+  /// opened again at the start of the next line, so each line can be padded or bordered on its own.
+  /// Lines with no active style are returned unchanged.
+  /// </remarks>
+  /// <example>
+  /// <code>
+  /// IReadOnlyList&lt;string&gt; lines = AnsiStringUtils.SplitLines("\x1b[31mone\r\ntwo\x1b[0m");
+  /// // lines[0] == "\x1b[31mone\x1b[0m", lines[1] == "\x1b[31mtwo\x1b[0m"
+  /// </code>
+  /// </example>
+  public static IReadOnlyList<string> SplitLines(string? text)
+  {
+    if (string.IsNullOrEmpty(text))
+    {
+      return [""];
+    }
+
+    string[] rawLines = text
+      .Replace("\r\n", "\n", StringComparison.Ordinal)
+      .Replace('\r', '\n')
+      .Split('\n');
+
+    List<string> lines = [];
+    StringBuilder sgrStateStringBuilder = new();
+    string? hyperlinkState = null;
+    StringBuilder lineStringBuilder = new();
+
+    foreach (string rawLine in rawLines)
+    {
+      _ = lineStringBuilder.Clear();
+      _ = lineStringBuilder.Append(sgrStateStringBuilder);
+      if (hyperlinkState is not null)
+      {
+        _ = lineStringBuilder.Append(hyperlinkState);
+      }
+
+      AppendWord(lineStringBuilder, sgrStateStringBuilder, ref hyperlinkState, rawLine);
+
+      if (hyperlinkState is not null)
+      {
+        _ = lineStringBuilder.Append(HyperlinkClose);
+      }
+
+      if (sgrStateStringBuilder.Length > 0)
+      {
+        _ = lineStringBuilder.Append(AnsiColors.Reset);
+      }
+
+      lines.Add(lineStringBuilder.ToString());
+    }
+
+    return lines;
+  }
+
+  /// <summary>
+  /// Splits text on explicit line breaks with <see cref="SplitLines"/>, then wraps each line
+  /// at word boundaries with <see cref="WrapText"/>.
+  /// </summary>
+  /// <param name="text">The text to wrap, potentially containing ANSI escape codes and line breaks.</param>
+  /// <param name="maxWidth">The maximum visible width per line.</param>
+  /// <returns>The wrapped lines, at least one.</returns>
+  /// <example>
+  /// <code>
+  /// IReadOnlyList&lt;string&gt; lines = AnsiStringUtils.WrapLines("alpha beta\ngamma", 5);
+  /// // ["alpha ", "beta", "gamma"]
+  /// </code>
+  /// </example>
+  public static IReadOnlyList<string> WrapLines(string? text, int maxWidth)
+  {
+    List<string> lines = [];
+    foreach (string line in SplitLines(text))
+    {
+      lines.AddRange(WrapText(line, maxWidth));
+    }
+
+    return lines;
   }
 
   /// <summary>

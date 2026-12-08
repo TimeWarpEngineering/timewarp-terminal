@@ -62,15 +62,28 @@ Extend the four column role presets with optional `wordWrap` and `maxLines` para
 - Update existing tests whose assertions depended on `AddTextColumn` / `AddContentColumn` truncating by default (such as `tests/table-widget-10-column-roles.cs`).
 - Update `readme.md` (keep under the 500-line `source-file-line-cap` audit rule) and XML docs.
 
+## Goal (implementer restatement)
+
+Let `Table` cells span several lines. A column with `WordWrap` wraps its text inside the width Flexbox already gave it, and the row grows to the tallest cell. Short cells stay at the top of the row. `MaxLines` caps how many lines a cell may take; the last kept line ends with a plain `…`. Embedded `\n` / `\r\n` always split a cell into lines, wrap or not, so a newline never breaks a border. Headers stay one line. Colors and hyperlinks are closed at the end of each cell line, so they never leak into padding or borders.
+
+Acceptance:
+- `TableColumn.WordWrap` (default `false`) and `TableColumn.MaxLines` (default `null`, `< 1` throws `ArgumentOutOfRangeException`).
+- `TableBuilder` presets take `wordWrap` and `maxLines`; text and content columns wrap by default, key and optional columns do not.
+- One shared newline-aware wrap helper in `AnsiStringUtils`, used by `Table`, `Panel`, and `WidgetMeasure.RenderText`.
+- Row separators sit between logical rows only; borderless tables pad continuation lines.
+- `MeasureNaturalWidths()` measures the widest explicit line; `WidgetMeasure.GetTableNaturalWidth` delegates to one `Table` helper; a wrapped table inside a Layout renders at its real height.
+- New runfile `tests/table-widget-11-word-wrap.cs`; existing tests that assumed truncation updated; readme stays under 500 lines.
+- Build passes and the touched test files pass (CI runs the full suite and audit).
+
 ## Checklist
 
-- [ ] Add `WordWrap` and `MaxLines` (with `< 1` validation) to `TableColumn`
-- [ ] Add `wordWrap` and `maxLines` parameters to `TableBuilder` role presets (`AddTextColumn` and `AddContentColumn` default `wordWrap: true`)
-- [ ] Extract shared newline-aware wrap helper in `AnsiStringUtils` and reuse in `Table`, `Panel`, and `WidgetMeasure`
-- [ ] Implement unified multi-line cell formatting and row emission in `table-widget.layout.cs` (bordered, borderless, `MaxLines`, explicit `\n`, single-line headers, top-aligned continuation lines, ANSI/OSC-8 safe)
-- [ ] Update `MeasureNaturalWidths()` for `\n`-split lines and deduplicate `WidgetMeasure.GetTableNaturalWidth`
-- [ ] Add executable Jaribu test runfile `tests/table-widget-11-word-wrap.cs` and update affected existing tests
-- [ ] Update `readme.md` (staying under 500 lines) and XML docs
+- [x] Add `WordWrap` and `MaxLines` (with `< 1` validation) to `TableColumn`
+- [x] Add `wordWrap` and `maxLines` parameters to `TableBuilder` role presets (`AddTextColumn` and `AddContentColumn` default `wordWrap: true`)
+- [x] Extract shared newline-aware wrap helper in `AnsiStringUtils` and reuse in `Table`, `Panel`, and `WidgetMeasure`
+- [x] Implement unified multi-line cell formatting and row emission in `table-widget.layout.cs` (bordered, borderless, `MaxLines`, explicit `\n`, single-line headers, top-aligned continuation lines, ANSI/OSC-8 safe)
+- [x] Update `MeasureNaturalWidths()` for `\n`-split lines and deduplicate `WidgetMeasure.GetTableNaturalWidth`
+- [x] Add executable Jaribu test runfile `tests/table-widget-11-word-wrap.cs` and update affected existing tests
+- [x] Update `readme.md` (staying under 500 lines) and XML docs
 - [ ] `./bin/dev build`, `./bin/dev test`, `./bin/dev verify-samples`, and `ganda repo audit` pass
 
 ## Acceptance criteria
@@ -80,6 +93,37 @@ Extend the four column role presets with optional `wordWrap` and `maxLines` para
 - A narrow table with key + wrapped text columns keeps key columns intact, wraps the text column into top-aligned multi-line rows without corrupting borders or ANSI/OSC-8 styling, keeps headers single-line, and respects `MaxLines` with a plain `…` on the last allowed line.
 - Explicit `\n` / `\r\n` in cell text never corrupts borders and is measured by widest line in `MeasureNaturalWidths()` and `WidgetMeasure.GetTableNaturalWidth`.
 - `./bin/dev build`, `./bin/dev test`, `./bin/dev verify-samples`, and `ganda repo audit` pass.
+
+## Results
+
+`Table` cells can now span several lines. `TableColumn.WordWrap` wraps data cells inside the width the Flexbox column pass already gave them, and the row grows to its tallest cell with shorter cells top-aligned. `TableColumn.MaxLines` (null or at least 1, otherwise `ArgumentOutOfRangeException`) caps a cell's lines; the overflow is joined into the last kept line and cut with a plain `…`, keeping earlier color and hyperlink state. Explicit `\n`, `\r\n`, and `\r` split every data cell, wrapped or not, so newlines no longer break borders, and `MeasureNaturalWidths()` measures the widest line. Headers stay one line. `TableBuilder.AddTextColumn` and `AddContentColumn` now wrap by default (`wordWrap: true`), while `AddKeyColumn` and `AddOptionalColumn` stay single-line; all four take `wordWrap` and `maxLines`. A new shared helper pair, `AnsiStringUtils.SplitLines` (newline-normalizing, closes SGR and OSC 8 at each line end and replays it on the next) and `AnsiStringUtils.WrapLines`, replaces the duplicate newline loops in `Table`, `Panel`, and `WidgetMeasure.RenderText`. `WidgetMeasure.GetTableNaturalWidth` now delegates to a new internal `Table.MeasureNaturalWidth()` (the core project grants `InternalsVisibleTo` to `TimeWarp.Terminal.Layout`). The Flexbox width pass is unchanged. Behavior change: text and content preset columns wrap instead of truncating; `tests/table-widget-10-column-roles.cs` was updated for that and gained a `wordWrap: false` truncation test. Readme (414 lines) and `documentation/styling.md` document the new options and helpers.
+
+### How to validate
+
+Smoke: build a narrow table with `new TableBuilder().AddKeyColumn("#").AddTextColumn("Task").AddKeyColumn("Done").AddRow("1", "alpha beta gamma", "yes").Build().Render(26)`.
+Expect: six lines; the row is `│ 1 │ alpha beta  │ yes  │` then `│   │ gamma       │      │`, every line 26 cells wide. Setting `MaxLines = 1` on the Task column shows `alpha beta…` on one line instead.
+
+Gates (`./bin/dev test` takes no file argument in this repo, so each runfile ran alone with `dotnet run --file`, one after another):
+- `./bin/dev build` — pass (0 warnings, 0 errors)
+- `dotnet run --file tests/table-widget-11-word-wrap.cs` — 13/13 pass (new)
+- `dotnet run --file tests/table-widget-10-column-roles.cs` — 10/10 pass (edited)
+- `dotnet run --file tests/table-widget-01-basic.cs` — 10/10 pass
+- `dotnet run --file tests/table-widget-02-borders.cs` — 6/6 pass
+- `dotnet run --file tests/table-widget-03-styling.cs` — 11/11 pass
+- `dotnet run --file tests/table-widget-04-expand.cs` — 7/7 pass
+- `dotnet run --file tests/table-widget-05-shrink.cs` — 16/16 pass
+- `dotnet run --file tests/table-widget-06-emoji.cs` — 3/3 pass
+- `dotnet run --file tests/table-widget-07-grow.cs` — 12/12 pass
+- `dotnet run --file tests/table-widget-08-shrink-drop.cs` — 12/12 pass
+- `dotnet run --file tests/table-widget-09-natural-width.cs` — 6/6 pass
+- `dotnet run --file tests/panel-widget-01-basic.cs` — 19/19 pass
+- `dotnet run --file tests/panel-widget-02-terminal-extensions.cs` — 9/9 pass
+- `dotnet run --file tests/panel-widget-03-word-wrap.cs` — 10/10 pass
+- `dotnet run --file tests/layout-01-basic.cs` … `tests/layout-10-widgets.cs` — each pass (1, 2, 1, 1, 1, 1, 3, 1, 4, 1)
+- `dotnet run --file tests/ansi-string-utils-02-wrap-text.cs` — 15/15 pass
+- `dotnet run --file tests/terminal-static-05-widgets.cs` — 16/16 pass
+- `./bin/dev verify-samples` — all 6 samples verified
+- No package reference changed, so no deps check. Full `./bin/dev test` and `ganda repo audit` are left to CI and the host audit step.
 
 ## Session
 

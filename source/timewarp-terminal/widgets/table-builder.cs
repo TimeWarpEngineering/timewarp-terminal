@@ -71,52 +71,65 @@ public sealed class TableBuilder : IBuilder<Table>
   /// Sets <see cref="TableColumn.Shrink"/> to <see langword="false"/>. <see cref="TableColumn.Grow"/>
   /// stays <see langword="false"/> and <see cref="TableColumn.DropPriority"/> stays <see langword="null"/>.
   /// Use it for identifiers such as <c>Repo</c>, <c>Id</c>, <c>#</c>, <c>Package</c>, or <c>Version</c>.
+  /// Cells stay on one line by default; a wrapped neighbor makes the row taller and the key stays at the top.
   /// </remarks>
   /// <param name="header">The column header text.</param>
   /// <param name="alignment">The column alignment.</param>
   /// <param name="minWidth">The minimum column width, or <see langword="null"/> for the default.</param>
   /// <param name="maxWidth">The maximum column width, or <see langword="null"/> to fit content.</param>
   /// <param name="truncateMode">Where the ellipsis goes when content is truncated.</param>
+  /// <param name="wordWrap">Whether data cells wrap to the column width instead of truncating. Sets <see cref="TableColumn.WordWrap"/>.</param>
+  /// <param name="maxLines">The most lines a data cell may take, or <see langword="null"/> for no limit. Sets <see cref="TableColumn.MaxLines"/>.</param>
   /// <returns>This builder for method chaining.</returns>
   /// <exception cref="ArgumentException"><paramref name="header"/> is empty.</exception>
   /// <exception cref="ArgumentNullException"><paramref name="header"/> is <see langword="null"/>.</exception>
+  /// <exception cref="ArgumentOutOfRangeException"><paramref name="maxLines"/> is less than 1.</exception>
   public TableBuilder AddKeyColumn(
     string header,
     Alignment alignment = Alignment.Left,
     int? minWidth = null,
     int? maxWidth = null,
-    TruncateMode truncateMode = TruncateMode.End)
+    TruncateMode truncateMode = TruncateMode.End,
+    bool wordWrap = false,
+    int? maxLines = null)
   {
-    TableColumn tableColumn = CreateColumn(header, alignment, minWidth, maxWidth, truncateMode);
+    TableColumn tableColumn = CreateColumn(header, alignment, minWidth, maxWidth, truncateMode, wordWrap, maxLines);
     tableColumn.Shrink = false;
     return AddColumn(tableColumn);
   }
 
   /// <summary>
-  /// Adds the primary free-text column, which grows into spare width and truncates with an ellipsis when narrow.
+  /// Adds the primary free-text column, which grows into spare width and wraps onto more lines when narrow.
   /// </summary>
   /// <remarks>
   /// Sets <see cref="TableColumn.Grow"/> to <see langword="true"/>. <see cref="TableColumn.Shrink"/>
   /// stays <see langword="true"/> and <see cref="TableColumn.DropPriority"/> stays <see langword="null"/>.
   /// Use it for one column such as <c>Title</c>, <c>Task</c>, or <c>Message</c>. For a second
-  /// free-text column, use <see cref="AddContentColumn"/>.
+  /// free-text column, use <see cref="AddContentColumn"/>. Cells wrap by default
+  /// (<see cref="TableColumn.WordWrap"/> is <see langword="true"/>); pass <c>wordWrap: false</c> for
+  /// one truncated line, such as a file path with <see cref="TruncateMode.Start"/>, or <c>maxLines</c> to cap the height.
   /// </remarks>
   /// <param name="header">The column header text.</param>
   /// <param name="alignment">The column alignment.</param>
   /// <param name="minWidth">The minimum column width, or <see langword="null"/> for the default.</param>
   /// <param name="maxWidth">The maximum column width, or <see langword="null"/> to fit content.</param>
   /// <param name="truncateMode">Where the ellipsis goes when content is truncated.</param>
+  /// <param name="wordWrap">Whether data cells wrap to the column width instead of truncating. Sets <see cref="TableColumn.WordWrap"/>.</param>
+  /// <param name="maxLines">The most lines a data cell may take, or <see langword="null"/> for no limit. Sets <see cref="TableColumn.MaxLines"/>.</param>
   /// <returns>This builder for method chaining.</returns>
   /// <exception cref="ArgumentException"><paramref name="header"/> is empty.</exception>
   /// <exception cref="ArgumentNullException"><paramref name="header"/> is <see langword="null"/>.</exception>
+  /// <exception cref="ArgumentOutOfRangeException"><paramref name="maxLines"/> is less than 1.</exception>
   public TableBuilder AddTextColumn(
     string header,
     Alignment alignment = Alignment.Left,
     int? minWidth = null,
     int? maxWidth = null,
-    TruncateMode truncateMode = TruncateMode.End)
+    TruncateMode truncateMode = TruncateMode.End,
+    bool wordWrap = true,
+    int? maxLines = null)
   {
-    TableColumn tableColumn = CreateColumn(header, alignment, minWidth, maxWidth, truncateMode);
+    TableColumn tableColumn = CreateColumn(header, alignment, minWidth, maxWidth, truncateMode, wordWrap, maxLines);
     tableColumn.Grow = true;
     return AddColumn(tableColumn);
   }
@@ -127,26 +140,32 @@ public sealed class TableBuilder : IBuilder<Table>
   /// <remarks>
   /// Sets <see cref="TableColumn.Grow"/> to <see langword="false"/> and <see cref="TableColumn.Shrink"/>
   /// to <see langword="true"/>. <see cref="TableColumn.DropPriority"/> stays <see langword="null"/>.
-  /// The column truncates only when the terminal is narrower than its content. Use it for a second
+  /// The column wraps only when the terminal is narrower than its content. Use it for a second
   /// free-text column beside <see cref="AddTextColumn"/>, so two growing columns do not split the
-  /// spare width evenly and clip the longer cell.
+  /// spare width evenly and clip the longer cell. Cells wrap by default; pass <c>wordWrap: false</c>
+  /// to truncate to one line instead.
   /// </remarks>
   /// <param name="header">The column header text.</param>
   /// <param name="alignment">The column alignment.</param>
   /// <param name="minWidth">The minimum column width, or <see langword="null"/> for the default.</param>
   /// <param name="maxWidth">The maximum column width, or <see langword="null"/> to fit content.</param>
   /// <param name="truncateMode">Where the ellipsis goes when content is truncated.</param>
+  /// <param name="wordWrap">Whether data cells wrap to the column width instead of truncating. Sets <see cref="TableColumn.WordWrap"/>.</param>
+  /// <param name="maxLines">The most lines a data cell may take, or <see langword="null"/> for no limit. Sets <see cref="TableColumn.MaxLines"/>.</param>
   /// <returns>This builder for method chaining.</returns>
   /// <exception cref="ArgumentException"><paramref name="header"/> is empty.</exception>
   /// <exception cref="ArgumentNullException"><paramref name="header"/> is <see langword="null"/>.</exception>
+  /// <exception cref="ArgumentOutOfRangeException"><paramref name="maxLines"/> is less than 1.</exception>
   public TableBuilder AddContentColumn(
     string header,
     Alignment alignment = Alignment.Left,
     int? minWidth = null,
     int? maxWidth = null,
-    TruncateMode truncateMode = TruncateMode.End)
+    TruncateMode truncateMode = TruncateMode.End,
+    bool wordWrap = true,
+    int? maxLines = null)
   {
-    TableColumn tableColumn = CreateColumn(header, alignment, minWidth, maxWidth, truncateMode);
+    TableColumn tableColumn = CreateColumn(header, alignment, minWidth, maxWidth, truncateMode, wordWrap, maxLines);
     tableColumn.Grow = false;
     tableColumn.Shrink = true;
     return AddColumn(tableColumn);
@@ -168,18 +187,23 @@ public sealed class TableBuilder : IBuilder<Table>
   /// <param name="minWidth">The minimum column width, or <see langword="null"/> for the default.</param>
   /// <param name="maxWidth">The maximum column width, or <see langword="null"/> to fit content.</param>
   /// <param name="truncateMode">Where the ellipsis goes when content is truncated.</param>
+  /// <param name="wordWrap">Whether data cells wrap to the column width instead of truncating. Sets <see cref="TableColumn.WordWrap"/>.</param>
+  /// <param name="maxLines">The most lines a data cell may take, or <see langword="null"/> for no limit. Sets <see cref="TableColumn.MaxLines"/>.</param>
   /// <returns>This builder for method chaining.</returns>
   /// <exception cref="ArgumentException"><paramref name="header"/> is empty.</exception>
   /// <exception cref="ArgumentNullException"><paramref name="header"/> is <see langword="null"/>.</exception>
+  /// <exception cref="ArgumentOutOfRangeException"><paramref name="maxLines"/> is less than 1.</exception>
   public TableBuilder AddOptionalColumn(
     string header,
     [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ColumnDrop drop,
     Alignment alignment = Alignment.Left,
     int? minWidth = null,
     int? maxWidth = null,
-    TruncateMode truncateMode = TruncateMode.End)
+    TruncateMode truncateMode = TruncateMode.End,
+    bool wordWrap = false,
+    int? maxLines = null)
   {
-    TableColumn tableColumn = CreateColumn(header, alignment, minWidth, maxWidth, truncateMode);
+    TableColumn tableColumn = CreateColumn(header, alignment, minWidth, maxWidth, truncateMode, wordWrap, maxLines);
     tableColumn.DropPriority = drop == ColumnDrop.None ? null : (int)drop;
     return AddColumn(tableColumn);
   }
@@ -189,7 +213,9 @@ public sealed class TableBuilder : IBuilder<Table>
     Alignment alignment,
     int? minWidth,
     int? maxWidth,
-    TruncateMode truncateMode)
+    TruncateMode truncateMode,
+    bool wordWrap,
+    int? maxLines)
   {
     ArgumentException.ThrowIfNullOrEmpty(header);
 
@@ -197,7 +223,9 @@ public sealed class TableBuilder : IBuilder<Table>
     {
       MinWidth = minWidth,
       MaxWidth = maxWidth,
-      TruncateMode = truncateMode
+      TruncateMode = truncateMode,
+      WordWrap = wordWrap,
+      MaxLines = maxLines
     };
   }
 

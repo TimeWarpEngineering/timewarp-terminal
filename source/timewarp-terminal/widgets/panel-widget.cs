@@ -9,9 +9,10 @@ namespace TimeWarp.Terminal;
 #region Design
 // Padding is clamped to >= 0 at render. Bordered width floors at 2 + 2*padH + 1 so contentAreaWidth
 // is naturally >= 1 and every rendered line shares the same visible width. Content newlines are
-// normalized (CRLF and lone CR -> LF) before split so a leftover CR cannot rewind the cursor over
-// the left border. Every content row is rendered at exactly the content-area width so the right
-// border always aligns: with WordWrap on, lines are wrapped by AnsiStringUtils.WrapText; with
+// split by AnsiStringUtils.SplitLines (CRLF and lone CR -> LF, styling closed per line) so a
+// leftover CR cannot rewind the cursor over the left border. Every content row is rendered at
+// exactly the content-area width so the right border always aligns: with WordWrap on, lines are
+// wrapped by AnsiStringUtils.WrapLines; with
 // WordWrap off, over-long lines are truncated with AnsiStringUtils.TruncateVisible — a plain
 // ANSI-aware, grapheme-aware cut (no ellipsis; the panel has no ellipsis convention) that appends
 // a reset when styling is active at the cut so the border and padding are never styled. A wide
@@ -115,7 +116,7 @@ public sealed class Panel
       return [];
     }
 
-    return SplitContentLines(Content);
+    return [.. AnsiStringUtils.SplitLines(Content)];
   }
 
   private string[] RenderWithBorder(int terminalWidth)
@@ -138,23 +139,11 @@ public sealed class Panel
     int contentAreaWidth = width - 2 - (2 * paddingHorizontal);
 
     // Split content into lines and optionally wrap
-    List<string> contentLines = [];
-    if (!string.IsNullOrEmpty(Content))
-    {
-      string[] rawLines = SplitContentLines(Content);
-      foreach (string rawLine in rawLines)
-      {
-        if (WordWrap)
-        {
-          // Wrap each line that exceeds the content area width
-          contentLines.AddRange(AnsiStringUtils.WrapText(rawLine, contentAreaWidth));
-        }
-        else
-        {
-          contentLines.Add(rawLine);
-        }
-      }
-    }
+    IReadOnlyList<string> contentLines = string.IsNullOrEmpty(Content)
+      ? []
+      : WordWrap
+        ? AnsiStringUtils.WrapLines(Content, contentAreaWidth)
+        : AnsiStringUtils.SplitLines(Content);
 
     List<string> result = [];
 
@@ -252,13 +241,6 @@ public sealed class Panel
     return RenderContentRow("", vertical, contentAreaWidth, paddingHorizontal);
   }
 
-  private static string[] SplitContentLines(string content)
-  {
-    return content
-      .Replace("\r\n", "\n", StringComparison.Ordinal)
-      .Replace('\r', '\n')
-      .Split('\n');
-  }
 }
 
 /// <summary>
