@@ -13,6 +13,8 @@ namespace TimeWarp.Terminal;
 // DropPriority null is never removed. A higher value is removed first; equal values remove
 // the rightmost column. The render omits a dropped column. The column and its cells stay
 // on the table and appear again when the terminal is wide enough.
+// WordWrap and MaxLines shape rows only. They never change the Flexbox width pass: a column
+// wraps inside the width it was given, and the row grows to its tallest cell.
 #endregion
 
 /// <summary>
@@ -84,7 +86,7 @@ public sealed class TableColumn
 
   /// <summary>
   /// Gets or sets the maximum width for the column.
-  /// If set, content exceeding this width will be truncated.
+  /// If set, content exceeding this width wraps when <see cref="WordWrap"/> is set and is truncated otherwise.
   /// If null, the column auto-sizes to fit content.
   /// </summary>
   public int? MaxWidth { get; set; }
@@ -174,5 +176,48 @@ public sealed class TableColumn
   /// </code>
   /// </example>
   public int? DropPriority { get; set; }
+
+  /// <summary>
+  /// Gets or sets whether data cells wrap at word boundaries to the column width instead of truncating.
+  /// Defaults to <see langword="false"/>.
+  /// </summary>
+  /// <remarks>
+  /// A wrapped cell takes as many lines as it needs, and the row grows to its tallest cell.
+  /// Shorter cells in that row stay at the top. Headers stay on one line and are truncated.
+  /// Explicit line breaks (<c>\n</c>, <c>\r\n</c>, <c>\r</c>) always start a new line, even when
+  /// this is <see langword="false"/>; each of those lines is then truncated with <see cref="TruncateMode"/>.
+  /// ANSI styling and OSC 8 hyperlinks are closed at the end of each cell line, so they never reach
+  /// padding or borders. Use <see cref="MaxLines"/> to cap the height of a cell.
+  /// </remarks>
+  /// <example>
+  /// <code>
+  /// var column = new TableColumn("Title") { WordWrap = true, MaxLines = 2 };
+  /// </code>
+  /// </example>
+  public bool WordWrap { get; set; }
+
+  /// <summary>
+  /// Gets or sets the most lines a data cell may take, or <see langword="null"/> for no limit.
+  /// Defaults to <see langword="null"/>.
+  /// </summary>
+  /// <remarks>
+  /// The cap counts both wrapped lines and explicit line breaks. When a cell has more lines, the
+  /// text from the last allowed line onward is joined and truncated to the column width, ending
+  /// with a plain ellipsis (U+2026). Styling on earlier lines carries into that last line.
+  /// </remarks>
+  /// <exception cref="ArgumentOutOfRangeException">The value is less than 1.</exception>
+  public int? MaxLines
+  {
+    get;
+    set
+    {
+      if (value is int lines)
+      {
+        ArgumentOutOfRangeException.ThrowIfLessThan(lines, 1, nameof(value));
+      }
+
+      field = value;
+    }
+  }
 }
 #endregion

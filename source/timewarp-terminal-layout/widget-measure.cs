@@ -10,7 +10,9 @@ namespace TimeWarp.Terminal;
 // Min-width floors prevent silent zero-width collapse under FlexShrink. Table/Panel
 // internals stay authoritative: we supply a floor that accounts for panel horizontal
 // padding (bordered panel min = 2 + 2*padH + 1), then Render(assignedWidth).
-// Natural widths prefer public widget surface (Columns/Rows, Content, Title) over internals.
+// Natural widths prefer public widget surface (Content, Title) over internals. Table natural
+// width delegates to Table.MeasureNaturalWidth (internal, InternalsVisibleTo this assembly) so
+// the widest explicit line per cell is measured in one place.
 #endregion
 
 internal static class WidgetMeasure
@@ -97,19 +99,7 @@ internal static class WidgetMeasure
 
   private static string[] RenderText(string? text, int width)
   {
-    if (string.IsNullOrEmpty(text))
-    {
-      return [string.Empty];
-    }
-
-    List<string> lines = [];
-    string[] rawLines = text.Split('\n');
-    foreach (string rawLine in rawLines)
-    {
-      lines.AddRange(AnsiStringUtils.WrapText(rawLine, width));
-    }
-
-    return lines.Count == 0 ? [string.Empty] : [.. lines];
+    return [.. AnsiStringUtils.WrapLines(text, width)];
   }
 
   private static int GetTextMinWidth(string? text)
@@ -210,33 +200,7 @@ internal static class WidgetMeasure
       return GetTableMinWidth(table);
     }
 
-    int columnCount = table.Columns.Count;
-    int sum = 0;
-    for (int i = 0; i < columnCount; i++)
-    {
-      TableColumn tableColumn = table.Columns[i];
-      int maxWidth = AnsiStringUtils.GetVisibleLength(tableColumn.Header);
-      foreach (string[] row in table.Rows)
-      {
-        if (i < row.Length)
-        {
-          maxWidth = Math.Max(maxWidth, AnsiStringUtils.GetVisibleLength(row[i]));
-        }
-      }
-
-      if (tableColumn.MaxWidth.HasValue)
-      {
-        maxWidth = Math.Min(maxWidth, tableColumn.MaxWidth.Value);
-      }
-
-      sum += maxWidth;
-    }
-
-    int overhead = table.Border != BorderStyle.None
-      ? 2 + (columnCount - 1) + (2 * columnCount)
-      : (columnCount - 1) * 2;
-
-    return Math.Max(GetTableMinWidth(table), overhead + sum);
+    return Math.Max(GetTableMinWidth(table), table.MeasureNaturalWidth());
   }
 
   private static int GetRuleMinWidth(Rule rule)

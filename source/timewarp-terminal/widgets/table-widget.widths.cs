@@ -74,19 +74,38 @@ public sealed partial class Table
     return (widths, true);
   }
 
+  /// <summary>
+  /// Measures the table's natural row width: every column at its natural width plus the border,
+  /// padding, and separator overhead. The single measurement shared with TimeWarp.Terminal.Layout.
+  /// </summary>
+  /// <returns>The natural width in terminal columns, or 0 when the table has no columns.</returns>
+  internal int MeasureNaturalWidth()
+  {
+    if (ColumnsList.Count == 0)
+    {
+      return 0;
+    }
+
+    int[] widths = MeasureNaturalWidths();
+    return ColumnOverhead(widths.Length) + Sum(widths);
+  }
+
+  // Each cell counts its widest explicit line; the header is one line.
   private int[] MeasureNaturalWidths()
   {
     int[] widths = new int[ColumnsList.Count];
     for (int i = 0; i < ColumnsList.Count; i++)
     {
       TableColumn tableColumn = ColumnsList[i];
-      int maxWidth = AnsiStringUtils.GetVisibleLength(tableColumn.Header);
+      int maxWidth = AnsiStringUtils.GetVisibleLength(HeaderText(tableColumn));
       foreach (string[] row in RowsList)
       {
         if (i < row.Length && row[i] is not null)
         {
-          int cellWidth = AnsiStringUtils.GetVisibleLength(row[i]);
-          maxWidth = Math.Max(maxWidth, cellWidth);
+          foreach (string line in AnsiStringUtils.SplitLines(row[i]))
+          {
+            maxWidth = Math.Max(maxWidth, AnsiStringUtils.GetVisibleLength(line));
+          }
         }
       }
 

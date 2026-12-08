@@ -14,6 +14,13 @@ namespace TimeWarp.Terminal;
 // to the start half. A column narrower than the marker plus one content column renders
 // the marker alone, clipped so the result is never wider than the column. The default
 // minimum column width is that same floor.
+// A logical row is one or more physical lines. Each visible cell is formatted to a list of lines
+// (FormatCell): headers are one truncated line; data cells split on explicit line breaks for every
+// column, then wrap (WordWrap) or truncate each line with the column's TruncateMode. MaxLines keeps
+// the first MaxLines - 1 lines and joins the rest into the last line, cut with a plain marker.
+// The row is max(1, tallest cell) lines high and shorter cells are top-aligned with blank
+// continuation lines. AnsiStringUtils.SplitLines closes styling at each line end, so SGR and
+// OSC 8 never reach padding or borders. Row separators sit between logical rows only.
 #endregion
 
 public sealed partial class Table
@@ -33,13 +40,13 @@ public sealed partial class Table
     // Render header row if enabled
     if (ShowHeaders)
     {
-      lines.Add(RenderDataRow([.. ColumnsList.Select(c => c.Header)], columnWidths, isHeader: true));
+      lines.AddRange(RenderRow(HeaderCells(), columnWidths, vertical: null, isHeader: true));
     }
 
     // Render data rows
     foreach (string[] row in RowsList)
     {
-      lines.Add(RenderDataRow(row, columnWidths, isHeader: false));
+      lines.AddRange(RenderRow(row, columnWidths, vertical: null, isHeader: false));
     }
 
     return [.. lines];
@@ -67,16 +74,16 @@ public sealed partial class Table
     // Header row if enabled
     if (ShowHeaders)
     {
-      lines.Add(RenderCellRow([.. ColumnsList.Select(c => c.Header)], columnWidths, vertical, isHeader: true));
+      lines.AddRange(RenderRow(HeaderCells(), columnWidths, vertical, isHeader: true));
 
       // Header separator
       lines.Add(RenderHorizontalBorder(columnWidths, horizontal, leftT, rightT, cross));
     }
 
-    // Data rows
+    // Data rows. A separator goes between logical rows, never between the lines of one row.
     for (int i = 0; i < RowsList.Count; i++)
     {
-      lines.Add(RenderCellRow(RowsList[i], columnWidths, vertical, isHeader: false));
+      lines.AddRange(RenderRow(RowsList[i], columnWidths, vertical, isHeader: false));
 
       // Row separator (except after last row)
       if (ShowRowSeparators && i < RowsList.Count - 1)
@@ -132,7 +139,42 @@ public sealed partial class Table
     return stringBuilder.ToString();
   }
 
-  private string RenderCellRow(string[] cells, int[] columnWidths, char vertical, bool isHeader)
+  private string[] HeaderCells() => [.. ColumnsList.Select(HeaderText)];
+
+  // A header is always one line, so line breaks inside it become spaces.
+  private static string HeaderText(TableColumn tableColumn) => tableColumn.Header.ReplaceLineEndings(" ");
+
+  // One logical row: every visible cell formatted to its lines, then rowHeight physical lines,
+  // top-aligned. vertical is the border character, or null for a borderless table.
+  private List<string> RenderRow(string[] cells, int[] columnWidths, char? vertical, bool isHeader)
+  {
+    List<string>[] cellLines = new List<string>[columnWidths.Length];
+    int rowHeight = 1;
+    for (int i = 0; i < columnWidths.Length; i++)
+    {
+      if (columnWidths[i] == 0)
+      {
+        cellLines[i] = [];
+        continue;
+      }
+
+      string cellValue = i < cells.Length ? cells[i] ?? "" : "";
+      cellLines[i] = FormatCell(cellValue, ColumnsList[i], columnWidths[i], isHeader);
+      rowHeight = Math.Max(rowHeight, cellLines[i].Count);
+    }
+
+    List<string> lines = [];
+    for (int lineIndex = 0; lineIndex < rowHeight; lineIndex++)
+    {
+      lines.Add(vertical is char border
+        ? ComposeBorderedLine(cellLines, columnWidths, lineIndex, border)
+        : ComposeBorderlessLine(cellLines, columnWidths, lineIndex));
+    }
+
+    return lines;
+  }
+
+  private string ComposeBorderedLine(List<string>[] cellLines, int[] columnWidths, int lineIndex, char vertical)
   {
     string colorStart = !string.IsNullOrEmpty(BorderColor) ? BorderColor : "";
     string colorEnd = !string.IsNullOrEmpty(BorderColor) ? AnsiColors.Reset : "";
@@ -149,27 +191,8 @@ public sealed partial class Table
         continue;
       }
 
-      string cellValue = i < cells.Length ? cells[i] ?? "" : "";
-      TableColumn tableColumn = ColumnsList[i];
-
-      // Apply header color if this is a header and the column has a header color
-      if (isHeader && !string.IsNullOrEmpty(tableColumn.HeaderColor))
-      {
-        cellValue = tableColumn.HeaderColor + cellValue + AnsiColors.Reset;
-      }
-
-      // Truncate if necessary (preserving ANSI codes as much as possible)
-      int visibleLength = AnsiStringUtils.GetVisibleLength(cellValue);
-      if (visibleLength > columnWidths[i])
-      {
-        cellValue = TruncateWithEllipsis(cellValue, columnWidths[i], tableColumn.TruncateMode);
-      }
-
-      // Apply alignment
-      string alignedCell = AlignCell(cellValue, columnWidths[i], tableColumn.Alignment);
-
       _ = stringBuilder.Append(' '); // Left padding
-      _ = stringBuilder.Append(alignedCell);
+      _ = stringBuilder.Append(CellLine(cellLines[i], columnWidths[i], ColumnsList[i].Alignment, lineIndex));
       _ = stringBuilder.Append(' '); // Right padding
       _ = stringBuilder.Append(colorStart);
       _ = stringBuilder.Append(vertical);
@@ -179,7 +202,7 @@ public sealed partial class Table
     return stringBuilder.ToString();
   }
 
-  private string RenderDataRow(string[] cells, int[] columnWidths, bool isHeader)
+  private string ComposeBorderlessLine(List<string>[] cellLines, int[] columnWidths, int lineIndex)
   {
     StringBuilder stringBuilder = new();
 
@@ -191,35 +214,99 @@ public sealed partial class Table
         continue;
       }
 
-      string cellValue = i < cells.Length ? cells[i] ?? "" : "";
-      TableColumn tableColumn = ColumnsList[i];
-
-      // Apply header color if this is a header and the column has a header color
-      if (isHeader && !string.IsNullOrEmpty(tableColumn.HeaderColor))
-      {
-        cellValue = tableColumn.HeaderColor + cellValue + AnsiColors.Reset;
-      }
-
-      // Truncate if necessary
-      int visibleLength = AnsiStringUtils.GetVisibleLength(cellValue);
-      if (visibleLength > columnWidths[i])
-      {
-        cellValue = TruncateWithEllipsis(cellValue, columnWidths[i], tableColumn.TruncateMode);
-      }
-
-      // Apply alignment
-      string alignedCell = AlignCell(cellValue, columnWidths[i], tableColumn.Alignment);
-
       if (wroteCell)
       {
         _ = stringBuilder.Append("  "); // Column separator for borderless tables
       }
 
-      _ = stringBuilder.Append(alignedCell);
+      _ = stringBuilder.Append(CellLine(cellLines[i], columnWidths[i], ColumnsList[i].Alignment, lineIndex));
       wroteCell = true;
     }
 
     return stringBuilder.ToString();
+  }
+
+  // A cell shorter than the row renders blank continuation lines (top alignment).
+  private static string CellLine(List<string> lines, int width, Alignment alignment, int lineIndex)
+  {
+    string content = lineIndex < lines.Count ? lines[lineIndex] : "";
+    return AlignCell(content, width, alignment);
+  }
+
+  // The lines of one cell, each no wider than width. Headers are one truncated line. Data cells
+  // split on explicit line breaks, then wrap (WordWrap) or truncate each line, then honor MaxLines.
+  private static List<string> FormatCell(string cellValue, TableColumn tableColumn, int width, bool isHeader)
+  {
+    if (isHeader)
+    {
+      string header = cellValue.ReplaceLineEndings(" ");
+
+      // Apply header color if the column has one
+      if (!string.IsNullOrEmpty(tableColumn.HeaderColor))
+      {
+        header = tableColumn.HeaderColor + header + AnsiColors.Reset;
+      }
+
+      return [FitLine(header, width, tableColumn.TruncateMode)];
+    }
+
+    // startsExplicitLine marks the first wrapped piece of each explicit line. Pieces of one
+    // explicit line already carry the whitespace they broke at; explicit lines are joined by a space.
+    List<string> lines = [];
+    List<bool> startsExplicitLine = [];
+    foreach (string explicitLine in AnsiStringUtils.SplitLines(cellValue))
+    {
+      IReadOnlyList<string> pieces = tableColumn.WordWrap
+        ? AnsiStringUtils.WrapText(explicitLine, width)
+        : [explicitLine];
+      for (int piece = 0; piece < pieces.Count; piece++)
+      {
+        lines.Add(pieces[piece]);
+        startsExplicitLine.Add(piece == 0);
+      }
+    }
+
+    int keptCount = lines.Count;
+    string? cappedLine = null;
+    if (tableColumn.MaxLines is int maxLines && lines.Count > maxLines)
+    {
+      // Each line closes its own styling and the next replays it, so the joined overflow
+      // keeps the style of the earlier lines. Joined overflow that fits stays whole; a cut
+      // closes the style before the plain marker.
+      keptCount = maxLines - 1;
+      StringBuilder overflowStringBuilder = new();
+      for (int i = keptCount; i < lines.Count; i++)
+      {
+        if (i > keptCount && startsExplicitLine[i])
+        {
+          _ = overflowStringBuilder.Append(' ');
+        }
+
+        _ = overflowStringBuilder.Append(lines[i]);
+      }
+
+      cappedLine = TruncateWithEllipsis(overflowStringBuilder.ToString(), width, TruncateMode.End);
+    }
+
+    List<string> result = [];
+    for (int i = 0; i < keptCount; i++)
+    {
+      result.Add(FitLine(lines[i], width, tableColumn.TruncateMode));
+    }
+
+    if (cappedLine is not null)
+    {
+      result.Add(cappedLine);
+    }
+
+    return result;
+  }
+
+  private static string FitLine(string line, int width, TruncateMode truncateMode)
+  {
+    return AnsiStringUtils.GetVisibleLength(line) > width
+      ? TruncateWithEllipsis(line, width, truncateMode)
+      : line;
   }
 
   private static string AlignCell(string content, int width, Alignment alignment)

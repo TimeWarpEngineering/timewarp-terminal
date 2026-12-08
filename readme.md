@@ -329,6 +329,8 @@ terminal.WriteTable(table);
 
 **DropPriority:** `null` (default) is never dropped. When the table is wider than the terminal, columns with a priority are removed whole before anything is truncated: the highest value goes first, and equal values remove the rightmost column. Dropping stops while one column remains, and that column shrinks to the terminal. A dropped column is absent from that render and returns when the terminal is wide enough. `Columns` and `Rows` keep every column and cell.
 
+**WordWrap / MaxLines:** `WordWrap = true` wraps data cells at word boundaries inside the column width instead of truncating. The row grows to its tallest cell, and shorter cells stay at the top. Headers stay on one line. `MaxLines` (null by default, at least 1) caps a cell's lines; the last kept line ends with a plain `…`. Explicit `\n` or `\r\n` in a cell always starts a new line, wrapped or not. Colors and hyperlinks close at each line end, so they never reach padding or borders. `ShowRowSeparators` draws a rule between rows, not between the lines of one row.
+
 **Width:** `WriteTable` fits `WindowWidth` when standard output is a terminal, so no line is wider than the window. When output is redirected, it renders at the natural width (`Table.RenderNatural()`): each column is its content width, capped by `MaxWidth`. Columns are not shrunk, truncated to a window, or removed by `DropPriority`, and `MinWidth`, `Grow`, and `Expand` add no width. `Table.Render(int)` still fits the width the caller passes. Panels, rules, and layouts still render at `WindowWidth`.
 
 When output is a terminal but `WindowWidth` is less than 1 (a headless session with no `TERM` can report 0), `WriteTable` renders at the default 80 columns (`Table.Render()`) instead of rendering no lines.
@@ -338,13 +340,13 @@ When output is a terminal but `WindowWidth` is less than 1 (a headless session w
 .AddColumn(new TableColumn("Path") { DropPriority = 1, TruncateMode = TruncateMode.Start })
 ```
 
-**Column roles:** `TableBuilder` has one method per common column role, so call sites do not set `Shrink`, `Grow`, and `DropPriority` by hand. Each takes the header plus optional `alignment`, `minWidth`, `maxWidth`, and `truncateMode`, and throws when the header is null or empty.
+**Column roles:** `TableBuilder` has one method per common column role, so call sites do not set `Shrink`, `Grow`, and `DropPriority` by hand. Each takes the header plus optional `alignment`, `minWidth`, `maxWidth`, `truncateMode`, `wordWrap`, and `maxLines`, and throws when the header is null or empty. `AddTextColumn` and `AddContentColumn` wrap by default; pass `wordWrap: false` for one truncated line (a path with `TruncateMode.Start`).
 
 | Method | Sets | Use for |
 |--------|------|---------|
 | `AddKeyColumn` | `Shrink = false` | Identifiers that must stay whole: `Repo`, `Id`, `#`, `Package`, `Version` |
-| `AddTextColumn` | `Grow = true` | The primary free-text column (`Title`, `Task`, `Message`). It takes spare width and truncates with `…` when narrow. |
-| `AddContentColumn` | `Grow = false`, `Shrink = true` | A second free-text column. It keeps its content width without claiming spare width, so two growing columns do not split the spare width and clip the longer cell. |
+| `AddTextColumn` | `Grow = true`, `WordWrap = true` | The primary free-text column (`Title`, `Task`, `Message`). It takes spare width and wraps onto more lines when narrow. |
+| `AddContentColumn` | `Grow = false`, `Shrink = true`, `WordWrap = true` | A second free-text column. It keeps its content width without claiming spare width, so two growing columns do not split the spare width and clip the longer cell. |
 | `AddOptionalColumn` | `DropPriority = (int)drop` | A column that is removed whole at its `ColumnDrop` rank before any remaining column shrinks |
 
 **ColumnDrop:** `First` (400) is removed first, then `Next` (300), then `Later` (200), then `Last` (100). Equal ranks remove the rightmost column. `None` (0) is the default value and not a rank: `AddOptionalColumn` leaves `DropPriority` null, so the column is never removed.
@@ -352,7 +354,7 @@ When output is a terminal but `WindowWidth` is less than 1 (a headless session w
 ```csharp
 terminal.WriteTable(t => t
     .AddKeyColumn("Id")
-    .AddTextColumn("Title")
+    .AddTextColumn("Title", maxLines: 2)
     .AddContentColumn("Notes")
     .AddOptionalColumn("Owner", ColumnDrop.Later)
     .AddOptionalColumn("Path", ColumnDrop.First, truncateMode: TruncateMode.Start)

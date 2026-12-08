@@ -112,5 +112,11 @@ string padded = AnsiStringUtils.PadRightVisible("Hi".Red(), 10);
 string centered = AnsiStringUtils.CenterVisible("Title".Bold(), 40);
 
 // Wrap text preserving ANSI codes
-string[] lines = AnsiStringUtils.WrapText(longStyledText, maxWidth: 80);
+IReadOnlyList<string> lines = AnsiStringUtils.WrapText(longStyledText, maxWidth: 80);
+
+// Split on \n, \r\n, or \r; styling is closed at each line end and replayed on the next line
+IReadOnlyList<string> split = AnsiStringUtils.SplitLines(multiLineStyledText);
+
+// Split on line breaks, then wrap each line (what Table, Panel, and Layout use)
+IReadOnlyList<string> wrapped = AnsiStringUtils.WrapLines(multiLineStyledText, maxWidth: 80);
 ```
