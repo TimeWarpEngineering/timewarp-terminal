@@ -142,9 +142,12 @@ Fix pass for review round 2 (M4), mode-only change (`100644` → `100755`), each
   - M1: `FormatCell` cuts the joined overflow with `TruncateWithEllipsis(..., width, TruncateMode.End)`; `CapOverflow` is removed, so `"a\nbc\nde"` at width 5 with `MaxLines = 2` shows `bc de`, not `bc d…`.
   - M2: direct `SplitLines` / `WrapLines` tests and table tests for styled explicit newlines and OSC 8 across the `MaxLines` cap.
   - M3: `WrapLines` example uses width 6; `RenderNatural` and `MaxWidth` XML docs mention `WordWrap`; readme `Sets` column lists `WordWrap = true` for the text and content presets.
-- Artifacts: `review/review-framework.md`, `review/round-1/general.md`, `review/round-1/merged.md`, `review/round-2/general.md`, `review/round-2/merged.md`.
+- Artifacts: `review/review-framework.md`, `review/round-1/general.md`, `review/round-1/merged.md`, `review/round-2/general.md`, `review/round-2/merged.md`, `review/round-3/general.md`, `review/round-3/merged.md`, `review/disposition.md`.
 - Round 2 (`general`, effort 2): `M1`, `M2`, `M3` verified fixed; 1 new `bug` (`M4` — missing executable bit `+x` on `tests/ansi-string-utils-04-split-lines.cs` and `tests/table-widget-12-max-lines.cs`).
   - M4: fixed — both runfiles are now committed as `100755`, matching every other runfile in `tests/`.
+- Round 3 (`general`, effort 1): `M4` verified fixed in `3d5912b`; 0 new findings.
+- Final counts (3 rounds, `general` roster: effort 3 / 2 / 1): `bug` 0 open / 2 fixed / 0 wontfix; `suggestion` 0 open / 1 fixed / 0 wontfix; `nit` 0 open / 1 fixed / 0 wontfix (total: 0 open, 4 fixed, 0 wontfix).
+- Disposition: `clean` (`review/disposition.md`, no wontfix exceptions or escalations).
 
 ## Session
 
@@ -155,6 +158,7 @@ Fix pass for review round 2 (M4), mode-only change (`100644` → `100755`), each
 - Implement oracle: implement-fix-2 by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 3159c31c-9873-491a-b081-c58fd6fc6d27, max-turns 500, Done — 2026-12-08T12:41:04Z
 - Review oracle (round 2): general reviewer (agy, effort 2, turn cap 120), session cfa41dbd-e115-420a-a4bd-5ea692e34f06, Blocked (fix pass needed for open findings M4) — 2026-12-08
 - Implement oracle: implement-fix-3 by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 055312b2-b263-4409-8463-68cecda2b087, max-turns 500, Done — 2026-12-08T12:45:23Z
+- Review oracle (round 3): general reviewer (agy, effort 1, turn cap 80), session 40222288-ee0b-4561-b32f-308fd8fa3a2d, Done (disposition: clean; 0 open / 4 fixed / 0 wontfix) — 2026-12-08
 
 ## Learnings
 
@@ -164,6 +168,7 @@ Fix pass for review round 2 (M4), mode-only change (`100644` → `100755`), each
 
 - Round 1: Blocked — open M1, M2, M3
 - Round 2: Blocked — open M4
+- Round 3: Done
 ## Notes
 
 - No version bump in this task; cutting the next beta release is a separate task after this merges.
