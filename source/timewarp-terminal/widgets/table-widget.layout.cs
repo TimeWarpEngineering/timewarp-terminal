@@ -271,7 +271,8 @@ public sealed partial class Table
     if (tableColumn.MaxLines is int maxLines && lines.Count > maxLines)
     {
       // Each line closes its own styling and the next replays it, so the joined overflow
-      // keeps the style of the earlier lines and the cut closes it before the plain marker.
+      // keeps the style of the earlier lines. Joined overflow that fits stays whole; a cut
+      // closes the style before the plain marker.
       keptCount = maxLines - 1;
       StringBuilder overflowStringBuilder = new();
       for (int i = keptCount; i < lines.Count; i++)
@@ -284,7 +285,7 @@ public sealed partial class Table
         _ = overflowStringBuilder.Append(lines[i]);
       }
 
-      cappedLine = CapOverflow(overflowStringBuilder.ToString(), width);
+      cappedLine = TruncateWithEllipsis(overflowStringBuilder.ToString(), width, TruncateMode.End);
     }
 
     List<string> result = [];
@@ -306,18 +307,6 @@ public sealed partial class Table
     return AnsiStringUtils.GetVisibleLength(line) > width
       ? TruncateWithEllipsis(line, width, truncateMode)
       : line;
-  }
-
-  // The last line allowed by MaxLines always ends with the plain marker, even when the joined
-  // overflow would fit, because more text follows it.
-  private static string CapOverflow(string overflow, int width)
-  {
-    if (width < DefaultMinColumnWidth)
-    {
-      return width >= TruncationMarkerWidth ? TruncationMarker : string.Empty;
-    }
-
-    return AnsiStringUtils.TakeVisibleFromStart(overflow, width - TruncationMarkerWidth) + TruncationMarker;
   }
 
   private static string AlignCell(string content, int width, Alignment alignment)

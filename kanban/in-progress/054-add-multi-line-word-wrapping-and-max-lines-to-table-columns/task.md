@@ -64,7 +64,7 @@ Extend the four column role presets with optional `wordWrap` and `maxLines` para
 
 ## Goal (implementer restatement)
 
-Let `Table` cells span several lines. A column with `WordWrap` wraps its text inside the width Flexbox already gave it, and the row grows to the tallest cell. Short cells stay at the top of the row. `MaxLines` caps how many lines a cell may take; the last kept line ends with a plain `…`. Embedded `\n` / `\r\n` always split a cell into lines, wrap or not, so a newline never breaks a border. Headers stay one line. Colors and hyperlinks are closed at the end of each cell line, so they never leak into padding or borders.
+Let `Table` cells span several lines. A column with `WordWrap` wraps its text inside the width Flexbox already gave it, and the row grows to the tallest cell. Short cells stay at the top of the row. `MaxLines` caps how many lines a cell may take; the remaining lines are joined (explicit lines by a space) onto the last kept line, which is cut with `TruncateWithEllipsis(..., width, TruncateMode.End)`: a plain `…` only when the joined text does not fit, and the whole text when it does. Embedded `\n` / `\r\n` always split a cell into lines, wrap or not, so a newline never breaks a border. Headers stay one line. Colors and hyperlinks are closed at the end of each cell line, so they never leak into padding or borders.
 
 Acceptance:
 - `TableColumn.WordWrap` (default `false`) and `TableColumn.MaxLines` (default `null`, `< 1` throws `ArgumentOutOfRangeException`).
@@ -72,7 +72,7 @@ Acceptance:
 - One shared newline-aware wrap helper in `AnsiStringUtils`, used by `Table`, `Panel`, and `WidgetMeasure.RenderText`.
 - Row separators sit between logical rows only; borderless tables pad continuation lines.
 - `MeasureNaturalWidths()` measures the widest explicit line; `WidgetMeasure.GetTableNaturalWidth` delegates to one `Table` helper; a wrapped table inside a Layout renders at its real height.
-- New runfile `tests/table-widget-11-word-wrap.cs`; existing tests that assumed truncation updated; readme stays under 500 lines.
+- New runfiles `tests/table-widget-11-word-wrap.cs`, `tests/table-widget-12-max-lines.cs`, and `tests/ansi-string-utils-04-split-lines.cs`; existing tests that assumed truncation updated; readme stays under 500 lines.
 - Build passes and the touched test files pass (CI runs the full suite and audit).
 
 ## Checklist
@@ -96,7 +96,7 @@ Acceptance:
 
 ## Results
 
-`Table` cells can now span several lines. `TableColumn.WordWrap` wraps data cells inside the width the Flexbox column pass already gave them, and the row grows to its tallest cell with shorter cells top-aligned. `TableColumn.MaxLines` (null or at least 1, otherwise `ArgumentOutOfRangeException`) caps a cell's lines; the overflow is joined into the last kept line and cut with a plain `…`, keeping earlier color and hyperlink state. Explicit `\n`, `\r\n`, and `\r` split every data cell, wrapped or not, so newlines no longer break borders, and `MeasureNaturalWidths()` measures the widest line. Headers stay one line. `TableBuilder.AddTextColumn` and `AddContentColumn` now wrap by default (`wordWrap: true`), while `AddKeyColumn` and `AddOptionalColumn` stay single-line; all four take `wordWrap` and `maxLines`. A new shared helper pair, `AnsiStringUtils.SplitLines` (newline-normalizing, closes SGR and OSC 8 at each line end and replays it on the next) and `AnsiStringUtils.WrapLines`, replaces the duplicate newline loops in `Table`, `Panel`, and `WidgetMeasure.RenderText`. `WidgetMeasure.GetTableNaturalWidth` now delegates to a new internal `Table.MeasureNaturalWidth()` (the core project grants `InternalsVisibleTo` to `TimeWarp.Terminal.Layout`). The Flexbox width pass is unchanged. Behavior change: text and content preset columns wrap instead of truncating; `tests/table-widget-10-column-roles.cs` was updated for that and gained a `wordWrap: false` truncation test. Readme (414 lines) and `documentation/styling.md` document the new options and helpers.
+`Table` cells can now span several lines. `TableColumn.WordWrap` wraps data cells inside the width the Flexbox column pass already gave them, and the row grows to its tallest cell with shorter cells top-aligned. `TableColumn.MaxLines` (null or at least 1, otherwise `ArgumentOutOfRangeException`) caps a cell's lines; the overflow is joined into the last kept line and cut with a plain `…` only when it does not fit the column, keeping earlier color and hyperlink state. Explicit `\n`, `\r\n`, and `\r` split every data cell, wrapped or not, so newlines no longer break borders, and `MeasureNaturalWidths()` measures the widest line. Headers stay one line. `TableBuilder.AddTextColumn` and `AddContentColumn` now wrap by default (`wordWrap: true`), while `AddKeyColumn` and `AddOptionalColumn` stay single-line; all four take `wordWrap` and `maxLines`. A new shared helper pair, `AnsiStringUtils.SplitLines` (newline-normalizing, closes SGR and OSC 8 at each line end and replays it on the next) and `AnsiStringUtils.WrapLines`, replaces the duplicate newline loops in `Table`, `Panel`, and `WidgetMeasure.RenderText`. `WidgetMeasure.GetTableNaturalWidth` now delegates to a new internal `Table.MeasureNaturalWidth()` (the core project grants `InternalsVisibleTo` to `TimeWarp.Terminal.Layout`). The Flexbox width pass is unchanged. Behavior change: text and content preset columns wrap instead of truncating; `tests/table-widget-10-column-roles.cs` was updated for that and gained a `wordWrap: false` truncation test. Readme (414 lines) and `documentation/styling.md` document the new options and helpers.
 
 ### How to validate
 
@@ -125,10 +125,34 @@ Gates (`./bin/dev test` takes no file argument in this repo, so each runfile ran
 - `./bin/dev verify-samples` — all 6 samples verified
 - No package reference changed, so no deps check. Full `./bin/dev test` and `ganda repo audit` are left to CI and the host audit step.
 
+Fix pass for review round 1 (M1, M2, M3), one runfile at a time with `dotnet run --file`:
+- `./bin/dev build` — pass (0 warnings, 0 errors)
+- `dotnet run --file tests/ansi-string-utils-04-split-lines.cs` — 6/6 pass (new: `SplitLines` / `WrapLines` null, empty, line endings, SGR and OSC 8 close/replay)
+- `dotnet run --file tests/table-widget-11-word-wrap.cs` — 9/9 pass (edited: `MaxLines` tests moved out to stay under the 500-line TWA0038 limit)
+- `dotnet run --file tests/table-widget-12-max-lines.cs` — 7/7 pass (new: moved `MaxLines` tests plus joined-overflow-fits, styled explicit newlines across the cap, OSC 8 across the cap)
+
+### Review
+
+- Round 1 (`general`, effort 3): 1 `bug` (`M1`), 1 `suggestion` (`M2`), 1 `nit` (`M3`) — all fixed in the fix pass.
+  - M1: `FormatCell` cuts the joined overflow with `TruncateWithEllipsis(..., width, TruncateMode.End)`; `CapOverflow` is removed, so `"a\nbc\nde"` at width 5 with `MaxLines = 2` shows `bc de`, not `bc d…`.
+  - M2: direct `SplitLines` / `WrapLines` tests and table tests for styled explicit newlines and OSC 8 across the `MaxLines` cap.
+  - M3: `WrapLines` example uses width 6; `RenderNatural` and `MaxWidth` XML docs mention `WordWrap`; readme `Sets` column lists `WordWrap = true` for the text and content presets.
+- Artifacts: `review/review-framework.md`, `review/round-1/general.md`, `review/round-1/merged.md`.
+
 ## Session
 
 - Created: 2460357 (2026-12-08)
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session dedb511b-c82e-40a3-9b3a-2a18fdbcec44, max-turns 500, Done — 2026-12-08T12:29:35Z
+- Review oracle (round 1): general reviewer (agy, effort 3, turn cap 200), session e75b1af7-2069-4995-a9d9-758043696d50, Blocked (fix pass needed for open findings M1, M2, M3) — 2026-12-08
+- Review oracle: review by reviewer-antigravity (antigravity, vendor google, model gemini-4-neon-high), session not reported, max-turns uncapped (no --max-turns flag; bound 200), artifacts general.md, merged.md, warning: 1 turn below the floor of 8 — 2026-12-08T12:38:18Z
+
+## Learnings
+
+- Misread (`## Goal (implementer restatement)` vs Requirement 4): the restatement simplified `MaxLines` to "the last kept line ends with a plain `…`", dropping Requirement 4's rule to join the remaining overflow text and truncate it with `TruncateWithEllipsis(..., width, TruncateMode.End)`. That led to `CapOverflow` forcing a trailing `…` and clipping the last character even when the joined overflow fits inside the column width (M1).
+
+## Review
+
+- Round 1: Blocked — open M1, M2, M3
 
 ## Notes
 

@@ -345,8 +345,8 @@ When output is a terminal but `WindowWidth` is less than 1 (a headless session w
 | Method | Sets | Use for |
 |--------|------|---------|
 | `AddKeyColumn` | `Shrink = false` | Identifiers that must stay whole: `Repo`, `Id`, `#`, `Package`, `Version` |
-| `AddTextColumn` | `Grow = true` | The primary free-text column (`Title`, `Task`, `Message`). It takes spare width and wraps onto more lines when narrow. |
-| `AddContentColumn` | `Grow = false`, `Shrink = true` | A second free-text column. It keeps its content width without claiming spare width, so two growing columns do not split the spare width and clip the longer cell. |
+| `AddTextColumn` | `Grow = true`, `WordWrap = true` | The primary free-text column (`Title`, `Task`, `Message`). It takes spare width and wraps onto more lines when narrow. |
+| `AddContentColumn` | `Grow = false`, `Shrink = true`, `WordWrap = true` | A second free-text column. It keeps its content width without claiming spare width, so two growing columns do not split the spare width and clip the longer cell. |
 | `AddOptionalColumn` | `DropPriority = (int)drop` | A column that is removed whole at its `ColumnDrop` rank before any remaining column shrinks |
 
 **ColumnDrop:** `First` (400) is removed first, then `Next` (300), then `Later` (200), then `Last` (100). Equal ranks remove the rightmost column. `None` (0) is the default value and not a rank: `AddOptionalColumn` leaves `DropPriority` null, so the column is never removed.

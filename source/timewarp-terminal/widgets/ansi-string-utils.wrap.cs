@@ -186,7 +186,7 @@ public static partial class AnsiStringUtils
   /// <returns>The wrapped lines, at least one.</returns>
   /// <example>
   /// <code>
-  /// IReadOnlyList&lt;string&gt; lines = AnsiStringUtils.WrapLines("alpha beta\ngamma", 5);
+  /// IReadOnlyList&lt;string&gt; lines = AnsiStringUtils.WrapLines("alpha beta\ngamma", 6);
   /// // ["alpha ", "beta", "gamma"]
   /// </code>
   /// </example>

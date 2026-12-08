@@ -200,7 +200,8 @@ public sealed partial class Table
   /// <returns>The rendered table lines. Empty when the table has no columns.</returns>
   /// <remarks>
   /// Each column is its content width, capped by <see cref="TableColumn.MaxWidth"/>.
-  /// Content wider than that cap is still truncated. Columns are not shrunk, truncated
+  /// Content wider than that cap wraps when <see cref="TableColumn.WordWrap"/> is set and is
+  /// truncated otherwise. Columns are not shrunk, truncated
   /// to a window, or removed by <see cref="TableColumn.DropPriority"/>.
   /// <see cref="TableColumn.MinWidth"/>, <see cref="TableColumn.Grow"/>, and <see cref="Expand"/>
   /// add no width. <see cref="Render(int)"/> still fits an explicit width.

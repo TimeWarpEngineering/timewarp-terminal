@@ -86,7 +86,7 @@ public sealed class TableColumn
 
   /// <summary>
   /// Gets or sets the maximum width for the column.
-  /// If set, content exceeding this width will be truncated.
+  /// If set, content exceeding this width wraps when <see cref="WordWrap"/> is set and is truncated otherwise.
   /// If null, the column auto-sizes to fit content.
   /// </summary>
   public int? MaxWidth { get; set; }

@@ -4,7 +4,7 @@
 #region Design
 // Member documentation stays attached to its member inside this region.
 #region Purpose
-// Test Table multi-line cells: TableColumn.WordWrap, TableColumn.MaxLines, explicit line breaks,
+// Test Table multi-line cells: TableColumn.WordWrap, explicit line breaks,
 // ANSI and OSC 8 safety, TableBuilder role preset defaults, RenderNatural, and Layout height.
 #endregion
 
@@ -123,91 +123,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetWordWrap
       lines[3].ShouldBe("│ 1 │ aa bb  │");
       lines[4].ShouldBe("│   │ cc     │");
       lines.Length.ShouldBe(6);
-
-      await Task.CompletedTask;
-    }
-
-    public static async Task Should_cap_wrapped_cell_at_max_lines_with_plain_ellipsis()
-    {
-      // Arrange — at 8 cells the text wraps to "one two ", "three ", "four ", "five".
-      Table table = new TableBuilder()
-        .AddColumn(new TableColumn("Text") { WordWrap = true, MaxWidth = 8, MaxLines = 2 })
-        .AddRow("one two three four five")
-        .Build();
-
-      // Act
-      string[] lines = Plain(table.Render(80));
-
-      // Assert — line 2 joins the overflow and ends with the marker.
-      lines.Length.ShouldBe(6);
-      lines[3].ShouldBe("│ one two  │");
-      lines[4].ShouldBe("│ three f… │");
-
-      // MaxLines 1 keeps one line.
-      Table singleTable = new TableBuilder()
-        .AddColumn(new TableColumn("Text") { WordWrap = true, MaxWidth = 8, MaxLines = 1 })
-        .AddRow("one two three")
-        .Build();
-      string[] singleLines = Plain(singleTable.Render(80));
-      singleLines.Length.ShouldBe(5);
-      singleLines[3].ShouldBe("│ one two… │");
-
-      await Task.CompletedTask;
-    }
-
-    public static async Task Should_cap_explicit_newline_cell_at_max_lines()
-    {
-      // Arrange — WordWrap off; the explicit lines still count against MaxLines.
-      Table table = new TableBuilder()
-        .AddColumn(new TableColumn("Lines") { MaxLines = 2 })
-        .AddRow("first\nsecond\nthird")
-        .Build();
-
-      // Act
-      string[] lines = Plain(table.Render(80));
-
-      // Assert — natural width is the widest line (6); the second line marks the overflow.
-      lines.Length.ShouldBe(6);
-      lines[3].ShouldBe("│ first  │");
-      lines[4].ShouldBe("│ secon… │");
-
-      await Task.CompletedTask;
-    }
-
-    public static async Task Should_preserve_style_across_max_lines_cap()
-    {
-      // Arrange
-      Table table = new TableBuilder()
-        .AddColumn(new TableColumn("Text") { WordWrap = true, MaxWidth = 8, MaxLines = 2 })
-        .AddRow($"{Red}one two three four five{Reset}")
-        .Build();
-
-      // Act
-      string[] lines = table.Render(80);
-
-      // Assert — the capped line keeps the red style and the marker is plain.
-      string capped = lines[4];
-      capped.ShouldContain(Red);
-      capped.ShouldContain($"{Reset}…");
-      AnsiStringUtils.StripAnsiCodes(capped).ShouldBe("│ three f… │");
-      AssertNoBleed(lines);
-
-      await Task.CompletedTask;
-    }
-
-    public static async Task Should_reject_max_lines_below_one()
-    {
-      Should.Throw<ArgumentOutOfRangeException>(() => new TableColumn("A") { MaxLines = 0 });
-      Should.Throw<ArgumentOutOfRangeException>(() => new TableColumn("A") { MaxLines = -3 });
-      Should.Throw<ArgumentOutOfRangeException>(() => new TableBuilder().AddTextColumn("A", maxLines: 0));
-      Should.Throw<ArgumentOutOfRangeException>(() => new TableBuilder().AddKeyColumn("A", maxLines: 0));
-
-      TableColumn tableColumn = new("A") { MaxLines = 1 };
-      tableColumn.MaxLines.ShouldBe(1);
-      tableColumn.MaxLines = null;
-      tableColumn.MaxLines.ShouldBeNull();
-      new TableColumn().WordWrap.ShouldBeFalse();
-      new TableColumn().MaxLines.ShouldBeNull();
 
       await Task.CompletedTask;
     }
