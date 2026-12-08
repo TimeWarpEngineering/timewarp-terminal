@@ -2,12 +2,84 @@
 
 ## Description
 
-[Brief description of the task]
+`Table` currently emits one line per header and data row (`RenderCellRow` / `RenderDataRow` in `source/timewarp-terminal/widgets/table-widget.layout.cs`) and truncates overflowing cell content with `…`. On narrow terminals, prose columns like `Task` or `Title` lose readability even when wrapping into two lines would keep every row scannable alongside top-aligned key columns (`#`, `Completed`).
+
+Keep `TimeWarp.Flexbox` as the single 1D horizontal column track solver (`table-widget.widths.cs`), and add a unified multi-line cell pipeline for row rendering so columns can wrap inside their resolved Flexbox widths while row height naturally expands to `max(cellLines.Count)`.
+
+## Requirements
+
+### 1. `TableColumn` properties (`source/timewarp-terminal/widgets/table-column.cs`)
+
+- Add `public bool WordWrap { get; set; }` (default `false` on raw `TableColumn`, matching `Panel.WordWrap` naming).
+- Add `public int? MaxLines { get; set; }` (default `null`, meaning unlimited). Caps both wrapped lines and explicit newline lines. Validate `value is null or >= 1` (`ArgumentOutOfRangeException` when `< 1`).
+- Add XML docs on both properties.
+
+### 2. `TableBuilder` role presets (`source/timewarp-terminal/widgets/table-builder.cs`)
+
+Extend the four column role presets with optional `wordWrap` and `maxLines` parameters and forward them to `TableColumn`:
+
+- `AddKeyColumn(string header, Alignment alignment = Alignment.Left, int? minWidth = null, int? maxWidth = null, TruncateMode truncateMode = TruncateMode.End, bool wordWrap = false, int? maxLines = null)`
+- `AddTextColumn(string header, Alignment alignment = Alignment.Left, int? minWidth = null, int? maxWidth = null, TruncateMode truncateMode = TruncateMode.End, bool wordWrap = true, int? maxLines = null)`
+- `AddContentColumn(string header, Alignment alignment = Alignment.Left, int? minWidth = null, int? maxWidth = null, TruncateMode truncateMode = TruncateMode.End, bool wordWrap = true, int? maxLines = null)`
+- `AddOptionalColumn(string header, ColumnDrop drop, Alignment alignment = Alignment.Left, int? minWidth = null, int? maxWidth = null, TruncateMode truncateMode = TruncateMode.End, bool wordWrap = false, int? maxLines = null)`
+
+`AddTextColumn` and `AddContentColumn` default to `wordWrap: true` so prose columns wrap out of the box while key and optional columns stay single-line by default. Callers needing single-line truncation on a text column (such as a file path) pass `wordWrap: false` (with `TruncateMode.Start` / `Middle` / `End`) or `maxLines: 1`. Update XML docs accordingly.
+
+### 3. Shared newline-aware wrap helper (`source/timewarp-terminal/widgets/ansi-string-utils.wrap.cs`)
+
+- Add a shared newline-normalizing wrap helper in `AnsiStringUtils` (normalizes `\r\n` and `\r` to `\n`, splits on `\n`, and wraps each explicit line with `AnsiStringUtils.WrapText`).
+- Reuse it across `Table`, `Panel` (`source/timewarp-terminal/widgets/panel-widget.cs`), and `WidgetMeasure.RenderText` (`source/timewarp-terminal-layout/widget-measure.cs`) instead of duplicating newline-splitting loops.
+
+### 4. Unified multi-line row rendering (`source/timewarp-terminal/widgets/table-widget.layout.cs`)
+
+- Replace the duplicated single-line cell formatting in `RenderCellRow` and `RenderDataRow` with one shared cell formatter returning `IReadOnlyList<string>` lines per visible cell:
+  - **Headers:** Stay single-line (truncated to column width with `TruncateWithEllipsis` if narrower than the header).
+  - **Explicit newlines:** Normalize `\r\n` / `\r` → `\n` and split data cells on `\n` for **all** columns (even when `WordWrap == false`), so embedded newlines never corrupt borders.
+  - **Overflow:** When `WordWrap == false`, truncate each explicit line with `TruncateWithEllipsis(line, width, tableColumn.TruncateMode)`. When `WordWrap == true`, wrap each explicit line with `AnsiStringUtils.WrapText(line, width)`.
+  - **`MaxLines` cap:** When `tableColumn.MaxLines is int maxLines` and the formatted lines exceed `maxLines`, keep lines `0 .. maxLines - 2`, join the remaining overflow text for line `maxLines - 1`, and truncate it with `TruncateWithEllipsis(..., width, TruncateMode.End)` — preserving active ANSI SGR / OSC-8 state from earlier lines and keeping the trailing `…` plain.
+  - **Row composition:** Compute `rowHeight = max(1, max over visible columns of cellLines.Count)`. Emit `rowHeight` lines per logical row, top-aligned (shorter columns render `""` on continuation lines), aligned per column via `AlignCell`.
+  - **ANSI / border safety:** Ensure active SGR or OSC-8 styles in wrapped/multi-line cells do not bleed into cell padding or borders.
+  - **Borders & separators:** `ShowRowSeparators` draws horizontal rules between logical rows only (never between wrapped lines of the same row). `BorderStyle.None` pads continuation lines with spaces and `"  "` column gaps.
+
+### 5. Natural width measurement & `TimeWarp.Terminal.Layout` SSOT
+
+- Update `Table.MeasureNaturalWidths()` (`source/timewarp-terminal/widgets/table-widget.widths.cs`) to measure the widest `\n`-split line per cell (still capped by `MaxWidth`).
+- Keep the Flexbox horizontal column-width pass (`DropPriority`, `Shrink`, `Grow`, `MinWidth`, `MaxWidth`, `Expand`, `DefaultMinColumnWidth`) decoupled and unchanged.
+- `RenderNatural()` continues calling `RenderMeasured(MeasureNaturalWidths())`: with no `MaxWidth`, cells do not wrap (only explicit `\n` splits); when `MaxWidth` is set on a `WordWrap = true` column, cells wrap to `MaxWidth` consistently with `Render(int)`.
+- Deduplicate `WidgetMeasure.GetTableNaturalWidth(Table)` (`source/timewarp-terminal-layout/widget-measure.cs`) by delegating to a single measurement helper on `Table` (e.g., `internal` via `InternalsVisibleTo` or a small helper method). Verify wrapped multi-line tables render and measure to the exact line count inside `TimeWarp.Terminal.Layout`.
+
+### 6. Tests and documentation
+
+- Add an executable Jaribu test runfile (`tests/table-widget-11-word-wrap.cs`, executable bit set) covering:
+  - `TableColumn.WordWrap` on bordered and borderless (`BorderStyle.None`) tables, top-aligned continuation lines, and `ShowRowSeparators` between logical rows only
+  - `TableColumn.MaxLines` capping wrapped and explicit-`\n` cells with plain `…` on the last line, ANSI style preservation across the cap, and `ArgumentOutOfRangeException` for values `< 1`
+  - Explicit `\n` and `\r\n` in cells for both `WordWrap = true` and `WordWrap = false`, and `MeasureNaturalWidths()` measuring max line width
+  - ANSI SGR colors, OSC-8 hyperlinks, and wide Unicode/emoji graphemes across wrapped cell lines without border drift or style bleed
+  - Headers staying single-line on `WordWrap = true` columns
+  - `TableBuilder` role presets (`AddTextColumn` / `AddContentColumn` defaulting to `wordWrap: true`, `AddKeyColumn` / `AddOptionalColumn` defaulting to `wordWrap: false`, plus explicit `wordWrap` and `maxLines` overrides)
+  - `RenderNatural()` with and without `MaxWidth` on `WordWrap = true` columns
+  - `TimeWarp.Terminal.Layout` rendering a wrapped multi-line `Table` at the expected height
+- Update existing tests whose assertions depended on `AddTextColumn` / `AddContentColumn` truncating by default (such as `tests/table-widget-10-column-roles.cs`).
+- Update `readme.md` (keep under the 500-line `source-file-line-cap` audit rule) and XML docs.
 
 ## Checklist
 
-- [ ] Item 1
-- [ ] Item 2
+- [ ] Add `WordWrap` and `MaxLines` (with `< 1` validation) to `TableColumn`
+- [ ] Add `wordWrap` and `maxLines` parameters to `TableBuilder` role presets (`AddTextColumn` and `AddContentColumn` default `wordWrap: true`)
+- [ ] Extract shared newline-aware wrap helper in `AnsiStringUtils` and reuse in `Table`, `Panel`, and `WidgetMeasure`
+- [ ] Implement unified multi-line cell formatting and row emission in `table-widget.layout.cs` (bordered, borderless, `MaxLines`, explicit `\n`, single-line headers, top-aligned continuation lines, ANSI/OSC-8 safe)
+- [ ] Update `MeasureNaturalWidths()` for `\n`-split lines and deduplicate `WidgetMeasure.GetTableNaturalWidth`
+- [ ] Add executable Jaribu test runfile `tests/table-widget-11-word-wrap.cs` and update affected existing tests
+- [ ] Update `readme.md` (staying under 500 lines) and XML docs
+- [ ] `./bin/dev build`, `./bin/dev test`, `./bin/dev verify-samples`, and `ganda repo audit` pass
+
+## Acceptance criteria
+
+- `TableColumn` exposes `WordWrap` (default `false`) and `MaxLines` (default `null`, rejects `< 1` with `ArgumentOutOfRangeException`).
+- `TableBuilder` presets expose `wordWrap` and `maxLines`, with `AddTextColumn` and `AddContentColumn` defaulting to `wordWrap: true` and `AddKeyColumn` / `AddOptionalColumn` defaulting to `wordWrap: false`.
+- A narrow table with key + wrapped text columns keeps key columns intact, wraps the text column into top-aligned multi-line rows without corrupting borders or ANSI/OSC-8 styling, keeps headers single-line, and respects `MaxLines` with a plain `…` on the last allowed line.
+- Explicit `\n` / `\r\n` in cell text never corrupts borders and is measured by widest line in `MeasureNaturalWidths()` and `WidgetMeasure.GetTableNaturalWidth`.
+- `./bin/dev build`, `./bin/dev test`, `./bin/dev verify-samples`, and `ganda repo audit` pass.
 
 ## Session
 
@@ -15,4 +87,6 @@
 
 ## Notes
 
-[Additional context]
+- No version bump in this task; cutting the next beta release is a separate task after this merges.
+- `readme.md` is subject to the 500-line `source-file-line-cap` audit rule (412 lines as of task 052); keep additions concise or link to `documentation/`.
+- why: Steven 2026-12-08 designed multi-line word wrapping for `Table` columns so narrow tables wrap prose readably instead of truncating titles.
