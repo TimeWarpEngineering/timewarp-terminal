@@ -10,7 +10,7 @@
 
 ## Budget (by-diff)
 
-- Lines changed: 148
+- Lines changed: 133
 - Effort: 1
 - TCB hits: none
 - Roster axes: general
@@ -26,3 +26,9 @@
 - Exception: one targeted command may check one suspected bug; the finding names the command and the reason. A full build, full test run, or audit is never that command
 - A missing or thin recorded result is a finding, not a reason to run the gates
 - Prior rounds are immutable; new work goes in `round-(N+1)/`
+
+## Round 2
+
+**Date:** 2026-12-09
+**Diff scope:** Delta since round 1. Commit `2003974` updates the kitchen only. Product diff versus merge-base `ec36d4759c999f3169681b7f202d078136d0e9e1` remains the five `PackageVersion` pins in `Directory.Packages.props`.
+**Session IDs:** review grok `01a25a90-f4fa-7d30-8356-c6dfa52adb14` (2026-12-09), effort 1, roster general, max-turns 80

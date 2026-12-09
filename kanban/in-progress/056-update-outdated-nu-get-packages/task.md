@@ -46,6 +46,7 @@ every runfile that `./bin/dev test` runs (all 54 top-level `tests/*.cs` files) p
 - Reviewer: grok session 01a25a87-df66-7462-b415-f50af02a0d53 (2026-12-09), effort 1, roster general, max-turns 80
 - Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a25a87-df66-7462-b415-f50af02a0d53, max-turns 80, artifacts general.md, merged.md — 2026-12-09T11:24:56Z
 - Implement oracle: implement-fix-2 by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 4d6406ad-8a01-4aaf-bc94-506de237763e, max-turns 500, Done — 2026-12-09T11:29:36Z
+- Reviewer round 2: grok session 01a25a90-f4fa-7d30-8356-c6dfa52adb14 (2026-12-09), effort 1, roster general, max-turns 80
 
 ## Results
 
@@ -132,12 +133,12 @@ still runs standalone and passes.
 
 ### Review
 
-Round 1 (effort 1, roster general) found one bug (M1): the required `./bin/dev test` result was not in this record. Fix pass 1 ran the 27 unrecorded runfiles; all 54 now pass (see Gates run). M1 is fixed. Paths: `review/review-framework.md`, `review/round-1/general.md`, `review/round-1/merged.md`.
+Round 1 (effort 1, roster general) found one bug (M1): the required `./bin/dev test` result was not in this record. Fix pass 1 ran the 27 unrecorded runfiles; all 54 now pass (see Gates run). Round 2 (effort 1, roster general) re-checked that record against `tools/dev-cli/endpoints/test.cs` and the 54 top-level `tests/*.cs` files. The set matches, with no missing file and no duplicate. The fix commit changes no product file. M1 stays fixed. No new findings. Disposition: clean. Final counts: 1 bug fixed, 0 open, 0 wontfix. Paths: `review/review-framework.md`, `review/round-1/general.md`, `review/round-1/merged.md`, `review/round-2/general.md`, `review/round-2/merged.md`, `review/disposition.md`.
 
 ## Review
 
 - Round 1: M1 fixed in fix pass 1 (all 54 runfiles recorded)
-
+- Round 2: Done
 ## Notes
 
 `TimeWarp.Builder` and `TimeWarp.Flexbox` flow to consumers of the published packages.
@@ -145,4 +146,4 @@ The other three affect only this repo's build.
 
 ## Learnings
 
-- Misread (review round 1): the Goal restatement's acceptance line says the tests that cover the consumers of Builder and Flexbox pass, and leaves the full `./bin/dev test` suite to CI. The task requirements say `./bin/dev build` and `./bin/dev test` pass. Results follow that narrower split: 27 of 54 runfiles under `tests/` are recorded. The five pin bumps themselves are what the task asked for. The coverage gap is M1 in `review/round-1/merged.md`.
+- Misread (review round 1): the Goal restatement's acceptance line said the tests that cover the consumers of Builder and Flexbox pass, and left the full `./bin/dev test` suite to CI. The task requirements say `./bin/dev build` and `./bin/dev test` pass. At that round, Results recorded 27 of 54 runfiles under `tests/`. The five pin bumps themselves are what the task asked for. The coverage gap was M1 in `review/round-1/merged.md`. Fix pass 1 rewrote the acceptance line to every runfile `./bin/dev test` runs and recorded all 54. The current restatement matches the task. Round 2 found no new mismatch.
