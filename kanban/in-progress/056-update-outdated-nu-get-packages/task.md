@@ -45,6 +45,7 @@ every runfile that `./bin/dev test` runs (all 54 top-level `tests/*.cs` files) p
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session b6dff37b-c2e0-4460-a3fb-9a2b9f533ac4, max-turns 500, Done — 2026-12-09T11:19:40Z
 - Reviewer: grok session 01a25a87-df66-7462-b415-f50af02a0d53 (2026-12-09), effort 1, roster general, max-turns 80
 - Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a25a87-df66-7462-b415-f50af02a0d53, max-turns 80, artifacts general.md, merged.md — 2026-12-09T11:24:56Z
+- Implement oracle: implement-fix-2 by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 4d6406ad-8a01-4aaf-bc94-506de237763e, max-turns 500, Done — 2026-12-09T11:29:36Z
 
 ## Results
 
