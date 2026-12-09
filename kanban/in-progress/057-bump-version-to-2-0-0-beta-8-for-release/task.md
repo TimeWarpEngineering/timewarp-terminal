@@ -33,6 +33,7 @@ Acceptance criteria:
 ## Session
 
 - Created: c3fe3d02-9176-48b5-bdf1-5b1f9ef6b2d8 (2026-12-09)
+- Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session e51ab725-fb5b-4d1d-ad00-a5cdd33e1d7f, max-turns 500, Done — 2026-12-09T13:23:10Z
 
 ## Notes
 
