@@ -21,8 +21,8 @@ Builder 2.1.0-beta.2, Flexbox 2.0.0-beta.4). Nothing else changes unless a new a
 generator flags code; such diagnostics get fixed in code, never suppressed.
 
 Acceptance: only those five pins change (plus any required code fixes), the build is clean,
-the tests that cover the consumers of Builder and Flexbox pass, and `ganda nuget outdated`
-reports nothing outdated.
+every runfile that `./bin/dev test` runs (all 54 top-level `tests/*.cs` files) passes, and
+`ganda nuget outdated` reports nothing outdated.
 
 ## Requirements
 
@@ -36,13 +36,15 @@ reports nothing outdated.
 
 - [x] Bump the five pins in `Directory.Packages.props`
 - [x] `./bin/dev build` is clean
-- [ ] `./bin/dev test` passes (full suite runs in CI on the PR; covering runfiles pass locally)
+- [x] `./bin/dev test` passes (all 54 runfiles it runs pass locally; see Results)
 - [x] `ganda nuget outdated` reports no outdated packages
 
 ## Session
 
 - Created: c3fe3d02-9176-48b5-bdf1-5b1f9ef6b2d8 (2026-12-09)
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session b6dff37b-c2e0-4460-a3fb-9a2b9f533ac4, max-turns 500, Done — 2026-12-09T11:19:40Z
+- Reviewer: grok session 01a25a87-df66-7462-b415-f50af02a0d53 (2026-12-09), effort 1, roster general, max-turns 80
+- Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a25a87-df66-7462-b415-f50af02a0d53, max-turns 80, artifacts general.md, merged.md — 2026-12-09T11:24:56Z
 
 ## Results
 
@@ -57,11 +59,16 @@ and generator versions raise no new diagnostics, so no code changed and nothing 
 
 Smoke: `./bin/dev build`, then `ganda nuget outdated`.
 Expect: build succeeds with 0 warnings and 0 errors; `ganda nuget outdated` prints
-"All packages are up to date!". CI runs the full `./bin/dev test` suite on the PR.
+"All packages are up to date!"; every runfile under `tests/` exits 0. CI runs `./bin/dev test`
+on the PR.
 
-Gates run (this repo's `./bin/dev test` takes no file arguments, so the covering runfiles ran
-one at a time with `dotnet run --file`; they cover the Builder and Flexbox consumers: layout,
-table, panel and rule widgets):
+Gates run. This repo's `./bin/dev test` takes no file arguments: it runs every top-level
+`tests/*.cs` runfile, one after another, with `dotnet run --file` (`tools/dev-cli/endpoints/test.cs`).
+The 54 lines below are those same 54 runfiles, run one at a time in the same way, so together
+they are the `./bin/dev test` result. All 54 pass. The implement pass ran the first 27 (layout,
+table, panel and rule widgets); fix pass 1 (review round 1, M1) ran the other 27 after a fresh
+`./bin/dev build`. `tests/cancel-key-press-01-basic.cs` has no `#if !JARIBU_MULTI` guard; it
+still runs standalone and passes.
 
 - `./bin/dev build` — succeeded, 0 warnings, 0 errors
 - `dotnet run --file tests/layout-01-basic.cs` — pass (1)
@@ -91,10 +98,50 @@ table, panel and rule widgets):
 - `dotnet run --file tests/panel-widget-03-word-wrap.cs` — pass (10)
 - `dotnet run --file tests/rule-widget-01-basic.cs` — pass (10)
 - `dotnet run --file tests/rule-widget-02-terminal-extensions.cs` — pass (9)
+- `./bin/dev build` (fix pass 1) — succeeded, 0 errors
+- `dotnet run --file tests/ansi-string-utils-01-basic.cs` — pass (21)
+- `dotnet run --file tests/ansi-string-utils-02-wrap-text.cs` — pass (15)
+- `dotnet run --file tests/ansi-string-utils-03-emoji-width.cs` — pass (7)
+- `dotnet run --file tests/ansi-string-utils-04-split-lines.cs` — pass (6)
+- `dotnet run --file tests/cancel-key-press-01-basic.cs` — pass ("All CancelKeyPress tests passed!")
+- `dotnet run --file tests/console-encoding-01-basic.cs` — pass (22)
+- `dotnet run --file tests/continuous-integration-build-01-gate.cs` — pass (5)
+- `dotnet run --file tests/hyperlink-01-basic.cs` — pass (25)
+- `dotnet run --file tests/plain-main-01-capture.cs` — pass (1)
+- `dotnet run --file tests/rich-input-01-basic.cs` — pass (25)
+- `dotnet run --file tests/stream-access-01-basic.cs` — pass (17)
+- `dotnet run --file tests/stream-access-02-terminal.cs` — pass (19)
+- `dotnet run --file tests/terminal-color-state-01-basic.cs` — pass (7)
+- `dotnet run --file tests/terminal-control-utilities-01-basic.cs` — pass (13)
+- `dotnet run --file tests/terminal-cursor-properties.cs` — pass (8)
+- `dotnet run --file tests/terminal-static-01-basic.cs` — pass (10)
+- `dotnet run --file tests/terminal-static-02-properties.cs` — pass (10)
+- `dotnet run --file tests/terminal-static-03-operations.cs` — pass (7)
+- `dotnet run --file tests/terminal-static-04-format.cs` — pass (18)
+- `dotnet run --file tests/terminal-static-05-widgets.cs` — pass (16)
+- `dotnet run --file tests/terminal-static-06-color.cs` — pass (14)
+- `dotnet run --file tests/terminal-static-08-color.cs` — pass (13)
+- `dotnet run --file tests/terminal-static-08-geometry.cs` — pass (13)
+- `dotnet run --file tests/terminal-static-08-streams.cs` — pass (18)
+- `dotnet run --file tests/terminal-window-buffer-geometry.cs` — pass (9)
+- `dotnet run --file tests/test-terminal-context-01-integration.cs` — pass (12)
+- `dotnet run --file tests/unicode-width-01-basic.cs` — pass (21)
 - `./bin/dev deps check` — not available in this repo's dev CLI ("Unknown command")
 - `ganda nuget outdated` — "All packages are up to date!" (15/15)
+
+### Review
+
+Round 1 (effort 1, roster general) found one bug (M1): the required `./bin/dev test` result was not in this record. Fix pass 1 ran the 27 unrecorded runfiles; all 54 now pass (see Gates run). M1 is fixed. Paths: `review/review-framework.md`, `review/round-1/general.md`, `review/round-1/merged.md`.
+
+## Review
+
+- Round 1: M1 fixed in fix pass 1 (all 54 runfiles recorded)
 
 ## Notes
 
 `TimeWarp.Builder` and `TimeWarp.Flexbox` flow to consumers of the published packages.
 The other three affect only this repo's build.
+
+## Learnings
+
+- Misread (review round 1): the Goal restatement's acceptance line says the tests that cover the consumers of Builder and Flexbox pass, and leaves the full `./bin/dev test` suite to CI. The task requirements say `./bin/dev build` and `./bin/dev test` pass. Results follow that narrower split: 27 of 54 runfiles under `tests/` are recorded. The five pin bumps themselves are what the task asked for. The coverage gap is M1 in `review/round-1/merged.md`.
