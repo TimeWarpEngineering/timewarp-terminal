@@ -37,6 +37,18 @@ Gates run on this tree:
 - After those audit fixes: `./bin/dev build` — succeeded, 0 warnings, 0 errors; `dotnet run --file tests/continuous-integration-build-01-gate.cs` — 5/5 passed.
 - `ganda repo audit --fix` (second run, final tree) — pass: 44 passed, 0 failed, 0 warnings; no files changed.
 
+### Review
+
+Round 1 (general, effort 1) was clean. There were zero bugs, suggestions or nits and no open, fixed or wontfix findings. The dev CLI uses both central Nuru pins. The Nuru package manifest confirms the Amuru minimum. Recorded validation covers the CLI rebuild, product build, five gate tests and final audit.
+
+See `review/review-framework.md`, `review/round-1/merged.md` and `review/round-1/verdict.json` for the roster, review and disposition.
+
 ## Session
 
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session d59f471a-0f9d-4096-9886-524fe12dfa04, max-turns 500, Done — 2026-12-20T15:39:57Z
+- Round 1 general reviewer — Codex, session 01a2941c-6f55-7571-9ddc-f4cfdbce4fd7, effort 1, uncapped. A read-only search helper checked package references.
+- Review oracle: review by reviewer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 80), artifacts verdict.json — 2026-12-20T15:41:04Z
+
+## Review
+
+- Round 1: Done
