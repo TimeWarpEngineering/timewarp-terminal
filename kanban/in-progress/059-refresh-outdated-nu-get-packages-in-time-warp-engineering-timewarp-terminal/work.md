@@ -30,4 +30,4 @@ Gates run on this tree:
 - `dotnet run --file tools/dev-cli/dev.cs -- self-install` (dev-cli is the only Nuru consumer; the solution build does not compile it) — succeeded with Nuru/DevCli beta.26 and Amuru beta.15, 0 warnings. First attempt with Amuru beta.12 failed NU1605; fixed by the Amuru bump.
 - New diagnostic ids after the bump: none, so no `ganda repo fix <ID>` runs.
 - `dotnet run --file tests/continuous-integration-build-01-gate.cs` (no test file edited; this runfile consumes the bumped Amuru pins) — 5/5 passed.
-- `ganda repo audit --fix` — see below.
+- `ganda repo audit --fix` — pass: 44 passed, 0 failed, 0 warnings; no files changed.
