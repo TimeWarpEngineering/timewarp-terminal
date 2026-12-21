@@ -42,7 +42,7 @@ Gates run on the committed tree:
   - `tests/terminal-static-06-color.cs`: passed 14.
   - The `LayoutCanvas` code is also covered by `tests/layout-01-basic.cs` (passed 1) and `tests/layout-02-row-column.cs` (passed 2).
 - `ganda repo fix TWA0023 --dry-run --path source/timewarp-terminal-layout`: "no code fix in the project's analyzer packages; 2 remain". This is why the sites were fixed by hand.
-- `ganda repo audit --fix`: see the line below.
+- `ganda repo audit --fix`: pass, 44 passed, 0 failed, 0 warnings. It changed no files.
 
 ## Notes
 
