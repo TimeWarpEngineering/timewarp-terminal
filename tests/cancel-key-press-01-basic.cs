@@ -227,30 +227,30 @@ finally
 
 Console.WriteLine("\n🧪 All CancelKeyPress tests passed!");
 
-void Handler(object? sender, ConsoleCancelEventArgs args)
+void Handler(object? sender, ConsoleCancelEventArgs consoleCancelEventArgs)
 {
   eventRaised = true;
-  receivedConsoleSpecialKey = args.SpecialKey;
-  receivedCancel = args.Cancel;
+  receivedConsoleSpecialKey = consoleCancelEventArgs.SpecialKey;
+  receivedCancel = consoleCancelEventArgs.Cancel;
 }
 
-void StaticHandler(object? sender, ConsoleCancelEventArgs args)
+void StaticHandler(object? sender, ConsoleCancelEventArgs consoleCancelEventArgs)
 {
   staticEventRaised = true;
-  staticConsoleSpecialKey = args.SpecialKey;
+  staticConsoleSpecialKey = consoleCancelEventArgs.SpecialKey;
 }
 
-void ReboundHandler(object? sender, ConsoleCancelEventArgs args)
+void ReboundHandler(object? sender, ConsoleCancelEventArgs consoleCancelEventArgs)
 {
   reboundRaised = true;
 }
 
-void ScopedHandler(object? sender, ConsoleCancelEventArgs args)
+void ScopedHandler(object? sender, ConsoleCancelEventArgs consoleCancelEventArgs)
 {
   scopedRaised = true;
 }
 
-void AssignedHandler(object? sender, ConsoleCancelEventArgs args)
+void AssignedHandler(object? sender, ConsoleCancelEventArgs consoleCancelEventArgs)
 {
   assignedRaised = true;
 }

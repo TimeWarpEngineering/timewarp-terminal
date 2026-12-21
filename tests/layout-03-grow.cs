@@ -30,8 +30,8 @@ namespace TimeWarp.Terminal.Tests.FlexLayout.Grow
       Layout layout = new LayoutBuilder()
         .Direction(FlexDirection.Row)
         .Gap(gap)
-        .Item(i => i.Grow(1), "A")
-        .Item(i => i.Grow(2), "B")
+        .Item(flexItemBuilder => flexItemBuilder.Grow(1), "A")
+        .Item(flexItemBuilder => flexItemBuilder.Grow(2), "B")
         .Build();
 
       IReadOnlyList<LayoutBox> boxes = layout.CalculateBoxes(width);

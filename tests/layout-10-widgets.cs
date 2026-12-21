@@ -27,9 +27,9 @@ namespace TimeWarp.Terminal.Tests.FlexLayout.Widgets
       Layout layout = new LayoutBuilder()
         .Direction(FlexDirection.Column)
         .Gap(1)
-        .Item(panel => panel.Header("Build").Content("summary"))
-        .Item(rule => rule.Title("Tests"))
-        .Item(table => table
+        .Item(panelBuilder => panelBuilder.Header("Build").Content("summary"))
+        .Item(ruleBuilder => ruleBuilder.Title("Tests"))
+        .Item(tableBuilder => tableBuilder
           .AddColumns("Test", "Result")
           .AddRow("unit", "pass"))
         .Build();

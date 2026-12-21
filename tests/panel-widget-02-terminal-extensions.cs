@@ -73,7 +73,7 @@ namespace TimeWarp.Terminal.Tests.Core.PanelWidgetTerminal
       using TestTerminal testTerminal = new() { WindowWidth = 40 };
 
       // Act
-      testTerminal.WritePanel(panel => panel
+      testTerminal.WritePanel(panelBuilder => panelBuilder
           .Header("Configuration")
           .Content("Setting: value")
           .Border(BorderStyle.Rounded)
@@ -147,7 +147,7 @@ namespace TimeWarp.Terminal.Tests.Core.PanelWidgetTerminal
       using TestTerminal testTerminal = new() { WindowWidth = 40 };
 
       // Act
-      testTerminal.WritePanel(panel => panel
+      testTerminal.WritePanel(panelBuilder => panelBuilder
           .Header("Results".Cyan().Bold())
           .Content("Success"));
 

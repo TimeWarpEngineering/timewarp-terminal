@@ -84,7 +84,7 @@ namespace TimeWarp.Terminal.Tests.Core.RuleWidgetTerminal
       using TestTerminal testTerminal = new() { WindowWidth = 40 };
 
       // Act
-      testTerminal.WriteRule(rule => rule
+      testTerminal.WriteRule(ruleBuilder => ruleBuilder
           .Title("Configuration")
           .Style(LineStyle.Doubled)
           .Color(AnsiColors.Cyan));

@@ -34,8 +34,8 @@ namespace TimeWarp.Terminal.Tests.FlexLayout.Nesting
       Layout layout = new LayoutBuilder()
         .Direction(FlexDirection.Column)
         .Gap(1)
-        .Row(r => r.Gap(2).Item(statusPanel).Item(versionPanel))
-        .Row(r => r.Item(i => i.Grow(1), table))
+        .Row(layoutBuilder => layoutBuilder.Gap(2).Item(statusPanel).Item(versionPanel))
+        .Row(layoutBuilder => layoutBuilder.Item(flexItemBuilder => flexItemBuilder.Grow(1), table))
         .Build();
 
       IReadOnlyList<LayoutBox> boxes = layout.CalculateBoxes(60);

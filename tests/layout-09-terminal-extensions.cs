@@ -28,11 +28,11 @@ namespace TimeWarp.Terminal.Tests.FlexLayout.TerminalExtensions
     {
       using TestTerminal testTerminal = new() { WindowWidth = 50 };
 
-      testTerminal.WriteLayout(layout => layout
+      testTerminal.WriteLayout(layoutBuilder => layoutBuilder
         .Direction(FlexDirection.Row)
         .Gap(2)
-        .Item(i => i.Grow(1), "Left")
-        .Item(i => i.Grow(1), "Right"));
+        .Item(flexItemBuilder => flexItemBuilder.Grow(1), "Left")
+        .Item(flexItemBuilder => flexItemBuilder.Grow(1), "Right"));
 
       testTerminal.Output.ShouldContain("Left");
       testTerminal.Output.ShouldContain("Right");
@@ -54,7 +54,7 @@ namespace TimeWarp.Terminal.Tests.FlexLayout.TerminalExtensions
 
       try
       {
-        TerminalLayout.WriteLayout(layout => layout
+        TerminalLayout.WriteLayout(layoutBuilder => layoutBuilder
           .Direction(FlexDirection.Column)
           .Item("Alpha")
           .Item("Beta"));
@@ -75,7 +75,7 @@ namespace TimeWarp.Terminal.Tests.FlexLayout.TerminalExtensions
       using TestTerminal testTerminal = new() { WindowWidth = 40, SupportsColor = true };
 
       testTerminal.WriteLayout(
-        layout => layout
+        layoutBuilder => layoutBuilder
           .Direction(FlexDirection.Column)
           .Item("Colored layout"),
         ConsoleColor.Cyan);
@@ -92,7 +92,7 @@ namespace TimeWarp.Terminal.Tests.FlexLayout.TerminalExtensions
       using TestTerminal testTerminal = new() { WindowWidth = 40, SupportsColor = false };
 
       testTerminal.WriteLayout(
-        layout => layout
+        layoutBuilder => layoutBuilder
           .Direction(FlexDirection.Column)
           .Item("Plain layout"),
         ConsoleColor.Red,

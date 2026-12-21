@@ -34,7 +34,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
       try
       {
         // Act
-        Terminal.WriteTable(table => table
+        Terminal.WriteTable(tableBuilder => tableBuilder
             .AddColumn("Name")
             .AddColumn("Value")
             .AddRow("Foo", "123"));
@@ -95,7 +95,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
       try
       {
         // Act
-        Terminal.WritePanel(panel => panel
+        Terminal.WritePanel(panelBuilder => panelBuilder
             .Header("Configuration")
             .Content("Setting: value"));
 
@@ -249,7 +249,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticWidget
       try
       {
         // Act
-        Terminal.WriteRule(rule => rule
+        Terminal.WriteRule(ruleBuilder => ruleBuilder
             .Title("Configuration")
             .Style(LineStyle.Doubled)
             .Color(AnsiColors.Cyan));

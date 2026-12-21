@@ -27,8 +27,8 @@ namespace TimeWarp.Terminal.Tests.FlexLayout.MinWidth
       Layout layout = new LayoutBuilder()
         .Direction(FlexDirection.Row)
         .Gap(1)
-        .Item(i => i.Grow(1), panel => panel.Header("A").Content("one"))
-        .Item(i => i.Grow(1), panel => panel.Header("B").Content("two"))
+        .Item(flexItemBuilder => flexItemBuilder.Grow(1), panelBuilder => panelBuilder.Header("A").Content("one"))
+        .Item(flexItemBuilder => flexItemBuilder.Grow(1), panelBuilder => panelBuilder.Header("B").Content("two"))
         .Build();
 
       // Default pad 1 → bordered min 5; two grow panels + gap 1 need width 11+.

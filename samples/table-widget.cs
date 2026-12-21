@@ -23,7 +23,7 @@ timeWarpTerminal
 timeWarpTerminal
   .WriteLine("1. Basic Table")
   .WriteLine("--------------")
-  .WriteTable(t => t
+  .WriteTable(tableBuilder => tableBuilder
     .AddColumn("Name")
     .AddColumn("Value")
     .AddRow("Host", "localhost")
@@ -34,7 +34,7 @@ timeWarpTerminal
 timeWarpTerminal
   .WriteLine("2. Table with Column Alignment")
   .WriteLine("-------------------------------")
-  .WriteTable(t => t
+  .WriteTable(tableBuilder => tableBuilder
     .AddColumn("Package")
     .AddColumn("Downloads", Alignment.Right)
     .AddColumn("Version", Alignment.Center)
@@ -46,7 +46,7 @@ timeWarpTerminal
 timeWarpTerminal
   .WriteLine("3. Table with Styled Content")
   .WriteLine("----------------------------")
-  .WriteTable(t => t
+  .WriteTable(tableBuilder => tableBuilder
     .AddColumn("Test")
     .AddColumn("Status")
     .AddRow("Unit Tests", "PASSED".Green())
@@ -65,7 +65,7 @@ for (int i = 0; i < borderStyles.Length; i++)
 {
   timeWarpTerminal
     .WriteLine($"\n{borderNames[i]} Border:")
-    .WriteTable(t => t
+    .WriteTable(tableBuilder => tableBuilder
       .AddColumn("A")
       .AddColumn("B")
       .AddRow("1", "2")
@@ -77,7 +77,7 @@ timeWarpTerminal.WriteLine();
 timeWarpTerminal
   .WriteLine("5. Colored Border")
   .WriteLine("-----------------")
-  .WriteTable(t => t
+  .WriteTable(tableBuilder => tableBuilder
     .AddColumn("Project")
     .AddColumn("Status")
     .AddRow("Backend", "Running")
@@ -89,7 +89,7 @@ timeWarpTerminal
 timeWarpTerminal
   .WriteLine("6. Headerless Table")
   .WriteLine("-------------------")
-  .WriteTable(t => t
+  .WriteTable(tableBuilder => tableBuilder
     .AddColumn("Key")
     .AddColumn("Value")
     .AddRow("API_KEY", "sk-abc123...")
@@ -101,7 +101,7 @@ timeWarpTerminal
 timeWarpTerminal
   .WriteLine("7. Table with Row Separators")
   .WriteLine("----------------------------")
-  .WriteTable(t => t
+  .WriteTable(tableBuilder => tableBuilder
     .AddColumn("Time")
     .AddColumn("Event")
     .AddRow("09:00", "Meeting started")
@@ -113,7 +113,7 @@ timeWarpTerminal
 timeWarpTerminal
   .WriteLine("8. Expanded Table (fills terminal width)")
   .WriteLine("-----------------------------------------")
-  .WriteTable(t => t
+  .WriteTable(tableBuilder => tableBuilder
     .AddColumn("Name")
     .AddColumn("Description")
     .AddRow("table", "Renders columnar data")
@@ -126,7 +126,7 @@ timeWarpTerminal
 timeWarpTerminal
   .WriteLine("9. Fluent Builder Pattern")
   .WriteLine("-------------------------")
-  .WriteTable(t => t
+  .WriteTable(tableBuilder => tableBuilder
     .AddColumns("Method", "Endpoint", "Status")
     .AddRow("GET", "/api/users", "200")
     .AddRow("POST", "/api/orders", "201")
@@ -137,7 +137,7 @@ timeWarpTerminal
 timeWarpTerminal
   .WriteLine("10. Shrink to Fit Terminal Width (default)")
   .WriteLine("-------------------------------------------")
-  .WriteTable(t => t
+  .WriteTable(tableBuilder => tableBuilder
     .AddColumn("Repository")
     .AddColumn(new TableColumn("Worktree Path") { TruncateMode = TruncateMode.Start })
     .AddColumn("Branch")
@@ -153,7 +153,7 @@ string longText = "This-is-a-very-long-text-that-will-be-truncated-differently";
 timeWarpTerminal
   .WriteLine("11. TruncateMode Options")
   .WriteLine("------------------------")
-  .WriteTable(t => t
+  .WriteTable(tableBuilder => tableBuilder
     .AddColumn(new TableColumn("Mode") { MaxWidth = 8 })
     .AddColumn(new TableColumn("End (default)") { MaxWidth = 25, TruncateMode = TruncateMode.End })
     .AddColumn(new TableColumn("Start") { MaxWidth = 25, TruncateMode = TruncateMode.Start })
@@ -170,7 +170,7 @@ timeWarpTerminal
   .WriteLine("12. Fluent Chaining")
   .WriteLine("-------------------")
   .WriteRule("Build Output")
-  .WriteTable(t => t
+  .WriteTable(tableBuilder => tableBuilder
     .AddColumn("Test")
     .AddColumn("Status")
     .AddRow("Unit", "PASSED".Green())
@@ -193,7 +193,7 @@ TableColumn[] statusColumns =
 
 timeWarpTerminal
   .WriteLine("Fixed columns narrow — Description gets all remaining width:")
-  .WriteTable(t => t
+  .WriteTable(tableBuilder => tableBuilder
     .AddColumns(statusColumns)
     .AddRow("1", "OK".Green(), "Short")
     .AddRow("2", "OK".Green(), "A bit longer")
@@ -201,7 +201,7 @@ timeWarpTerminal
     .Border(BorderStyle.Rounded))
   .WriteLine()
   .WriteLine("Fixed columns wide — less space left, Description is squeezed:")
-  .WriteTable(t => t
+  .WriteTable(tableBuilder => tableBuilder
     .AddColumns(statusColumns)
     .AddRow("10001", "Waiting For Review".Yellow(), "Short desc")
     .AddRow("99999", "Deployment Failed".Red(), "Another short desc")
@@ -209,7 +209,7 @@ timeWarpTerminal
     .Border(BorderStyle.Rounded))
   .WriteLine()
   .WriteLine("Fixed columns exceed terminal — Grow column gets zero, fixed columns shrink:")
-  .WriteTable(t => t
+  .WriteTable(tableBuilder => tableBuilder
     .AddColumns(statusColumns)
     .AddRow("feature/Cramer-2025-12-22-very-long-branch-name", "Waiting For Peer Review And Approval From The Full Teams".Yellow(), "irrelevant")
     .AddRow("feature/another-extremely-long-branch-name-here", "Deployment Failed And Needs Immediate Attention Right Now".Red(), "irrelevant")
