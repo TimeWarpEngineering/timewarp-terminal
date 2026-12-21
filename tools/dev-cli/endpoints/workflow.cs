@@ -27,7 +27,7 @@
 // non-build paths prints the classifier's message and exits 0 without
 // building. Push, dispatch, and local runs always build. Repo build inputs
 // outside the classifier's protected roots (samples, the packed readme.md and
-// assets/logo.png) are declared in .timewarp/dev.jsonc pullRequestBuild.
+// assets/logo.png) are declared in .tools/timewarp/dev-cli/dev.jsonc pullRequestBuild.
 #endregion
 
 namespace DevCli;

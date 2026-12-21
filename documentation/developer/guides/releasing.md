@@ -151,7 +151,7 @@ failure means the nuget.org policy is missing or does not match this repo and
   `REBUILD_DISPATCH_TOKEN` (org variable `REBUILD_APP_ID`, org secret
   `REBUILD_APP_PRIVATE_KEY`). When the app is not configured, the dispatch warns
   and the site rebuilds on its nightly schedule.
-- **Feeds.** `check-version` reads the feeds in `.timewarp/dev.jsonc`
+- **Feeds.** `check-version` reads the feeds in `.tools/timewarp/dev-cli/dev.jsonc`
   (`checkVersionConfig.feeds`). When that key is absent it reads nuget.org.
   The release job also grants `packages: read` so a configuration that includes
   the org GitHub Packages feed can authenticate with the job token.
