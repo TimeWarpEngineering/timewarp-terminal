@@ -48,3 +48,7 @@ Gates run on the committed tree:
 
 - `./bin/dev build` compiles only `source/` projects. The runfile sites showed up only when each file under `tests/`, `samples/` and `tools/dev-cli/dev.cs` was compiled with `dotnet build <file>.cs`.
 - An unscoped `ganda repo fix TWA0023 --dry-run` ran for more than 10 minutes and was stopped. It left `tests/terminal-static-08-streams.cs.ganda-code-fix.csproj` behind, and that file was deleted (it was never committed). Scoping the run with `--path` returned at once.
+
+## Session
+
+- Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 6e5b8d2a-8c75-461a-bcb8-a4feaa01579f, max-turns 500, Done — 2026-12-21T18:56:39Z
