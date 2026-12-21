@@ -55,7 +55,7 @@ internal static class LayoutCanvas
       }
     }
 
-    covering.Sort(static (left, right) => left.Box.X.CompareTo(right.Box.X));
+    covering.Sort(static (leftLaidOutLeaf, rightLaidOutLeaf) => leftLaidOutLeaf.Box.X.CompareTo(rightLaidOutLeaf.Box.X));
 
     StringBuilder stringBuilder = new();
     int cursor = 0;

@@ -33,25 +33,25 @@ timeWarpTerminal
   .WriteLine("3. Different border styles:")
   .WriteLine()
   .WriteLine("   Rounded (default):")
-  .WritePanel(panel => panel
+  .WritePanel(panelBuilder => panelBuilder
     .Header("Rounded")
     .Content("Soft corners ╭╮╰╯")
     .Border(BorderStyle.Rounded))
   .WriteLine()
   .WriteLine("   Square:")
-  .WritePanel(panel => panel
+  .WritePanel(panelBuilder => panelBuilder
     .Header("Square")
     .Content("Sharp corners ┌┐└┘")
     .Border(BorderStyle.Square))
   .WriteLine()
   .WriteLine("   Double:")
-  .WritePanel(panel => panel
+  .WritePanel(panelBuilder => panelBuilder
     .Header("Double")
     .Content("Double lines ╔╗╚╝")
     .Border(BorderStyle.Doubled))
   .WriteLine()
   .WriteLine("   Heavy:")
-  .WritePanel(panel => panel
+  .WritePanel(panelBuilder => panelBuilder
     .Header("Heavy")
     .Content("Thick lines ┏┓┗┛")
     .Border(BorderStyle.Heavy))
@@ -59,7 +59,7 @@ timeWarpTerminal
 
 timeWarpTerminal
   .WriteLine("4. Multi-line content:")
-  .WritePanel(panel => panel
+  .WritePanel(panelBuilder => panelBuilder
     .Header("Team Members")
     .Content("Alice - Developer\nBob - Designer\nCharlie - Manager")
     .Border(BorderStyle.Rounded))
@@ -72,22 +72,22 @@ timeWarpTerminal
   .WritePanel("Compact")
   .WriteLine()
   .WriteLine("   More padding (horizontal=3, vertical=1):")
-  .WritePanel(panel => panel
+  .WritePanel(panelBuilder => panelBuilder
     .Content("Spacious content")
     .Padding(3, 1))
   .WriteLine();
 
 timeWarpTerminal
   .WriteLine("6. Colored borders:")
-  .WritePanel(panel => panel
+  .WritePanel(panelBuilder => panelBuilder
     .Header("Success".Green())
     .Content("Operation completed successfully")
     .BorderColor(AnsiColors.Green))
-  .WritePanel(panel => panel
+  .WritePanel(panelBuilder => panelBuilder
     .Header("Warning".Yellow())
     .Content("Proceed with caution")
     .BorderColor(AnsiColors.Yellow))
-  .WritePanel(panel => panel
+  .WritePanel(panelBuilder => panelBuilder
     .Header("Error".Red())
     .Content("Something went wrong")
     .BorderColor(AnsiColors.Red))
@@ -95,7 +95,7 @@ timeWarpTerminal
 
 timeWarpTerminal
   .WriteLine("7. Fixed width panel (30 characters):")
-  .WritePanel(panel => panel
+  .WritePanel(panelBuilder => panelBuilder
     .Header("Fixed")
     .Content("30 chars wide")
     .Width(30))
@@ -103,7 +103,7 @@ timeWarpTerminal
 
 timeWarpTerminal
   .WriteLine("8. Styled header and content:")
-  .WritePanel(panel => panel
+  .WritePanel(panelBuilder => panelBuilder
     .Header("💠 Ardalis".Cyan().Bold())
     .Content("Steve 'Ardalis' Smith\n" + "Software Architect".Gray())
     .Border(BorderStyle.Rounded)
@@ -113,7 +113,7 @@ timeWarpTerminal
 
 timeWarpTerminal
   .WriteLine("9. Pre-configured Panel via builder:")
-  .WritePanel(panel => panel
+  .WritePanel(panelBuilder => panelBuilder
     .Header("Configuration")
     .Content("Environment: Production\nDebug: false\nVersion: 1.0.0")
     .Border(BorderStyle.Doubled)
@@ -126,7 +126,7 @@ timeWarpTerminal
   .WriteLine("10. Practical example - fluent chaining:")
   .WriteLine()
   .WriteRule("Build Summary")
-  .WritePanel(panel => panel
+  .WritePanel(panelBuilder => panelBuilder
     .Header("Build Status".Bold())
     .Content($"{"Project:".Gray()}  TimeWarp.Terminal\n" +
              $"{"Status:".Gray()}   {"✓ Success".Green()}\n" +

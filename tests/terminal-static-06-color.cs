@@ -141,7 +141,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
       {
         // Act
         Terminal.WriteTable(
-          table => table
+          tableBuilder => tableBuilder
             .AddColumn("Name")
             .AddColumn("Value")
             .AddRow("Foo", "123"),
@@ -173,7 +173,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
       {
         // Act
         Terminal.WritePanel(
-          panel => panel
+          panelBuilder => panelBuilder
             .Header("Test Panel")
             .Content("Panel content"),
           ConsoleColor.White,
@@ -351,7 +351,7 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
       {
         // Act
         Terminal.WriteTable(
-          table => table
+          tableBuilder => tableBuilder
             .AddColumn("Name")
             .AddRow("Foo")
             .BorderColor(AnsiColors.Yellow),
@@ -444,8 +444,8 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
       {
         // Act
         Terminal.WritePanel("panel content", header: null, foregroundColor: ConsoleColor.White, backgroundColor: ConsoleColor.DarkBlue);
-        Terminal.WriteTable(t => t.AddColumn("H").AddRow("V"), ConsoleColor.Cyan);
-        testTerminal.WriteTable(t => t.AddColumn("X").AddRow("Y"), ConsoleColor.Red);
+        Terminal.WriteTable(tableBuilder => tableBuilder.AddColumn("H").AddRow("V"), ConsoleColor.Cyan);
+        testTerminal.WriteTable(tableBuilder => tableBuilder.AddColumn("X").AddRow("Y"), ConsoleColor.Red);
 
         // Assert
         testTerminal.Output.ShouldNotContain("\u001b");

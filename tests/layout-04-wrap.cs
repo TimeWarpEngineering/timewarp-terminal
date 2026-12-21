@@ -28,9 +28,9 @@ namespace TimeWarp.Terminal.Tests.FlexLayout.Wrap
         .Direction(FlexDirection.Row)
         .Wrap(TimeWarp.Flexbox.Wrap.Wrap)
         .Gap(1)
-        .Item(i => i.Width(8), "One")
-        .Item(i => i.Width(8), "Two")
-        .Item(i => i.Width(8), "Three")
+        .Item(flexItemBuilder => flexItemBuilder.Width(8), "One")
+        .Item(flexItemBuilder => flexItemBuilder.Width(8), "Two")
+        .Item(flexItemBuilder => flexItemBuilder.Width(8), "Three")
         .Build();
 
       IReadOnlyList<LayoutBox> boxes = layout.CalculateBoxes(20);

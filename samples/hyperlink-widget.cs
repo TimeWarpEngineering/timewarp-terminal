@@ -60,7 +60,7 @@ timeWarpTerminal
 timeWarpTerminal
   .WriteLine("7. Practical example - Help text with links:")
   .WriteLine()
-  .WritePanel(panel => panel
+  .WritePanel(panelBuilder => panelBuilder
     .Header("TimeWarp.Terminal".Cyan().Bold())
     .Content(
         "Terminal abstractions and widgets for .NET 11\n\n" +
@@ -75,7 +75,7 @@ timeWarpTerminal
 timeWarpTerminal
   .WriteLine("7b. Hyperlink in a table row:")
   .WriteLine()
-  .WriteTable(table => table
+  .WriteTable(tableBuilder => tableBuilder
     .AddColumn("Name")
     .AddColumn("Link")
     .AddRow("TimeWarp", "Website".Link("https://timewarp.software").Cyan()))

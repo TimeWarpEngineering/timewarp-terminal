@@ -27,11 +27,11 @@ namespace TimeWarp.Terminal.Tests.FlexLayout.EmojiAnsi
       Layout layout = new LayoutBuilder()
         .Direction(FlexDirection.Row)
         .Gap(2)
-        .Item(i => i.Grow(1), panel => panel
+        .Item(flexItemBuilder => flexItemBuilder.Grow(1), panelBuilder => panelBuilder
           .Header("🚀 Ship")
           .Content("Status: " + "OK".Green())
           .Border(BorderStyle.Rounded))
-        .Item(i => i.Grow(1), "Plain ✅")
+        .Item(flexItemBuilder => flexItemBuilder.Grow(1), "Plain ✅")
         .Build();
 
       string[] lines = layout.Render(60);

@@ -207,7 +207,7 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetStyling
 
       // Act
       testTerminal.WriteTable(
-        table => table
+        tableBuilder => tableBuilder
           .AddColumn("Name")
           .AddRow("Foo")
           .BorderColor(AnsiColors.Yellow),

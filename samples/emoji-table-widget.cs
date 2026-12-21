@@ -21,7 +21,7 @@ TimeWarpTerminal timeWarpTerminal = new();
 
 timeWarpTerminal
   .WriteRule("🌤️ Weather Report", style: LineStyle.Doubled)
-  .WriteTable(t => t
+  .WriteTable(tableBuilder => tableBuilder
     .AddColumn("Info")
     .AddColumn("Value")
     .AddRow("📍 Location", "Dallas, United States")
@@ -32,7 +32,7 @@ timeWarpTerminal
 
 timeWarpTerminal
   .WriteRule("Default Emoji Presentation")
-  .WriteTable(t => t
+  .WriteTable(tableBuilder => tableBuilder
     .AddColumn("Symbol")
     .AddColumn("Name")
     .AddColumn("Range")
@@ -51,7 +51,7 @@ timeWarpTerminal
 
 timeWarpTerminal
   .WriteRule("Text Presentation + VS16")
-  .WriteTable(t => t
+  .WriteTable(tableBuilder => tableBuilder
     .AddColumn("With VS16")
     .AddColumn("Name")
     .AddRow("☀️ Sun", "U+2600 + U+FE0F")
@@ -64,7 +64,7 @@ timeWarpTerminal
 
 timeWarpTerminal
   .WriteRule("CJK Characters")
-  .WriteTable(t => t
+  .WriteTable(tableBuilder => tableBuilder
     .AddColumn("Text")
     .AddColumn("Range")
     .AddRow("漢字", "CJK Unified (U+4E00)")
@@ -76,7 +76,7 @@ timeWarpTerminal
 
 timeWarpTerminal
   .WriteRule("Fullwidth Forms")
-  .WriteTable(t => t
+  .WriteTable(tableBuilder => tableBuilder
     .AddColumn("Fullwidth")
     .AddColumn("Normal")
     .AddRow("ＡＢＣＤ", "ABCD")
@@ -86,7 +86,7 @@ timeWarpTerminal
 
 timeWarpTerminal
   .WriteRule("Multi-Codepoint Clusters")
-  .WriteTable(t => t
+  .WriteTable(tableBuilder => tableBuilder
     .AddColumn("Emoji")
     .AddColumn("Type")
     .AddRow("🇺🇸 Flag", "Regional Indicators")
@@ -96,7 +96,7 @@ timeWarpTerminal
   .WriteLine();
 
 timeWarpTerminal
-  .WritePanel(p => p
+  .WritePanel(panelBuilder => panelBuilder
     .Header("💠 Status Dashboard")
     .Content("✅ API online  ❌ DB offline  ⏳ Cache warming  ⭐ 99.9% uptime")
     .Border(BorderStyle.Rounded))
