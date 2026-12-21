@@ -44,6 +44,18 @@ Gates run on the committed tree:
 - `ganda repo fix TWA0023 --dry-run --path source/timewarp-terminal-layout`: "no code fix in the project's analyzer packages; 2 remain". This is why the sites were fixed by hand.
 - `ganda repo audit --fix`: pass, 44 passed, 0 failed, 0 warnings. It changed no files.
 
+### Review disposition
+
+Round 1 (2026-12-22). Roster: general. Effort: 2 (host by-diff budget). Reviewed `62f1b1e86d735c22b54a699ca75e2b1ecaffb48b` against the task and the goal restatement. The restatement matches the task; no misread.
+
+The diff bumps TimeWarp.Builder to 2.1.0-beta.3, TimeWarp.Flexbox to 2.0.0-beta.5, TimeWarp.Build.Tasks to 2.0.1-beta.4, and TimeWarp.SourceGenerators to 1.0.0-beta.23 in this repo's `Directory.Packages.props`, sets `<Version>` to `2.0.0-beta.10`, and renames lambda and local-function parameters to type stems after TWA0023. Those renames keep the type name at the end of the identifier and do not change call behavior. Dev-only pins still have `PrivateAssets=all` in `Directory.Build.props`. The recorded build, six-sample compile, edited runfile runs, dev-cli self-install, TWA0023 dry-run, and audit cover the change. Review did not re-run those gates.
+
+Counts: bug 0 open / 0 fixed / 0 wontfix; suggestion 0; nit 0. Final open count: 0. Disposition: clean. No wontfix and no escalation. Host renders `review/round-1/` from the review answer. Framework: `review/review-framework.md`.
+
+## Review
+
+- Round 1: Done
+
 ## Notes
 
 - `./bin/dev build` compiles only `source/` projects. The runfile sites showed up only when each file under `tests/`, `samples/` and `tools/dev-cli/dev.cs` was compiled with `dotnet build <file>.cs`.
@@ -52,3 +64,5 @@ Gates run on the committed tree:
 ## Session
 
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 6e5b8d2a-8c75-461a-bcb8-a4feaa01579f, max-turns 500, Done — 2026-12-21T18:56:39Z
+- Review oracle: general axis (grok, effort 2), round 1, clean, head 62f1b1e86d735c22b54a699ca75e2b1ecaffb48b (2026-12-22)
+- Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a299f6-e6a1-7813-88c9-8cc652d13333, max-turns 120, artifacts verdict.json — 2026-12-21T19:00:48Z
