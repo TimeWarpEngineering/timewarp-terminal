@@ -1,0 +1,8 @@
+{
+  "round": 1,
+  "reviewer": {
+    "profile": "reviewer-codex",
+    "model": "gpt-6.3-astra"
+  },
+  "result": {"summary":"Round 1 review is clean. Both configuration files moved with identical bytes and permissions, and active references use the new paths. The recorded build, audit, classifier probes and suppression ratchet check cover the migration. No gates were rerun. The review disposition is recorded in work.md and left unstaged for the host.","oracleResult":"Done","detail":"","headCommit":"5a387a4da6d368765c3087b3002b30186ad2aace","findings":[],"axes":[{"axis":"general","prose":"The implementer's restatement matches the original task. Verified both 100% renames against their original Git blob IDs and modes, the absence of all six legacy paths, and the two permitted reference updates. No active stale references or unrelated product changes were found. The recorded migration checks cover configuration discovery, workflow classification and audit baseline enforcement. The host and post-merge checks remain assigned to their respective stages."}],"evidence":[]}
+}
