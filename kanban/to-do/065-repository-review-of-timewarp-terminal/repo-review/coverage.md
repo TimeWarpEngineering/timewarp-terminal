@@ -27,3 +27,5 @@
 | `.memsearch/memory/` (2 files) | docs-samples | examined | the first read in full, the second in its first 80 lines plus keyword searches |
 | Samples in a real terminal | docs-samples | unverified | no sample was run; one table was rendered at 80 columns in a scratch project on 2.0.0-beta.10 |
 | Dependents outside this machine | docs-samples | unverified | only repositories checked out here were searched, plus crunchit on GitHub |
+| Terminal API used by the pinned Jaribu, Amuru, Amuru.Tools, and Nuru packages | x (synthesis) | examined | every compiled type and member reference listed; DevCli ships as source and was searched as text |
+| Effect of the proposed API deletions on this repository's tests and dev CLI | x (synthesis) | unverified | derived from those references; nothing was built or run |
