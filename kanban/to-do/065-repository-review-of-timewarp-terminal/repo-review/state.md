@@ -1,10 +1,10 @@
 # Repository review state
 
 - Phase: recommendations
-- Status: active
-- Next action: recommendations (not started): write recommendations.md from the Accept and Revise findings in disposition.md (a Revise uses its corrected text there, not the boundary text), then proposed-architecture.md, then the Task column in findings.md. Leave out the seven Escalate findings. A task that waits on one lists its ballot decision under Depends on. The ballot is written and has no votes: ../rfc/rfc.md, decisions 1 to 7 (RR-widgets-09, RR-layout-08, RR-x-01, RR-widgets-10, RR-core-io-06, RR-core-io-07, RR-widgets-15). While that route is open, finish by keeping Phase recommendations, setting Status to parked, and naming the ballot here.
+- Status: parked
+- Next action: route open: the ballot ../rfc/rfc.md, decisions 1 to 7 (RR-widgets-09, RR-layout-08, RR-x-01, RR-widgets-10, RR-core-io-06, RR-core-io-07, RR-widgets-15), has no votes. Unblocks it: the owner decides each one, or names voters. Then record each outcome in the ballot's tally and under its finding in disposition.md, and set Phase complete and Status active. recommendations.md and proposed-architecture.md are done; do not redo them.
 - Snapshot: eb0ee81da (see scope.md, Local change identity)
-- Updated: 2026-12-23 by claude-opus-5-6 / 987689cf-1b0d-421e-9cd1-d842f5bbbc0e
+- Updated: 2026-12-23 by claude-opus-5-6 / 53e41de4-447a-418f-b9e7-5c856de65e0d
 
 ## Budgets
 | Budget | Limit | Used |
@@ -28,5 +28,6 @@
 - 2026-12-23 challenge round 1 done, grok-4.7 / 01a2a2ea-7064-7901-aefe-de079b85e428 -> challenge/round-1/grok-4.7-01a2a2ea-7064-7901-aefe-de079b85e428.md
 - 2026-12-23 challenge round 2 done, grok-4.7 / 01a2a2f3-5599-7d60-8f0a-bc987a86a1ba -> challenge/round-2/grok-4.7-01a2a2f3-5599-7d60-8f0a-bc987a86a1ba.md
 - 2026-12-23 disposition done, claude-opus-5-6 / 987689cf-1b0d-421e-9cd1-d842f5bbbc0e -> disposition.md, ../rfc/rfc.md
+- 2026-12-23 recommendations done, claude-opus-5-6 / 53e41de4-447a-418f-b9e7-5c856de65e0d -> recommendations.md, proposed-architecture.md
 
 ## Failures
