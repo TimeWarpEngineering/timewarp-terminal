@@ -11,15 +11,15 @@
          project reference to timewarp-terminal satisfies Amuru's
          TimeWarp.Terminal dependency. Nuru 4.0.0-beta.26 requires
          Amuru >= 3.0.0-beta.15 (NU1605 downgrade below that). -->
-    <PackageVersion Include="TimeWarp.Amuru" Version="3.0.0-beta.15" />
-    <PackageVersion Include="TimeWarp.Amuru.Tools" Version="3.0.0-beta.15" />
+    <PackageVersion Include="TimeWarp.Amuru" Version="3.0.0-beta.17" />
+    <PackageVersion Include="TimeWarp.Amuru.Tools" Version="3.0.0-beta.17" />
     <PackageVersion Include="TimeWarp.Builder" Version="2.1.0-beta.3" />
     <PackageVersion Include="TimeWarp.Flexbox" Version="2.0.0-beta.5" />
     <!-- Jaribu beta.12 pulled Amuru beta.21 -> StreamJsonRpc -> MessagePack 2.5.198
          (NU1902/NU1903 under TreatWarningsAsErrors). beta.15 restores clean. -->
-    <PackageVersion Include="TimeWarp.Jaribu" Version="1.0.0-beta.23" />
-    <PackageVersion Include="TimeWarp.Nuru" Version="4.0.0-beta.26" />
-    <PackageVersion Include="TimeWarp.Nuru.DevCli" Version="4.0.0-beta.26" />
+    <PackageVersion Include="TimeWarp.Jaribu" Version="1.0.0-beta.25" />
+    <PackageVersion Include="TimeWarp.Nuru" Version="4.0.0-beta.28" />
+    <PackageVersion Include="TimeWarp.Nuru.DevCli" Version="4.0.0-beta.28" />
     <PackageVersion Include="TimeWarp.Build.Tasks" Version="2.0.1-beta.4" />
     <PackageVersion Include="TimeWarp.SourceGenerators" Version="1.0.0-beta.23" />
   </ItemGroup>
@@ -27,10 +27,10 @@
     <PackageVersion Include="Shouldly" Version="4.3.0" />
   </ItemGroup>
   <ItemGroup Label="Code Analyzers">
-    <PackageVersion Include="Roslynator.Analyzers" Version="5.0.1" />
-    <PackageVersion Include="Roslynator.CodeAnalysis.Analyzers" Version="5.0.1" />
-    <PackageVersion Include="Roslynator.Formatting.Analyzers" Version="5.0.1" />
+    <PackageVersion Include="Roslynator.Analyzers" Version="5.1.0" />
+    <PackageVersion Include="Roslynator.CodeAnalysis.Analyzers" Version="5.1.0" />
+    <PackageVersion Include="Roslynator.Formatting.Analyzers" Version="5.1.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="11.0.101" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.CodeStyle" Version="5.12.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.CodeStyle" Version="5.13.0" />
   </ItemGroup>
 </Project>
