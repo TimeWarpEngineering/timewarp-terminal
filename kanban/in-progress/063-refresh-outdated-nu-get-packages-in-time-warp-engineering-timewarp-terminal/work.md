@@ -19,6 +19,7 @@ Edit Directory.Packages.props in this repo only.
 ## Session
 
 - Implementation under ganda task work on 2026-12-23.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Blocked — 2026-12-23T00:41:31Z
 
 ## Results
 
@@ -30,3 +31,7 @@ Updated all nine development pins in Directory.Packages.props. CodeStyle 5.13.0 
 - `ganda repo fix CS9057 --dry-run` found no code fix and proposed zero file changes.
 - No production source or test files changed, so no targeted tests applied.
 - Run `ganda repo audit --fix`. Expect a clean audit and unchanged product version. 43 checks passed and verify-build failed. The audit raised the product version as described above.
+
+## Blocked
+
+2026-12-23: Provide a compatible Roslyn 5.13 SDK or revise the CodeStyle target to 5.12.0, and resolve the audit’s automatic product version bump for this dev-only refresh.
