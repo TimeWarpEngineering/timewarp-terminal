@@ -19,3 +19,14 @@ Edit Directory.Packages.props in this repo only.
 ## Session
 
 - Implementation under ganda task work on 2026-12-23.
+
+## Results
+
+Updated all nine development pins in Directory.Packages.props. CodeStyle 5.13.0 requires Roslyn 5.13, while SDK 11.0.101 supplies Roslyn 5.12. Both CodeStyle assemblies failed to load. The task requires keeping the product at 2.0.0-beta.10, so the audit's automatic change to beta.11 was undone. The walk needs a compatible compiler or a revised CodeStyle target and an audit that preserves the dev-only version.
+
+### How to validate
+
+- Smoke with `./bin/dev build`. Expect a clean build. Failed with two CS9057 errors in timewarp-terminal.
+- `ganda repo fix CS9057 --dry-run` found no code fix and proposed zero file changes.
+- No production source or test files changed, so no targeted tests applied.
+- Run `ganda repo audit --fix`. Expect a clean audit and unchanged product version. 43 checks passed and verify-build failed. The audit raised the product version as described above.
