@@ -29,6 +29,7 @@ Do not launch a duplicate walk.
 - Implementation under ganda task work on 2026-12-23.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Blocked — 2026-12-23T00:41:31Z
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-23T01:10:06Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session ea5af225-2309-415c-be91-ed5c17c32678, max-turns 80, artifacts verdict.json, disposition.md — 2026-12-23T01:11:17Z
 
 ## Previous attempt
 
@@ -62,3 +63,14 @@ Smoke both projects with the commands below. Expect the scanner to defer CodeSty
 - `dotnet run --file tests/terminal-static-01-basic.cs` passed 10/10.
 - `dotnet run --file tests/layout-07-rounding.cs` passed 3/3.
 - `ganda repo audit --fix` passed all 43 checks with zero warnings.
+
+### Review disposition
+
+- Round 1, effort 1, roster `general`, reviewed at 5d0919e.
+- Final counts: 0 open, 0 fixed, 1 wontfix (nit M1).
+- Outcome: accepted-exceptions. M1: the pin comment in `Directory.Packages.props` still names the Nuru beta.26 and Amuru beta.15 floor; the pins themselves are correct. Update it with the next Nuru bump.
+- Paths: `review/review-framework.md`, `review/round-1/merged.md`, `review/disposition.md`.
+
+## Review
+
+- Round 1: Done
