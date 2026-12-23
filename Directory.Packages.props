@@ -31,6 +31,6 @@
     <PackageVersion Include="Roslynator.CodeAnalysis.Analyzers" Version="5.1.0" />
     <PackageVersion Include="Roslynator.Formatting.Analyzers" Version="5.1.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="11.0.101" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.CodeStyle" Version="5.13.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.CodeStyle" Version="5.12.0" />
   </ItemGroup>
 </Project>
