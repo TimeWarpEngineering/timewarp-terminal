@@ -28,6 +28,7 @@ Do not launch a duplicate walk.
 
 - Implementation under ganda task work on 2026-12-23.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Blocked — 2026-12-23T00:41:31Z
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-23T01:10:06Z
 
 ## Previous attempt
 
