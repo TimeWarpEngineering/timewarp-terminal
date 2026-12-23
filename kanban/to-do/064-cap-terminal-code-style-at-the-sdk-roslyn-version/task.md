@@ -2,12 +2,14 @@
 
 ## Description
 
-[Brief description of the task]
+Task 063 reproduced CS9057 after upgrading Microsoft.CodeAnalysis.CSharp.CodeStyle from 5.12.0 to 5.13.0. The pinned SDK 11.0.101 hosts Roslyn 5.12. CodeStyle executes inside the SDK compiler host. The NetAnalyzers version is independent of the Roslyn API version. Follow the SourceGenerators 061 sdk-roslyn ceiling precedent.
 
 ## Checklist
 
-- [ ] Item 1
-- [ ] Item 2
+- [ ] Configure `Microsoft.CodeAnalysis.CSharp.CodeStyle=sdk-roslyn` in the repository NuGet update ceiling configuration. Keep the requested scope focused.
+- [ ] Run a fresh scoped NuGet outdated dry run and document the held version.
+- [ ] Run the Terminal build and tests using the pinned SDK. Check that Microsoft.CodeAnalysis.NetAnalyzers remains independently eligible.
+- [ ] Run the repository audit and retain its baseline fixes. Record commands and results in work.md.
 
 ## Session
 
@@ -15,4 +17,4 @@
 
 ## Notes
 
-[Additional context]
+This task removes the recurring update blocker for task 063. Keep package version decisions to the normal audit policy. No release or refresh execution in this task.
