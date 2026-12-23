@@ -9,3 +9,4 @@
 - 2026-12-23 inventory: claude-opus-5-6 / b405aa51-1b9e-46f5-bc22-a8f788840396
 - 2026-12-23 boundary core-io: claude-opus-5-6 / 44154489-060e-4b85-80d4-76b018d10269
 - 2026-12-23 boundary widgets: claude-opus-5-6 / 18e6805e-680c-44f4-b131-a4dd94dc65e2
+- 2026-12-23 boundary ansi-text: claude-opus-5-6 / 9953b6f1-232c-46b1-9b31-7d0378c96055

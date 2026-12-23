@@ -9,3 +9,7 @@
 | 18 `widgets` source files (listed in scope.md) | widgets | examined | code read in full; XML comments filtered out in the extension files and the facade |
 | 18 `widgets` test files (listed in scope.md) | widgets | examined | read with braces, attributes, and blank lines filtered out; comments also filtered in `table-widget-01` to `-06` |
 | Test and build results for widgets | widgets | unverified | no test or build was run; one probe outside the repository reproduced RR-widgets-01 on 2.0.0-beta.10 |
+| 7 `ansi-text` source files (listed in scope.md) | ansi-text | examined | read in full |
+| 6 `ansi-text` test files (listed in scope.md) | ansi-text | examined | read with braces, attributes, comments, and blank lines filtered out |
+| Width of characters in real terminals | ansi-text | unverified | compared with Unicode 16 data only |
+| Test and build results for ansi-text | ansi-text | unverified | no repository test or build was run; two scratch checks outside the repository, one on 2.0.0-beta.10 |
