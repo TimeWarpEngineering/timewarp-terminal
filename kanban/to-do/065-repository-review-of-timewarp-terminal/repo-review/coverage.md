@@ -13,3 +13,7 @@
 | 6 `ansi-text` test files (listed in scope.md) | ansi-text | examined | read with braces, attributes, comments, and blank lines filtered out |
 | Width of characters in real terminals | ansi-text | unverified | compared with Unicode 16 data only |
 | Test and build results for ansi-text | ansi-text | unverified | no repository test or build was run; two scratch checks outside the repository, one on 2.0.0-beta.10 |
+| 13 `layout` source files (listed in scope.md) | layout | examined | read in full |
+| 10 `layout` test files (listed in scope.md) | layout | examined | read in full |
+| Cause of the over-wide lines in 70 random layouts | layout | unverified | seen in a scratch run, not traced (RR-layout-02) |
+| Test and build results for layout | layout | unverified | no repository test or build was run; two scratch checks outside the repository on 2.0.0-beta.10 |
