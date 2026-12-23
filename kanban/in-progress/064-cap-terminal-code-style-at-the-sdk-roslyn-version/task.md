@@ -6,10 +6,10 @@ Task 063 reproduced CS9057 after upgrading Microsoft.CodeAnalysis.CSharp.CodeSty
 
 ## Checklist
 
-- [ ] Configure `Microsoft.CodeAnalysis.CSharp.CodeStyle=sdk-roslyn` in the repository NuGet update ceiling configuration. Keep the requested scope focused.
-- [ ] Run a fresh scoped NuGet outdated dry run and document the held version.
-- [ ] Run the Terminal build and tests using the pinned SDK. Check that Microsoft.CodeAnalysis.NetAnalyzers remains independently eligible.
-- [ ] Run the repository audit and retain its baseline fixes. Record commands and results in work.md.
+- [x] Configure `Microsoft.CodeAnalysis.CSharp.CodeStyle=sdk-roslyn` in the repository NuGet update ceiling configuration. Keep the requested scope focused.
+- [x] Run a fresh scoped NuGet outdated dry run and document the held version.
+- [x] Run the Terminal build and tests using the pinned SDK. Check that Microsoft.CodeAnalysis.NetAnalyzers remains independently eligible.
+- [x] Run the repository audit and retain its baseline fixes. Record commands and results in work.md.
 
 ## Session
 
