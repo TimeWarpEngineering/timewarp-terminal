@@ -22,3 +22,11 @@ Edit Directory.Packages.props in this repo only.
 
 - Minted by ganda task wave run 20261223T000515Z-1aec6b
 - Wave plan: dev-only, no release
+
+## Resume note
+
+2026-12-23
+
+```text
+Resume existing parked 063 after verified ceiling 064 merge in PR 74. Merge latest master into the claimed task branch without rebasing. Restore Microsoft.CodeAnalysis.CSharp.CodeStyle to 5.12.0 explicitly; sdk-roslyn protects future scans but does not undo a stale plan. Keep the other compatible updates from 063, including independently versioned NetAnalyzers when eligible. Preserve all ganda repo audit --fix changes and its version policy; do not add a discretionary version bump or release. Verify fresh scoped dry run, build, tests and audit, document results, then follow regular review, CI and merge gates. Do not launch a duplicate walk.
+```
