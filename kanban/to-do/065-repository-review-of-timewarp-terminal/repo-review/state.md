@@ -1,17 +1,17 @@
 # Repository review state
 
-- Phase: challenge
+- Phase: disposition
 - Status: active
-- Next action: challenge round 2 (not started): one verdict each for the round-1 revisions RR-widgets-01, RR-widgets-08, RR-delivery-02, and RR-layout-10. Challenger must not be claude-opus-5-6 (raised them) and must not be grok-4.7 session 01a2a2ea-7064-7901-aefe-de079b85e428 (revised them). Write challenge/round-2/<challenger>.md
+- Next action: disposition (not started): one verdict (Accept, Reject, Revise, or Escalate) per open finding in disposition.md. Round 2 verdicts for RR-widgets-01, RR-widgets-08, RR-delivery-02, and RR-layout-10 are in challenge/round-2/grok-4.7-01a2a2f3-5599-7d60-8f0a-bc987a86a1ba.md (a round-2 Revise is not challenged again). Every other open finding's verdict is challenge/round-1/grok-4.7-01a2a2ea-7064-7901-aefe-de079b85e428.md. Merged rows RR-layout-11 and RR-docs-samples-08 stay merged. Prefer a session that is not claude-opus-5-6 and not grok-4.7 / 01a2a2ea-7064-7901-aefe-de079b85e428 or grok-4.7 / 01a2a2f3-5599-7d60-8f0a-bc987a86a1ba.
 - Snapshot: eb0ee81da (see scope.md, Local change identity)
-- Updated: 2026-12-23 by grok-4.7 / 01a2a2ea-7064-7901-aefe-de079b85e428
+- Updated: 2026-12-23 by grok-4.7 / 01a2a2f3-5599-7d60-8f0a-bc987a86a1ba
 
 ## Budgets
 | Budget | Limit | Used |
 |--------|-------|------|
 | Boundary reviews | 6 | 6 |
 | Files per boundary reviewer | 40 | - |
-| Challenge rounds | 2 | 1 |
+| Challenge rounds | 2 | 2 |
 | Debate iterations each | 3 | 0 |
 | Launcher units per run | 24 | - |
 
@@ -26,5 +26,6 @@
 - 2026-12-23 boundary docs-samples done, claude-opus-5-6 / 86a37725-2907-4181-b63e-f79206231898 -> boundaries/docs-samples/opus-86a37725-2907-4181-b63e-f79206231898.md
 - 2026-12-23 synthesis done, claude-opus-5-6 / a9bc6371-75b1-441c-8697-20a6045d4093 -> synthesis.md
 - 2026-12-23 challenge round 1 done, grok-4.7 / 01a2a2ea-7064-7901-aefe-de079b85e428 -> challenge/round-1/grok-4.7-01a2a2ea-7064-7901-aefe-de079b85e428.md
+- 2026-12-23 challenge round 2 done, grok-4.7 / 01a2a2f3-5599-7d60-8f0a-bc987a86a1ba -> challenge/round-2/grok-4.7-01a2a2f3-5599-7d60-8f0a-bc987a86a1ba.md
 
 ## Failures
