@@ -17,3 +17,7 @@
 | 10 `layout` test files (listed in scope.md) | layout | examined | read in full |
 | Cause of the over-wide lines in 70 random layouts | layout | unverified | seen in a scratch run, not traced (RR-layout-02) |
 | Test and build results for layout | layout | unverified | no repository test or build was run; two scratch checks outside the repository on 2.0.0-beta.10 |
+| 33 `delivery` files (listed in scope.md) | delivery | examined | read in full; `.gitignore` without its comments |
+| Release pipeline against real NuGet and GitHub | delivery | unverified | read only; RR-delivery-01 was not reproduced |
+| `dev build` in a subfolder, and `bin/dev` against the snapshot source | delivery | unverified | the first by reading only; the second not compared |
+| Test, build, and audit results for delivery | delivery | unverified | none was run; one CI log was read, and `bin/dev verify-samples` was run once in a subfolder |

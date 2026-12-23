@@ -11,3 +11,4 @@
 - 2026-12-23 boundary widgets: claude-opus-5-6 / 18e6805e-680c-44f4-b131-a4dd94dc65e2
 - 2026-12-23 boundary ansi-text: claude-opus-5-6 / 9953b6f1-232c-46b1-9b31-7d0378c96055
 - 2026-12-23 boundary layout: claude-opus-5-6 / fd6ddd64-3b83-4184-b429-2bcc5db25aa3
+- 2026-12-23 boundary delivery: claude-opus-5-6 / d0189f54-80d9-4683-933f-d231ec3c5ff9

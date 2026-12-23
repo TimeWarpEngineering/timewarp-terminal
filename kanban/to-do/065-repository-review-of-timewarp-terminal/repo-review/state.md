@@ -2,14 +2,14 @@
 
 - Phase: boundary-review
 - Status: active
-- Next action: review boundary `delivery` (not started); paths in scope.md, write boundaries/delivery/<reviewer>.md
+- Next action: review boundary `docs-samples` (not started); paths in scope.md, write boundaries/docs-samples/<reviewer>.md
 - Snapshot: eb0ee81da (see scope.md, Local change identity)
-- Updated: 2026-12-23 by claude-opus-5-6 / fd6ddd64-3b83-4184-b429-2bcc5db25aa3
+- Updated: 2026-12-23 by claude-opus-5-6 / d0189f54-80d9-4683-933f-d231ec3c5ff9
 
 ## Budgets
 | Budget | Limit | Used |
 |--------|-------|------|
-| Boundary reviews | 6 | 4 |
+| Boundary reviews | 6 | 5 |
 | Files per boundary reviewer | 40 | - |
 | Challenge rounds | 2 | 0 |
 | Debate iterations each | 3 | 0 |
@@ -22,5 +22,6 @@
 - 2026-12-23 boundary widgets done, claude-opus-5-6 / 18e6805e-680c-44f4-b131-a4dd94dc65e2 -> boundaries/widgets/opus-18e6805e-680c-44f4-b131-a4dd94dc65e2.md
 - 2026-12-23 boundary ansi-text done, claude-opus-5-6 / 9953b6f1-232c-46b1-9b31-7d0378c96055 -> boundaries/ansi-text/opus-9953b6f1-232c-46b1-9b31-7d0378c96055.md
 - 2026-12-23 boundary layout done, claude-opus-5-6 / fd6ddd64-3b83-4184-b429-2bcc5db25aa3 -> boundaries/layout/opus-fd6ddd64-3b83-4184-b429-2bcc5db25aa3.md
+- 2026-12-23 boundary delivery done, claude-opus-5-6 / d0189f54-80d9-4683-933f-d231ec3c5ff9 -> boundaries/delivery/opus-d0189f54-80d9-4683-933f-d231ec3c5ff9.md
 
 ## Failures
