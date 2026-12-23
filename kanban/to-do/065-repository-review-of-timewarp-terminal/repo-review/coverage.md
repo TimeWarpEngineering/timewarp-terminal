@@ -21,3 +21,9 @@
 | Release pipeline against real NuGet and GitHub | delivery | unverified | read only; RR-delivery-01 was not reproduced |
 | `dev build` in a subfolder, and `bin/dev` against the snapshot source | delivery | unverified | the first by reading only; the second not compared |
 | Test, build, and audit results for delivery | delivery | unverified | none was run; one CI log was read, and `bin/dev verify-samples` was run once in a subfolder |
+| Readme, `documentation/`, skill, glossary, license, and `samples/` (15 files) | docs-samples | examined | read in full |
+| `assets/` (3 files) | docs-samples | examined | type, size, and use only |
+| `.agent/workspace/` (3 files) | docs-samples | examined | one read in full, two only in their first 60 lines |
+| `.memsearch/memory/` (2 files) | docs-samples | examined | the first read in full, the second in its first 80 lines plus keyword searches |
+| Samples in a real terminal | docs-samples | unverified | no sample was run; one table was rendered at 80 columns in a scratch project on 2.0.0-beta.10 |
+| Dependents outside this machine | docs-samples | unverified | only repositories checked out here were searched, plus crunchit on GitHub |
