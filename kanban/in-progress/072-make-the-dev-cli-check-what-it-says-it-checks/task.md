@@ -6,9 +6,9 @@ The repository review found the problems below. This task fixes them together.
 
 ## Checklist
 
-- [ ] **RR-delivery-02:** dev verify-samples passes without checking anything outside the repository root.
-- [ ] **RR-delivery-06:** One implementation each for sample checks, builds, and finding the root.
-- [ ] **RR-delivery-09:** The Clean step cleans Debug before a Release build.
+- [x] **RR-delivery-02:** dev verify-samples passes without checking anything outside the repository root.
+- [x] **RR-delivery-06:** One implementation each for sample checks, builds, and finding the root.
+- [x] **RR-delivery-09:** The Clean step cleans Debug before a Release build.
 
 ## What to do
 
