@@ -6,7 +6,7 @@ The repository review found the problems below. This task fixes them together.
 
 ## Checklist
 
-- [ ] **RR-core-io-12:** Capability detection is untestable and its terminal list is old.
+- [x] **RR-core-io-12:** Capability detection is untestable and its terminal list is old.
 
 ## What to do
 
