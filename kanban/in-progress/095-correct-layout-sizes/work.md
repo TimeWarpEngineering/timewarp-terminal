@@ -46,6 +46,16 @@ Layout measures nested rows from their children and gaps and columns from their 
 - `dotnet run --file tests/rendering-01-width-range.cs` passed all five tests after correcting TWA0023. Seeded panels, tables, text and nested rows rendered at widths 1 through 48 across every direction, alignment and justification.
 - `ganda repo audit --fix` passed 47 checks with zero failures and one advisory for the unmatched `_Imports.cs` pattern in .editorconfig.
 
+### Review disposition
+
+- Outcome: accepted-exceptions after 2 rounds. Effort 2, roster `general`.
+- Final counts: bug 2 fixed. Nit 1 fixed, 2 wontfix. 0 open.
+- Fixed: M1 (columns no longer throw on overflow), M2 (explicit Basis counts toward natural width), M3 (the whole layout test set is recorded).
+- Wontfix M4: a nested wrapping row can draw past the requested width. Constructed trigger; `BuildPass2` is unchanged by this task.
+- Wontfix M5: `Render` can still throw when a nested wrapping row holds content wider than its share and has a sibling beside it. Constructed trigger; two reduced cases throw the same way in the released 2.0.0-beta.10. It is a real overlap, for which the card keeps the exception.
+- M4 and M5 both involve the nested container's pass 1 width, which pass 2 does not set. One follow-up card can cover both.
+- Records: `review/review-framework.md`, `review/round-1/merged.md`, `review/round-2/merged.md`.
+
 ## Learnings
 
 - Misread (review round 1): the Goal restatement for RR-x-02 leaves out that the seeded test "builds tables, panels, and layouts". The added range test therefore renders only single rows of two text items. It misses that a centered or end-aligned column still makes `Render` throw (M1).
@@ -53,3 +63,4 @@ Layout measures nested rows from their children and gaps and columns from their 
 ## Review
 
 - Round 1: Blocked — open M1, M2, M3
+- Round 2: Done
