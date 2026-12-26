@@ -288,7 +288,7 @@ public sealed partial class Table
     int[] widths = new int[slotCount];
     for (int slot = 0; slot < slotCount; slot++)
     {
-      widths[slot] = ToCell(items[slot].Layout.GetDimension(Dimension.Width));
+      widths[slot] = CellGeometry.ToCell(items[slot].Layout.GetDimension(Dimension.Width));
     }
 
     return widths;

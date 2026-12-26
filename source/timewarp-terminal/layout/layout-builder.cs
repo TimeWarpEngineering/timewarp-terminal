@@ -260,11 +260,6 @@ public sealed class LayoutBuilder
   /// </summary>
   public Layout Build() => new(ToContainer());
 
-  /// <summary>
-  /// Builds the configured <see cref="Layout"/> (alias of <see cref="Build"/>).
-  /// </summary>
-  public Layout ToLayout() => Build();
-
   private LayoutBuilder AddLeaf(
     FlexItemOptions flexItemOptions,
     LayoutLeafKind layoutLeafKind,
