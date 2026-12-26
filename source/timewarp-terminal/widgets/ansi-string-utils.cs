@@ -54,7 +54,7 @@ public static partial class AnsiStringUtils
   /// Removes supported CSI, OSC and two-byte ESC sequences from a string.
   /// </summary>
   /// <param name="text">The text potentially containing ANSI escape codes.</param>
-  /// <returns>The text with all ANSI escape codes removed.</returns>
+  /// <returns>The text with supported escape sequences removed.</returns>
   /// <example>
   /// <code>
   /// string styled = "\x1b[31mError\x1b[0m";
