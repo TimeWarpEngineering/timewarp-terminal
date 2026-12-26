@@ -72,7 +72,9 @@ public sealed class TableColumn
 
   /// <summary>
   /// Gets or sets the preferred floor for content and text columns. The default is two cells.
-  /// Keys use their natural width. If the floors cannot fit, columns can narrow to one cell.
+  /// Content floors range from one cell to the natural width. Text floors are at least
+  /// two cells unless <see cref="MaxWidth"/> is smaller. Keys ignore this setting.
+  /// See <see cref="Table.Render(int)"/> for how columns shrink below their floors.
   /// </summary>
   public int? MinWidth { get; set; }
 

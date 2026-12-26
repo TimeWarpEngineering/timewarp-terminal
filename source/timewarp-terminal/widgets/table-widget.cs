@@ -154,10 +154,24 @@ public sealed partial class Table
   /// <summary>
   /// Renders the table to an array of strings (one per line).
   /// </summary>
-  /// <param name="terminalWidth">The width to fit, including shrink, drop, and grow.</param>
-  /// <returns>The rendered table lines. Empty when the table has no visible columns or the width cannot fit the chrome.</returns>
+  /// <param name="terminalWidth">The available width in terminal cells, including borders, padding and separators.</param>
+  /// <returns>
+  /// The rendered lines, or an empty array if no columns are visible or the available width
+  /// cannot accommodate the table framing and one cell per remaining column.
+  /// </returns>
   /// <remarks>
-  /// This fits the explicit width. It does not consult whether output is redirected.
+  /// <para>
+  /// If the natural table is too wide, remove optional columns for this render in
+  /// <see cref="ColumnDrop"/> order, keeping at least one column.
+  /// </para>
+  /// <para>
+  /// Keys start at natural width. Content columns shrink from natural width toward their
+  /// <see cref="TableColumn.MinWidth"/> floors. Text columns start at their floors and share
+  /// spare cells evenly up to <see cref="TableColumn.MaxWidth"/>, with extra cells going left.
+  /// If the floors still do not fit, keys shrink to one cell before content and text columns
+  /// shrink below their floors to one cell each.
+  /// </para>
+  /// This method fits the explicit width even when output is redirected.
   /// Use <see cref="RenderNatural"/> for content width with no window to fill.
   /// </remarks>
   public string[] Render(int terminalWidth = 80)
@@ -170,7 +184,8 @@ public sealed partial class Table
   /// </summary>
   /// <returns>The rendered table lines. Empty when the table has no visible columns.</returns>
   /// <remarks>
-  /// Each column is its content width, capped by <see cref="TableColumn.MaxWidth"/>.
+  /// Each column takes the width of its widest data line or visible header, capped by
+  /// <see cref="TableColumn.MaxWidth"/>. Columns with no positive width are omitted.
   /// Content wider than that cap wraps when <see cref="TableColumn.WordWrap"/> is set and is
   /// truncated otherwise. Columns are not shrunk, truncated
   /// to a window, or removed by <see cref="TableColumn.ColumnDrop"/>.

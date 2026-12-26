@@ -256,8 +256,8 @@ Widget constructors are internal. Always use builders.
 
 **PanelBuilder:** `.Header()`, `.Content(string?)`, `.Border()`, `.BorderColor()`, `.Padding()`, `.PaddingHorizontal()`, `.PaddingVertical()`, `.Width()`, `.WordWrap()`, `.Build()`
 
-<!-- why: task 080 removed Expand and HeaderColor (2026-12-27) -->
-**TableBuilder:** `.AddColumn(name)`, `.AddColumn(name, alignment)`, `.AddColumn(TableColumn)`, `.AddColumns(params string[])`, `.AddColumns(params TableColumn[])`, `.AddRow(params)`, `.Border()`, `.BorderColor()`, `.HideHeaders()`, `.ShowRowSeparators()`, `.Build()`
+**TableBuilder:** Choose a column preset from the [README’s column-role table and example](https://github.com/TimeWarpEngineering/timewarp-terminal/blob/master/readme.md#table). The same section links to the XML comments for exact width rules.
+<!-- why: task 089 keeps the table examples and role guide in the readme (2026-12-27) -->
 
 **RuleBuilder:** `.Title()`, `.Style()`, `.Color()`, `.Width()`, `.Build()`
 
@@ -281,91 +281,6 @@ terminal.WritePanel(p => p.Header("Title").Content("Body").Border(BorderStyle.Ro
 // Pre-built panel
 terminal.WritePanel(panel);
 ```
-
-### TableColumn Properties
-<!-- why: task 081 replaces table width flags with column roles -->
-
-| Property | Type | Default | Description |
-|----------|------|---------|-------------|
-| `Header` | `string` | `""` | Column header text (supports ANSI colors) |
-| `Alignment` | `Alignment` | `Left` | Horizontal alignment (`Left`, `Right`, `Center`) |
-| `MinWidth` | `int?` | `null` | Preferred floor for content and text columns. Keys ignore it. |
-| `MaxWidth` | `int?` | `null` | Content exceeding this is truncated with ellipsis |
-| `TruncateMode` | `TruncateMode` | `End` | Where to place ellipsis when truncating |
-| `ColumnRole` | `ColumnRole` | `Content` | Content fits its cells, Text shares spare width, Key holds its width until the others reach their floors. |
-| `ColumnDrop` | `ColumnDrop` | `None` | Optional columns drop in order First, Next, Later, Last. |
-
-### TruncateMode (Ellipsis Placement)
-
-| Mode | Result | Use case |
-|------|--------|----------|
-| `TruncateMode.End` | `"long text…"` | Default — shows beginning |
-| `TruncateMode.Start` | `"…long text"` | File paths — shows the meaningful end |
-| `TruncateMode.Middle` | `"long…text"` | Shows both start and end |
-
-#### Example: All three modes side-by-side
-
-```csharp
-string longText = "This-is-a-very-long-text-that-will-be-truncated-differently";
-
-terminal.WriteTable(t => t
-  .AddColumn(new TableColumn("Mode") { MaxWidth = 8 })
-  .AddColumn(new TableColumn("End (default)") { MaxWidth = 25, TruncateMode = TruncateMode.End })
-  .AddColumn(new TableColumn("Start") { MaxWidth = 25, TruncateMode = TruncateMode.Start })
-  .AddColumn(new TableColumn("Middle") { MaxWidth = 25, TruncateMode = TruncateMode.Middle })
-  .AddRow("Result", longText, longText, longText)
-  .Border(BorderStyle.Rounded));
-```
-
-#### Example: File paths with TruncateMode.Start
-
-```csharp
-terminal.WriteTable(t => t
-  .AddColumn("Repository")
-  .AddColumn(new TableColumn("Worktree Path") { TruncateMode = TruncateMode.Start })
-  .AddColumn("Branch")
-  .AddRow("timewarp-nuru",
-    "/home/user/worktrees/github.com/TimeWarpEngineering/timewarp-nuru/feature-branch-name",
-    "feature-xyz")
-  .Border(BorderStyle.Rounded));
-// Path column shows: "…timewarp-nuru/feature-branch-name"
-```
-
-#### Example: Text columns that share spare width
-
-Text columns expand to fill remaining terminal width after fixed columns are allocated. Multiple text columns share remaining space evenly.
-
-```csharp
-// Single text column fills remaining space
-terminal.WriteTable(t => t
-  .AddColumn("ID")
-  .AddColumn(new TableColumn("Description") { ColumnRole = ColumnRole.Text })
-  .AddColumn("Status")
-  .AddRow("1", "This description expands to fill available space", "Active")
-  .AddRow("2", "Another long description that grows", "Pending")
-  .Border(BorderStyle.Rounded));
-
-// Multiple text columns share remaining space evenly
-terminal.WriteTable(t => t
-  .AddColumn("ID")
-  .AddColumn(new TableColumn("Left") { ColumnRole = ColumnRole.Text })
-  .AddColumn(new TableColumn("Right") { ColumnRole = ColumnRole.Text })
-  .AddRow("1", "Left side content", "Right side content")
-  .Border(BorderStyle.Rounded));
-```
-
-#### Example: Column with MinWidth constraint
-
-```csharp
-terminal.WriteTable(t => t
-  .AddColumn("ID")
-  .AddColumn(new TableColumn("Description") { MinWidth = 20 })
-  .AddRow("1", "This is a long description that would normally be truncated heavily"));
-```
-
-### Table width
-
-Use `AddKeyColumn("Id")` for identifiers, `AddTextColumn("Title")` to fill spare width and `AddContentColumn("Notes")` for a second wrapping column. Use `AddOptionalColumn("Path", ColumnDrop.First)` to drop a column before shrinking the others. Keys can narrow to one cell before the other columns go below their floors.
 
 **BorderStyle:** `Rounded`, `Square`, `Doubled`, `Heavy`, `None`
 

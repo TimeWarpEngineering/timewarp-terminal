@@ -1,0 +1,43 @@
+## Session
+
+- Implementation: 01a2b47c-bdb7-7a40-b5e4-57eeaa7ba2f3 (2026-12-27)
+
+## Goal (implementer restatement)
+
+- State the table width rules once.
+- RR-docs-samples-02: Documentation drift: the skill describes the table as it was before 2.0.0-beta.5.
+- The XML comments hold the exact rules, the readme keeps the role table and one example, and the skill points there.
+- Replace the section with the column-role table and one example, and refer to the readme for the rest.
+- Check that each place still looks as described before changing it. The review read snapshot eb0ee81da.
+- Change only what this card names. Stop before a release.
+
+## Notes
+
+Task 081 already introduced roles in the skill. Its builder list still omits the presets, and the properties, examples and width guidance repeat parts of the readme. The XML comments leave out the final shrink order and how text columns split leftover cells.
+
+## Results
+
+The terminal skill now points to the README’s column-role table and single example. The XML comments on Table and TableColumn explain natural sizing, optional columns, spare cells and the order in which columns shrink. Rendering behavior is unchanged.
+
+### How to validate
+
+- Smoke — Follow the skill’s TableBuilder link to the README and open the three XML source links. Compare the example and wrapping defaults with TableBuilder.
+- Expect — One role table and one example cover all four presets. The linked comments explain how fitted and redirected tables differ. Checked the local targets, example count and defaults.
+- `./bin/dev build` passed with zero warnings and errors.
+- `dotnet run --file tests/layout-05-nesting.cs` passed (3 tests).
+- `dotnet run --file tests/layout-10-widgets.cs` passed (1 tests).
+- `dotnet run --file tests/rendering-01-width-range.cs` passed (8 tests).
+- `dotnet run --file tests/table-widget-01-basic.cs` passed (10 tests).
+- `dotnet run --file tests/table-widget-02-borders.cs` passed (6 tests).
+- `dotnet run --file tests/table-widget-03-styling.cs` passed (11 tests).
+- `dotnet run --file tests/table-widget-04-column-widths.cs` passed (7 tests).
+- `dotnet run --file tests/table-widget-05-shrink.cs` passed (16 tests).
+- `dotnet run --file tests/table-widget-06-emoji.cs` passed (3 tests).
+- `dotnet run --file tests/table-widget-07-grow.cs` passed (11 tests).
+- `dotnet run --file tests/table-widget-08-shrink-drop.cs` passed (12 tests).
+- `dotnet run --file tests/table-widget-09-natural-width.cs` passed (6 tests).
+- `dotnet run --file tests/table-widget-10-column-roles.cs` passed (10 tests).
+- `dotnet run --file tests/table-widget-11-word-wrap.cs` passed (9 tests).
+- `dotnet run --file tests/table-widget-12-max-lines.cs` passed (8 tests).
+- `dotnet run --file tests/terminal-static-05-widgets.cs` passed (16 tests).
+- `ganda repo audit --fix` passed 47 checks with zero failures. The existing `[_Imports.cs]` pattern in `.editorconfig` line 11 triggered one advisory about unmatched paths.
