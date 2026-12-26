@@ -22,6 +22,7 @@ The engine still supplied no natural width for nested containers. The canvas mis
 - Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 6327ebd1-6a47-4daf-94f7-2bf38a6d2250, max-turns 80, artifacts verdict.json — 2026-12-26T20:52:07Z
 
 - Fix pass 2 addressed M1 through M3. M4 remains a known limitation. A nested wrapping row can still exceed the requested width by one cell.
+- Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T20:56:08Z
 
 ## Results
 
