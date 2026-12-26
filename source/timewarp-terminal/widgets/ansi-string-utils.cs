@@ -73,6 +73,10 @@ public static partial class AnsiStringUtils
     return AnsiRegex().Replace(text, string.Empty);
   }
 
+  internal static string StripSgrCodes(string text) =>
+    AnsiRegex().Replace(text, static match =>
+      match.ValueSpan[1] == '[' && match.ValueSpan[^1] == 'm' ? string.Empty : match.Value);
+
   /// <summary>
   /// Gets the visible length of a string, excluding ANSI escape codes.
   /// </summary>

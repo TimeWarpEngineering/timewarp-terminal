@@ -18,16 +18,18 @@ Write no widget colors where color is not supported
 
 ## Notes
 
+Round 1 fix pass addresses M1 by preserving OSC 8 links when the terminal supports them and M2 by clarifying when callers must check color support.
+
 The table builder accepts a styled header string. The test uses a green header and a cyan cell because this checkout has no separate `HeaderColor` property.
 
 ## Results
 
-Table, panel, rule and layout writes strip embedded ANSI sequences when the destination reports no color support. Rules use the shared line writer alongside the other widgets. Direct `Render()` calls and color-capable writes retain their styles.
+Table, panel, rule and layout writes strip embedded SGR styles when the destination reports no color support. Hyperlink-capable terminals keep OSC 8 links under `NO_COLOR`. When both capabilities are absent, the writer removes all supported escape sequences. Rules use the shared line writer alongside the other widgets. Direct `Render()` calls and color-capable writes retain their styles.
 
 ### How to validate
 
-- Smoke — Write a table with a styled header and cell, a bordered panel and a colored rule with stdout redirected, with `NO_COLOR=1` on a terminal, and on a color-capable terminal.
-- Expect — Both plain destinations preserve text, spacing and borders without escape sequences. Color-capable output matches the styled render exactly.
+- Smoke — Write a table with a styled header and cell, a bordered panel with a colored link and a colored rule with stdout redirected, with `NO_COLOR=1` on a terminal, and on a color-capable terminal.
+- Expect — Redirected output preserves text, spacing and borders without escapes. With `NO_COLOR`, a hyperlink-capable terminal keeps the link without SGR styling. Color-capable output matches the styled render exactly.
 - `./bin/dev build` passed with zero warnings and errors.
-- `dotnet run --file tests/widget-line-writer-01-color.cs` passed all three scenarios.
+- `dotnet run --file tests/widget-line-writer-01-color.cs` passed all five scenarios.
 - `ganda repo audit --fix` passed 47 checks with no failures. The existing `_Imports.cs` pattern in `.editorconfig` has no matching file (advisory).

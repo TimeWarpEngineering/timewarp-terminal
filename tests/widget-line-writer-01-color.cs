@@ -28,8 +28,32 @@ namespace TimeWarp.Terminal.Tests.Core.WidgetLineWriterColor
     public static Task Should_write_plain_widgets_for_no_color() =>
       CheckWidgets(new(false, false, name => name == "NO_COLOR" ? "1" : null), expectColor: false);
 
+    public static Task Should_keep_links_without_color_when_supported() =>
+      CheckLinkedPanel(supportsHyperlinks: true);
+
+    public static Task Should_strip_all_escapes_without_color_or_links() =>
+      CheckLinkedPanel(supportsHyperlinks: false);
+
     public static Task Should_keep_widget_colors_on_color_terminals() =>
       CheckWidgets(new(false, false, _ => null), expectColor: true);
+
+    private static Task CheckLinkedPanel(bool supportsHyperlinks)
+    {
+      using TestTerminal testTerminal = new()
+      {
+        WindowWidth = 40,
+        SupportsColor = false,
+        SupportsHyperlinks = supportsHyperlinks
+      };
+      string link = "Website".Link("https://example.com");
+      Panel panel = new PanelBuilder().Content(link.Green()).BorderColor(AnsiColors.Red).Build();
+
+      _ = testTerminal.WritePanel(panel);
+
+      testTerminal.Output.ShouldContain(supportsHyperlinks ? link : "Website");
+      testTerminal.Output.ShouldNotContain(supportsHyperlinks ? "\x1b[" : "\x1b");
+      return Task.CompletedTask;
+    }
 
     private static Task CheckWidgets(TerminalCapabilities terminalCapabilities, bool expectColor)
     {

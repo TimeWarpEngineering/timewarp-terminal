@@ -170,9 +170,13 @@ Terminal.WriteLine("colored", ConsoleColor.Green);
 Terminal.WriteLine("colored", ConsoleColor.Red, ConsoleColor.White);
 ```
 
-ConsoleColor overloads and widget color parameters automatically degrade to plain text
-when `SupportsColor` is false (redirected output, non-empty `NO_COLOR`, or `TERM=dumb`).
-Embedded ANSI from string extensions like `.Green()` is the caller's responsibility.
+When `SupportsColor` is false (redirected output, non-empty `NO_COLOR`, or `TERM=dumb`),
+`ConsoleColor` overloads omit color. `WriteTable`, `WritePanel`, `WriteRule` and `WriteLayout`
+also remove embedded colors such as `BorderColor` and `.Green()` in cells. OSC 8 links
+survive when `SupportsHyperlinks` is true. Check `SupportsColor` yourself when sending
+`Render()` output or styled strings directly to `Write` or `WriteLine`.
+
+<!-- why: task 101 review M2 clarified widget color handling in both sections -->
 
 ### Format Culture
 
@@ -308,5 +312,5 @@ AnsiStringUtils.WrapText("long text...", 40);                 // word-wrap, grap
 1. **Don't use `new Table()`, `new Panel()`, `new Rule()`** - Constructors are internal. Use builders or `Action<XxxBuilder>` extension methods.
 2. **Don't mix Console and Terminal** - Pick one, stick with it
 3. **Prefer `Terminal.Use` over swapping `Terminal.Instance`** for parallel tests. Direct assignment changes the process-wide terminal and requires manual restoration.
-4. **`ConsoleColor` overloads and `WriteLink` self-gate** on `SupportsColor`/`SupportsHyperlinks` — but embedded ANSI from string extensions (`.Green()`, `BorderColor`) does not; check `SupportsColor` yourself before emitting those
+4. **Check `SupportsColor` for raw output.** `Render()` retains styles and plain `Write` and `WriteLine` pass through `.Green()` text. `WriteTable`, `WritePanel`, `WriteRule` and `WriteLayout` remove embedded colors when `SupportsColor` is false. `WriteLink` checks `SupportsHyperlinks` independently.
 5. **Use `UnicodeWidth.GetTextWidth()` not `.Length`** for terminal column calculations — `.Length` counts UTF-16 code units, not display columns

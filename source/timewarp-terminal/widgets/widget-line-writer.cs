@@ -5,8 +5,9 @@ namespace TimeWarp.Terminal;
 #endregion
 
 #region Design
-// Render keeps embedded styles for callers. When SupportsColor is false, strip ANSI
-// from each line at write time, including colors supplied in headers and cells.
+// Render keeps embedded styles for callers. When SupportsColor is false, strip SGR
+// styles at write time, including colors in headers and cells. Preserve OSC 8 links
+// when supported. If both capabilities are absent, strip all ANSI sequences.
 #endregion
 
 internal static class WidgetLineWriter
@@ -19,9 +20,12 @@ internal static class WidgetLineWriter
   {
     if (!terminal.SupportsColor)
     {
+      bool supportsHyperlinks = terminal.SupportsHyperlinks;
       foreach (string line in lines)
       {
-        _ = terminal.WriteLine(AnsiStringUtils.StripAnsiCodes(line));
+        _ = terminal.WriteLine(supportsHyperlinks
+          ? AnsiStringUtils.StripSgrCodes(line)
+          : AnsiStringUtils.StripAnsiCodes(line));
       }
 
       return terminal;
