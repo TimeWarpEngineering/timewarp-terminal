@@ -22,7 +22,7 @@
 ## Review
 
 - Round 1: Blocked — open M1, M2
-
+- Round 2: Done
 ## Notes
 Round 1 fix pass covers M1 (name the regression test for console write chaining) and M2 (explain why ITerminal owns the IConsole write bridges).
 
@@ -31,6 +31,10 @@ The source still had two copies of each bridge and the obsolete folder instructi
 ## Results
 
 Removed TimeWarpConsole and TestConsole. TimeWarpTerminal and TestTerminal now share the three IConsole write implementations on ITerminal. TestTerminal.GetErrorLines preserves the former helper’s behavior of skipping empty lines. Updated the affected documentation and removed the stale source folder instructions.
+
+### Review disposition
+
+Disposition: clean. Two rounds with one general reviewer (effort 3, then effort 1). Final counts: 0 open, 2 fixed (nits M1 and M2), 0 wontfix. The record is in `review/review-framework.md`, `review/round-1/merged.md` and `review/round-2/merged.md`.
 
 ### How to validate
 
