@@ -21,6 +21,7 @@
 
 - Round 1: Blocked — open M1
 - Round 2: Blocked — open M2
+- Round 3: Done
 ## Notes
 
 - Confirmed the direct Console and Environment reads and the tests that pass whenever stdout is redirected.
@@ -32,6 +33,12 @@ TimeWarpTerminal evaluates interactivity, color and OSC 8 support from redirect 
 
 Round 1 M1 resolved. The public ITerminal.SupportsHyperlinks remarks now list Ghostty alongside the other recognized terminals.
 Round 2 M2 resolved. Terminal.SupportsHyperlinks, AnsiHyperlinkExtensions and the hyperlink sample now list Ghostty consistently with ITerminal.SupportsHyperlinks.
+
+### Review disposition
+
+- Disposition: clean after 3 rounds, effort 1, roster general (reviewer-claude).
+- Final counts: 2 suggestions fixed (M1, M2). 0 open, 0 wontfix, 0 bugs, 0 nits.
+- Files: `review/review-framework.md` and `review/round-3/merged.md`.
 
 ### How to validate
 
