@@ -16,7 +16,7 @@ Write no widget colors where color is not supported
 ## Review
 
 - Round 1: Blocked — open M1, M2
-
+- Round 2: Done
 ## Notes
 
 Round 1 fix pass addresses M1 by preserving OSC 8 links when the terminal supports them and M2 by clarifying when callers must check color support.
@@ -26,6 +26,12 @@ The table builder accepts a styled header string. The test uses a green header a
 ## Results
 
 Table, panel, rule and layout writes strip embedded SGR styles when the destination reports no color support. Hyperlink-capable terminals keep OSC 8 links under `NO_COLOR`. When both capabilities are absent, the writer removes all supported escape sequences. Rules use the shared line writer alongside the other widgets. Direct `Render()` calls and color-capable writes retain their styles.
+
+### Review disposition
+
+- Outcome: `clean` after 2 rounds, effort 1, roster `general`.
+- Final counts: 0 open, 2 fixed (M1 bug, M2 suggestion), 0 wontfix.
+- Trail: `review/review-framework.md`, `review/round-1/merged.md`, `review/round-2/merged.md`.
 
 ### How to validate
 
