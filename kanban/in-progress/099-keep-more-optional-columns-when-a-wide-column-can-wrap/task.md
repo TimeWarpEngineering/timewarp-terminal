@@ -15,10 +15,10 @@ RR-widgets-10 in `repo-review/disposition.md` of task 065. The current rule come
 
 ## Checklist
 
-- [ ] Use the stated `MinWidth` of a wrapping, growing column when deciding which optional columns drop.
-- [ ] Leave tables without a `MinWidth` exactly as they are, and test that.
-- [ ] Add a test in which a long value wraps and the optional column stays.
-- [ ] Update the comment and the readme sentence that state the rule.
+- [x] Use the stated `MinWidth` of a wrapping, growing column when deciding which optional columns drop.
+- [x] Leave tables without a `MinWidth` exactly as they are, and test that.
+- [x] Add a test in which a long value wraps and the optional column stays.
+- [x] Update the comment and the readme sentence that state the rule.
 
 ## Constraints
 
