@@ -73,18 +73,7 @@ public static class TerminalLayoutExtensions
 
     foreach (string line in lines)
     {
-      if (useColor)
-      {
-        // Re-apply the color prefix after any embedded SGR reset so requested colors are not cancelled mid-line.
-        string coloredLine = colorPrefix +
-                             line.Replace(AnsiColors.Reset, AnsiColors.Reset + colorPrefix, StringComparison.Ordinal) +
-                             AnsiColors.Reset;
-        _ = terminal.WriteLine(coloredLine);
-      }
-      else
-      {
-        _ = terminal.WriteLine(line);
-      }
+      _ = terminal.WriteLine(useColor ? line.WithStyle(colorPrefix) : line);
     }
   }
 }

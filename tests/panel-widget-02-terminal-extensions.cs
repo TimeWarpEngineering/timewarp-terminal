@@ -20,6 +20,17 @@ namespace TimeWarp.Terminal.Tests.Core.PanelWidgetTerminal
     [ModuleInitializer]
     internal static void Register() => RegisterTests<PanelTerminalExtensionTests>();
 
+    public static async Task Should_restore_panel_colors_after_a_short_reset()
+    {
+      using TestTerminal testTerminal = new() { WindowWidth = 40 };
+
+      testTerminal.WritePanel("\e[1mhead\e[m tail", BorderStyle.Rounded, ConsoleColor.Red, ConsoleColor.Black);
+
+      testTerminal.Output.ShouldContain("head\e[m" + AnsiColors.BrightRed + AnsiColors.BgBlack + " tail");
+
+      await Task.CompletedTask;
+    }
+
     public static async Task Should_write_simple_panel_to_terminal()
     {
       // Arrange

@@ -220,17 +220,7 @@ public static partial class Terminal
     string[] lines = panel.Render(WindowWidth);
     foreach (string line in lines)
     {
-      if (useColor)
-      {
-        string coloredLine = colorPrefix +
-                             line.Replace(AnsiColors.Reset, AnsiColors.Reset + colorPrefix, StringComparison.Ordinal) +
-                             AnsiColors.Reset;
-        _ = Instance.WriteLine(coloredLine);
-      }
-      else
-      {
-        _ = Instance.WriteLine(line);
-      }
+      _ = Instance.WriteLine(useColor ? line.WithStyle(colorPrefix) : line);
     }
   }
 

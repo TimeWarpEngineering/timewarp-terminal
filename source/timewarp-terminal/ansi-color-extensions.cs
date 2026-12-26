@@ -24,7 +24,37 @@ public static class AnsiColorExtensions
   {
     /// <summary>Applies a custom ANSI color code to the text.</summary>
     /// <param name="colorCode">The ANSI escape code for the color (e.g., AnsiColors.Red or SyntaxColors.CommandColor).</param>
-    public string WithStyle(string colorCode) => colorCode + text + AnsiColors.Reset;
+    public string WithStyle(string colorCode)
+    {
+      const string ShortReset = "\e[m";
+      StringBuilder? stringBuilder = null;
+      int start = 0;
+      ReadOnlySpan<char> input = text.AsSpan();
+      for (int index = 0; index < input.Length; index++)
+      {
+        if (input[index] != '\e') continue;
+
+        ReadOnlySpan<char> sequence = input[index..];
+        int length;
+        if (sequence.StartsWith(AnsiColors.Reset, StringComparison.Ordinal))
+          length = AnsiColors.Reset.Length;
+        else if (sequence.StartsWith(ShortReset, StringComparison.Ordinal))
+          length = ShortReset.Length;
+        else
+          continue;
+
+        if (sequence.Length == length) break;
+
+        stringBuilder ??= new StringBuilder(colorCode);
+        int end = index + length;
+        stringBuilder.Append(input[start..end]).Append(colorCode);
+        start = end;
+      }
+
+      return stringBuilder is null
+        ? colorCode + text + AnsiColors.Reset
+        : stringBuilder.Append(input[start..]).Append(AnsiColors.Reset).ToString();
+    }
 
     #region Basic Foreground Colors
 
