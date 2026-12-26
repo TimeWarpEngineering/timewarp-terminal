@@ -16,6 +16,11 @@
 
 2026-12-27, task 078. Checked the post-071 tree. Layout now shares the core assembly. The explicit overload retention instruction in What to do supersedes the earlier review suggestion to delete them.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T22:11:06Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session f9b782d0-3b82-47be-99da-5ec3e97ebf91, max-turns 120, artifacts verdict.json — 2026-12-26T22:12:50Z
+
+## Review
+
+- Round 1: Done
 
 ## Notes
 
@@ -26,6 +31,13 @@
 ## Results
 
 Tables, panels and layouts share a line writer that honors SupportsColor and restores the widget style after embedded resets. The static facade delegates widget writes to the extensions, and six plain-text overloads share one color formatter that preserves the redirected stderr fallback. Link writes now share one capability check. AnsiHyperlinks is internal, so the tests use the public string and terminal extensions.
+
+### Review disposition
+
+- Rounds: 1. Effort 2, roster `general`. Reviewed commit 1b92040bc70996f9ec082d31505ab841828e4268.
+- Final counts: bug 0, suggestion 0, nit 0. No finding is open, fixed, or wontfix.
+- Disposition: `clean`. The goal restatement matches the task.
+- Artifacts: `review/review-framework.md` and `review/round-1/` (written by the host).
 
 ### How to validate
 
