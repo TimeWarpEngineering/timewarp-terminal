@@ -93,7 +93,6 @@ public static class TerminalRuleExtensions
     ArgumentNullException.ThrowIfNull(rule);
 
     string rendered = rule.Render(terminal.WindowWidth);
-    _ = terminal.WriteLine(rendered);
-    return terminal;
+    return WidgetLineWriter.WriteLines(terminal, [rendered], null, null);
   }
 }
