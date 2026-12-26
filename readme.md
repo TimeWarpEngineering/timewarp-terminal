@@ -303,7 +303,7 @@ terminal.WriteTable(t => t
     .AddRow("052", "Add column role presets", "Moved from ganda", "steve", "/kanban/in-progress"));
 ```
 
-`WriteTable` fits the terminal window and uses natural width for redirected output. See the XML comments on [Table.Render and Table.RenderNatural](https://github.com/TimeWarpEngineering/timewarp-terminal/blob/master/source/timewarp-terminal/widgets/table-widget.cs) for the width rules, [ColumnDrop](https://github.com/TimeWarpEngineering/timewarp-terminal/blob/master/source/timewarp-terminal/widgets/column-drop.cs) for drop order, and [TableColumn](https://github.com/TimeWarpEngineering/timewarp-terminal/blob/master/source/timewarp-terminal/widgets/table-column.cs) for wrapping, line limits and truncation.
+`WriteTable` fits the terminal window and uses natural width for redirected output. When deciding which optional columns to drop, it counts a wrapping text column with an explicit `MinWidth` at that floor. All other columns count at natural width. See the XML comments on [Table.Render and Table.RenderNatural](https://github.com/TimeWarpEngineering/timewarp-terminal/blob/master/source/timewarp-terminal/widgets/table-widget.cs) for the width rules, [ColumnDrop](https://github.com/TimeWarpEngineering/timewarp-terminal/blob/master/source/timewarp-terminal/widgets/column-drop.cs) for drop order, and [TableColumn](https://github.com/TimeWarpEngineering/timewarp-terminal/blob/master/source/timewarp-terminal/widgets/table-column.cs) for wrapping, line limits and truncation.
 
 ### Rule
 

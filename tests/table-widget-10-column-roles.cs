@@ -160,6 +160,38 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
       await Task.CompletedTask;
     }
 
+    public static async Task Should_count_only_wrapping_text_with_an_explicit_minimum_at_its_floor()
+    {
+      // Two bordered columns need seven framing cells, ten for the title and ten for Last.
+      Table table = new TableBuilder()
+        .AddTextColumn("Title", minWidth: 10)
+        .AddOptionalColumn("Last", ColumnDrop.Last)
+        .AddRow(TitleCell, LastCell)
+        .Build();
+
+      string[] lines = table.Render(27);
+      AnsiStringUtils.StripAnsiCodes(lines[3]).ShouldContain(LastCell);
+      lines.Length.ShouldBe(10); // Three header lines, six title lines and the bottom border.
+      foreach (string line in lines[3..^1])
+      {
+        AnsiStringUtils.StripAnsiCodes(line).ShouldContain(TitleCell[..10]);
+        AnsiStringUtils.GetVisibleLength(line).ShouldBe(27);
+      }
+
+      table.Render(26)[3].ShouldNotContain(LastCell);
+      table.RenderNatural()[3].ShouldContain(TitleCell);
+
+      table.Columns[0].WordWrap = false;
+      table.Render(27)[3].ShouldNotContain(LastCell);
+
+      table.Columns[0].WordWrap = true;
+      table.Columns[0].MinWidth = null;
+      table.Render(27)[3].ShouldNotContain(LastCell);
+      table.Render(77)[3].ShouldContain(LastCell);
+
+      await Task.CompletedTask;
+    }
+
     public static async Task Should_keep_key_whole_and_wrap_text_when_narrow()
     {
       // Arrange

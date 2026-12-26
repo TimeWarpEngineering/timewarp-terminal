@@ -75,7 +75,7 @@ public sealed partial class Table
   }
 
   /// <inheritdoc/>
-  public int NaturalWidth => Math.Max(1, NaturalRowWidth(SelectVisibleColumns()));
+  public int NaturalWidth => Math.Max(1, RowWidth(SelectVisibleColumns(), forDrop: false));
 
   /// <inheritdoc/>
   public string[] RenderExact(int width)
@@ -120,7 +120,7 @@ public sealed partial class Table
       }
     }
 
-    while (terminalWidth is int limit && visible.Count > 1 && NaturalRowWidth(visible) > limit)
+    while (terminalWidth is int limit && visible.Count > 1 && RowWidth(visible, forDrop: true) > limit)
     {
       int dropSlot = ChooseDropSlot(visible);
       if (dropSlot < 0)
@@ -134,12 +134,15 @@ public sealed partial class Table
     return visible;
   }
 
-  private int NaturalRowWidth(List<VisibleColumn> visible)
+  private int RowWidth(List<VisibleColumn> visible, bool forDrop)
   {
     int width = ColumnOverhead(visible.Count);
     for (int slot = 0; slot < visible.Count; slot++)
     {
-      width += visible[slot].Width;
+      TableColumn tableColumn = ColumnsList[visible[slot].Index];
+      width += forDrop && tableColumn.ColumnRole == ColumnRole.Text && tableColumn.WordWrap && tableColumn.MinWidth.HasValue
+        ? TextFloor(tableColumn)
+        : visible[slot].Width;
     }
 
     return width;
