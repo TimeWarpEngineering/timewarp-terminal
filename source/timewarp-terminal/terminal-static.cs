@@ -20,9 +20,6 @@ namespace TimeWarp.Terminal;
 // A null message writes plain (no color prefix/reset), matching the non-colored overloads.
 // Error-colored writers also require !IsErrorRedirected so library SGR is not written into
 // a redirected stderr when stdout is still a TTY.
-// CancelKeyPress handlers live on the facade; a single forwarder is attached to the Instance
-// resolved at first subscribe. Process-global Instance assignment rebinds the forwarder to the
-// assigned field, not the scoped terminal; async-local Use swaps do not move it.
 // Colored widget output re-applies the color prefix after every embedded SGR reset (from
 // BorderColor or styled cells) so the requested colors survive styled segments in a line.
 // CA1054 suppressed for WriteLink/WriteLinkLine: OSC 8 hyperlinks use raw URL strings by design.
@@ -65,10 +62,6 @@ public static partial class Terminal
   private static readonly AsyncLocal<Scope?> ScopeAsyncLocal = new();
   private static readonly AsyncLocal<FormatProviderBox?> FormatProviderAsyncLocal = new();
   private static IFormatProvider? ProcessFormatProvider { get; set; }
-  private static readonly Lock Lock = new();
-  private static readonly ConsoleCancelEventHandler CancelKeyPressForwarderConsoleCancelEventHandler = OnCancelKeyPress;
-  private static ConsoleCancelEventHandler? CancelKeyPressHandlersConsoleCancelEventHandler;
-  private static ITerminal? CancelKeyPressBoundTerminal;
 
   private sealed class FormatProviderBox
   {
@@ -89,11 +82,7 @@ public static partial class Terminal
   public static ITerminal Instance
   {
     get => ScopeAsyncLocal.Value?.Terminal ?? field;
-    set
-    {
-      field = value ?? throw new ArgumentNullException(nameof(value));
-      SyncCancelKeyPressForwarder(field);
-    }
+    set => field = value ?? throw new ArgumentNullException(nameof(value));
   } = TimeWarpTerminal.Default;
 
   /// <summary>
