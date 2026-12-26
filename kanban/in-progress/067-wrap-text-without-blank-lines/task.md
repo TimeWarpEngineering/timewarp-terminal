@@ -6,9 +6,9 @@ The repository review found the problems below. This task fixes them together.
 
 ## Checklist
 
-- [ ] **RR-ansi-text-01:** A word that exactly fills the line is followed by a blank line.
-- [ ] **RR-ansi-text-06:** Wrapping breaks at a non-breaking space (constructed trigger).
-- [ ] **RR-x-02:** No test checks the basic rendering rules over a range of widths.
+- [x] **RR-ansi-text-01:** A word that exactly fills the line is followed by a blank line.
+- [x] **RR-ansi-text-06:** Wrapping breaks at a non-breaking space (constructed trigger).
+- [x] **RR-x-02:** No test checks the basic rendering rules over a range of widths.
 
 ## What to do
 
