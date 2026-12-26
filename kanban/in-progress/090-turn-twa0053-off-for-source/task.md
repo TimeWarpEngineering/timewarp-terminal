@@ -6,7 +6,7 @@ The repository review found the problems below. This task fixes them together.
 
 ## Checklist
 
-- [ ] **RR-core-io-10:** File-wide Design region switches off TWA0053.
+- [x] **RR-core-io-10:** File-wide Design region switches off TWA0053.
 
 ## What to do
 
