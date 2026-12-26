@@ -319,12 +319,12 @@ public static partial class AnsiStringUtils
         continue;
       }
 
-      TextElementEnumerator textElementEnumerator = StringInfo.GetTextElementEnumerator(textSegment.Text);
-      while (textElementEnumerator.MoveNext())
+      ReadOnlySpan<char> remaining = textSegment.Text.AsSpan();
+      while (!remaining.IsEmpty)
       {
-        string grapheme = textElementEnumerator.GetTextElement();
+        ReadOnlySpan<char> grapheme = UnicodeWidth.ReadGrapheme(ref remaining);
 
-        int graphemeWidth = UnicodeWidth.GetTextWidth(grapheme);
+        int graphemeWidth = UnicodeWidth.GetGraphemeWidth(grapheme);
 
         if (currentLineWidth + graphemeWidth > maxWidth && currentLineWidth > 0)
         {
