@@ -4,6 +4,11 @@ namespace TimeWarp.Terminal;
 // Write rendered widget lines with one optional style for the whole widget.
 #endregion
 
+#region Design
+// Render keeps embedded styles for callers. When SupportsColor is false, strip ANSI
+// from each line at write time, including colors supplied in headers and cells.
+#endregion
+
 internal static class WidgetLineWriter
 {
   internal static ITerminal WriteLines(
@@ -12,7 +17,17 @@ internal static class WidgetLineWriter
     ConsoleColor? foregroundConsoleColor,
     ConsoleColor? backgroundConsoleColor)
   {
-    bool useColor = (foregroundConsoleColor.HasValue || backgroundConsoleColor.HasValue) && terminal.SupportsColor;
+    if (!terminal.SupportsColor)
+    {
+      foreach (string line in lines)
+      {
+        _ = terminal.WriteLine(AnsiStringUtils.StripAnsiCodes(line));
+      }
+
+      return terminal;
+    }
+
+    bool useColor = foregroundConsoleColor.HasValue || backgroundConsoleColor.HasValue;
     string colorPrefix = useColor
       ? (foregroundConsoleColor.HasValue ? AnsiColors.GetForeground(foregroundConsoleColor.Value) : "") +
         (backgroundConsoleColor.HasValue ? AnsiColors.GetBackground(backgroundConsoleColor.Value) : "")
