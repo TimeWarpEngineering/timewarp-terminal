@@ -24,6 +24,9 @@ The engine still supplied no natural width for nested containers. The canvas mis
 - Fix pass 2 addressed M1 through M3. M4 remains a known limitation. A nested wrapping row can still exceed the requested width by one cell.
 - Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T20:56:08Z
 
+- Resumed on 2026-12-26 UTC. The prior commits cover the checklist and round 2 has no open findings. No pull request was found for this branch. Revalidated the build, both changed test files and the audit. The other nine layout test results below are from the previous pass.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T21:25:07Z
+
 ## Results
 
 Layout measures nested rows from their children and gaps and columns from their widest child. Unstretched content can use its natural width up to the available space. End-aligned and reversed rows that overflow start at the left edge and extend to the right, preserving order and spacing. In columns, oversized children start at the left edge while narrower siblings keep their alignment. Nested rows and unstretched columns honor explicit item basis widths.
@@ -43,7 +46,7 @@ Layout measures nested rows from their children and gaps and columns from their 
 - `dotnet run --file tests/layout-08-min-width.cs` passed 1 test.
 - `dotnet run --file tests/layout-09-terminal-extensions.cs` passed 4 tests.
 - `dotnet run --file tests/layout-10-widgets.cs` passed 1 test.
-- `dotnet run --file tests/rendering-01-width-range.cs` passed all five tests after correcting TWA0023. Seeded panels, tables, text and nested rows rendered at widths 1 through 48 across every direction, alignment and justification.
+- `dotnet run --file tests/rendering-01-width-range.cs` passed all five tests. Seeded panels, tables, text and nested rows rendered at widths 1 through 48 across every direction, alignment and justification.
 - `ganda repo audit --fix` passed 47 checks with zero failures and one advisory for the unmatched `_Imports.cs` pattern in .editorconfig.
 
 ### Review disposition
