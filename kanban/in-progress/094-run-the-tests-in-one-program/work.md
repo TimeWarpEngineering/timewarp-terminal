@@ -23,16 +23,21 @@
 
 The endpoint still enumerated and launched 55 top-level files individually. All had the standalone guard. The first combined compile exposed a duplicate color class and an ANSI utility namespace that hid the production type. Renaming those test identifiers preserved the assertions. The test style settings keep both existing severities and enforce the syntax required by the standalone entry points.
 
+Round 1 fix pass (M1 and M2). The runner now takes the project, assembly name and Amuru package directives from the included tests. On origin/master at 472e672 those tests reference the main project after PR #93 removed the layout project. The walk leaves integration to the host. Validation below used the task branch and its installed dev CLI.
+
 ## Results
 
-The test command now launches one Jaribu program for all 55 files, including runs under the existing coverage wrapper. The first successful combined run took 93.792 seconds locally and passed 514 tests across all 56 registered suites. This timing includes compilation. It does not isolate process startup or establish a CI speedup.
+The test command now launches one Jaribu program for all 55 files, including runs under the existing coverage wrapper. The included tests declare their dependencies so project moves need no runner edit. The first successful combined run took 93.792 seconds locally and passed 514 tests across all 56 registered suites. This timing includes compilation. It does not isolate process startup or establish a CI speedup.
 
 ### How to validate
 
 - Smoke with `dotnet run --file tests/runner/run-tests.cs`. Expect all registered suites and a nonzero exit on any failure. The timed run passed 514/514. This entry point has no standalone guard of its own. CI exercises it through the coverage path.
-- `./bin/dev build` passed with zero warnings and zero errors.
+- `./bin/dev build` passed again after M1 with zero warnings and zero errors.
 - `dotnet run --file tests/ansi-string-utils-01-basic.cs` passed 23/23.
 - `dotnet run --file tests/terminal-static-08-color.cs` passed 13/13.
+- Smoke with `./bin/dev test --coverage` (M1 and M2). Expect one combined summary and a Cobertura report. All 514 tests passed in 104.870 seconds wall time. Parsing `artifacts/coverage/coverage.cobertura.xml` confirmed the `TimeWarp.Terminal` package.
+- `dotnet run --file tests/terminal-static-02-properties.cs` passed 8/8.
+- `dotnet run --file tests/continuous-integration-build-01-gate.cs` passed 5/5.
 - `ganda repo audit --fix` passed 47 checks with no failures and one advisory for the existing unmatched `[_Imports.cs]` pattern in the root `.editorconfig`.
 
 ### Review
