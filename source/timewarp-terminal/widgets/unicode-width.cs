@@ -222,83 +222,86 @@ public static class UnicodeWidth
   /// <returns>The display width in terminal columns.</returns>
   public static int GetTextWidth(string? text)
   {
-    if (string.IsNullOrEmpty(text))
-    {
-      return 0;
-    }
-
-    TextElementEnumerator textElementEnumerator = StringInfo.GetTextElementEnumerator(text);
+    ReadOnlySpan<char> remaining = text.AsSpan();
     int totalWidth = 0;
-
-    while (textElementEnumerator.MoveNext())
+    while (!remaining.IsEmpty)
     {
-      string grapheme = textElementEnumerator.GetTextElement();
-
-      // Fast path: single ASCII character
-      if (grapheme.Length == 1 && grapheme[0] < 128)
+      int run = remaining.IndexOfAnyExceptInRange(' ', '~');
+      if (run < 0)
       {
-        totalWidth += char.IsControl(grapheme[0]) ? 0 : 1;
-        continue;
+        return totalWidth + remaining.Length;
       }
 
-      // Analyze the cluster's runes
-      int runeCount = 0;
-      int runeWidthSum = 0;
-      int regionalIndicatorCount = 0;
-      bool hasZeroWidthJoiner = false;
-      bool hasEmojiPresentationSelector = false;
-      bool hasEmojiModifier = false;
-
-      foreach (Rune rune in grapheme.EnumerateRunes())
+      // The last printable character may start a cluster with a following mark or VS16.
+      if (run > 0)
       {
-        int codePoint = rune.Value;
-
-        if (codePoint is 0x200D)
-        {
-          hasZeroWidthJoiner = true;
-        }
-        else if (codePoint is 0xFE0F)
-        {
-          hasEmojiPresentationSelector = true;
-        }
-        else if (codePoint is >= 0x1F1E6 and <= 0x1F1FF)
-        {
-          regionalIndicatorCount++;
-        }
-        else if (codePoint is >= 0x1F3FB and <= 0x1F3FF)
-        {
-          hasEmojiModifier = true;
-        }
-
-        runeWidthSum += GetRuneWidth(rune);
-        runeCount++;
+        totalWidth += run - 1;
+        remaining = remaining[(run - 1)..];
       }
 
-      if (runeCount == 1)
-      {
-        totalWidth += runeWidthSum;
-      }
-      else if (hasZeroWidthJoiner || hasEmojiPresentationSelector || hasEmojiModifier)
-      {
-        // Emoji ZWJ sequence, emoji-presentation (VS16) sequence, or
-        // skin-tone modifier sequence: renders as one two-column glyph
-        totalWidth += 2;
-      }
-      else if (runeCount == 2 && regionalIndicatorCount == 2)
-      {
-        // Regional indicator pair (flag emoji): one two-column glyph
-        totalWidth += 2;
-      }
-      else
-      {
-        // Other multi-rune clusters, e.g. NFD combining sequences like
-        // "e" + U+0301: combining marks are width 0, so the sum yields
-        // the base character's width
-        totalWidth += runeWidthSum;
-      }
+      totalWidth += GetGraphemeWidth(ReadGrapheme(ref remaining));
     }
 
     return totalWidth;
+  }
+
+  internal static ReadOnlySpan<char> ReadGrapheme(ref ReadOnlySpan<char> remaining)
+  {
+    int length = remaining[0] is >= ' ' and <= '~' && (remaining.Length == 1 || char.IsAscii(remaining[1]))
+      ? 1
+      : StringInfo.GetNextTextElementLength(remaining);
+    ReadOnlySpan<char> grapheme = remaining[..length];
+    remaining = remaining[length..];
+    return grapheme;
+  }
+
+  internal static int GetGraphemeWidth(ReadOnlySpan<char> grapheme)
+  {
+    if (grapheme.Length == 1 && char.IsAscii(grapheme[0]))
+    {
+      return char.IsControl(grapheme[0]) ? 0 : 1;
+    }
+
+    // Analyze the cluster's runes
+    int runeCount = 0;
+    int runeWidthSum = 0;
+    int regionalIndicatorCount = 0;
+    bool hasZeroWidthJoiner = false;
+    bool hasEmojiPresentationSelector = false;
+    bool hasEmojiModifier = false;
+
+    foreach (Rune rune in grapheme.EnumerateRunes())
+    {
+      int codePoint = rune.Value;
+
+      if (codePoint is 0x200D)
+      {
+        hasZeroWidthJoiner = true;
+      }
+      else if (codePoint is 0xFE0F)
+      {
+        hasEmojiPresentationSelector = true;
+      }
+      else if (codePoint is >= 0x1F1E6 and <= 0x1F1FF)
+      {
+        regionalIndicatorCount++;
+      }
+      else if (codePoint is >= 0x1F3FB and <= 0x1F3FF)
+      {
+        hasEmojiModifier = true;
+      }
+
+      runeWidthSum += GetRuneWidth(rune);
+      runeCount++;
+    }
+
+    if (runeCount > 1 && (hasZeroWidthJoiner || hasEmojiPresentationSelector || hasEmojiModifier))
+    {
+      return 2;
+    }
+
+    // A regional indicator pair renders as a single flag.
+    return runeCount == 2 && regionalIndicatorCount == 2 ? 2 : runeWidthSum;
   }
 }
 #endregion
