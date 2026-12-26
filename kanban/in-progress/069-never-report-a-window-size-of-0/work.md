@@ -24,6 +24,10 @@ Confirmed the getters pass zero through, the table guard and its four-overload t
 
 TimeWarpTerminal now substitutes 80 columns or 24 rows when the console reports a nonpositive dimension, preserving positive sizes and the existing I/O exception defaults. WriteTable uses the reported width directly and keeps natural sizing for redirected output. The interface remarks explain when redirection still allows a window measurement and how Unix reports buffer sizes. The README no longer attributes the fallback to WriteTable.
 
+### Review disposition
+
+Clean after two rounds by the general reviewer (effort 1, then effort 3 because the diff budget counted the master merge). Final counts: 0 open, 1 fixed (M1, suggestion), 0 wontfix. Round 2 covered the README fix and the conflict resolution in the master merge and raised no new findings. Records are in `review/review-framework.md`, `review/round-1/` and `review/round-2/`.
+
 ### How to validate
 
 - Smoke — Run the three test files below with TERM unset.
@@ -39,3 +43,4 @@ TimeWarpTerminal now substitutes 80 columns or 24 rows when the console reports 
 - Round 1: Blocked — open M1
 - M1 addressed by removing the obsolete WriteTable fallback paragraph from readme.md. The interface remarks document the fallback.
 - On resume, confirmed that the remote task branch contains c09ca84 and the obsolete paragraph is absent. The repository visibility query now returns isPrivate=false.
+- Round 2: Done
