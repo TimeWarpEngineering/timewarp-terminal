@@ -18,7 +18,7 @@
 ## Review
 
 - Round 1: Blocked — open M1
-
+- Round 2: Done
 ## Notes
 
 Confirmed the facade reads the test context for instance and formatting, the context snapshots facade state, and test disposal pops the context. Neither Resolve overload has a repository caller.
@@ -30,6 +30,10 @@ Round 1 M1 updated all four references in the terminal skill. The review also id
 ## Results
 
 Terminal.Use accepts any ITerminal and restores the previous terminal and formatting when its async scope ends. TestTerminalContext retains only the Use forwarding method. The terminal skill now demonstrates Terminal.Use for parallel tests. The facade documents the production dependency rule, and a source test checks both packages for test type names.
+
+### Review disposition
+
+Clean after 2 rounds (effort 1 in round 2, roster general). Final counts: 0 open, 1 fixed (M1, suggestion), 0 wontfix. Records are in `review/review-framework.md`, `review/round-1/` and `review/round-2/`.
 
 ### How to validate
 
