@@ -1,0 +1,38 @@
+## Session
+
+- Implementation: 01a2b3e2-5355-73e3-88bd-317f526b0a3b (2026-12-27)
+
+## Goal (implementer restatement)
+
+Delete settings that do nothing and facts that went stale.
+
+- RR-delivery-10: Delete configuration that does nothing.
+- Turn IDE1006 on and see what it reports. Keep the naming rules if the result is acceptable.
+- Delete globalusingsanalyzer0001 to 0003, TWA002 and the Scripts/Documentation comment.
+- Delete checkVersionStrategy from dev.jsonc.
+- Delete the duplicate InterceptorsNamespaces from Directory.Build.props.
+- Use one Or condition for ContinuousIntegrationBuild in source/Directory.Build.props.
+- Whatever ganda repo audit --fix writes back stays.
+- RR-delivery-11: Stale facts in Design regions, comments, and telemetry.md (includes documentation drift).
+- Remove the test file count from endpoints/test.cs.
+- Remove numbers that change from the Amuru, Nuru and Jaribu comments in Directory.Packages.props.
+- Check the ITerminal async and DevCli JSON comments in tools/dev-cli/Directory.Build.props.
+- Check IL2026, IL3050, CA5399, IL2104 and IL3053 and keep only the reason that still holds.
+- Remove the stale list of DevCli commands from tools/dev-cli/telemetry.md.
+- Check each place against the current tree. Change only what this card names. Stop before a release.
+
+## Notes
+
+The current package pins had advanced since the review. The pinned DevCli uses generated JSON metadata. IConsole provides WriteLineAsync to ITerminal. Only the dev CLI uses Nuru and its own props already enable interceptors.
+
+## Results
+
+Enabled IDE1006 at warning level and kept the naming rules after a clean build. Removed unused analyzer and version settings, limited Nuru interceptors to the dev CLI, and combined the Release CI conditions. Removed five unnecessary CLI warning suppressions and replaced stale package history, test counts and route lists with descriptions that hold as dependencies and tests change.
+
+### How to validate
+
+- Smoke — Run `dotnet run --file tools/dev-cli/dev.cs -- self-install`. Expect a successful Native AOT publish. Passed without CA5399, IL2026, IL2104, IL3050 or IL3053 suppressions.
+- Smoke — Run `./bin/dev build`. Expect both Release projects to build with IDE1006 enabled. Passed with zero warnings and zero errors.
+- Smoke — Run `./bin/dev --capabilities`. Expect audit, doctor, benchmark list and benchmark run alongside the repository commands. Passed. No test files changed and no test references TestCommand. The endpoint change is comment-only.
+- Smoke — Run `dotnet msbuild source/timewarp-terminal/timewarp-terminal.csproj -p:Configuration=Release -getProperty:ContinuousIntegrationBuild` for all true/false combinations of CI and GITHUB_ACTIONS and repeat with Debug. Expect true only in Release with at least one flag true, otherwise unset. All eight cases passed.
+- Smoke — Run `ganda repo audit --fix`. Expect no blocking failures and no restoration of removed settings. Passed with 47 checks passing, zero failures and one nonblocking written-paths advisory on unchanged lines in the archived Spectre.Console comparison and the .editorconfig _Imports.cs selector. Both fall outside this card.

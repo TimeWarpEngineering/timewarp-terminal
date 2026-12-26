@@ -6,8 +6,8 @@ The repository review found the problems below. This task fixes them together.
 
 ## Checklist
 
-- [ ] **RR-delivery-10:** Delete configuration that does nothing.
-- [ ] **RR-delivery-11:** Stale facts in Design regions, comments, and telemetry.md (includes documentation drift).
+- [x] **RR-delivery-10:** Delete configuration that does nothing.
+- [x] **RR-delivery-11:** Stale facts in Design regions, comments, and telemetry.md (includes documentation drift).
 
 ## What to do
 

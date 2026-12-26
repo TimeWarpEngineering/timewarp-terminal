@@ -19,8 +19,7 @@
        the property; a machine with neither variable leaves it unset.
        Debug stays unset so sample and test builds do not adopt CI path maps. -->
   <PropertyGroup Label="Deterministic CI builds">
-    <ContinuousIntegrationBuild Condition="'$(Configuration)' == 'Release' AND '$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
-    <ContinuousIntegrationBuild Condition="'$(Configuration)' == 'Release' AND '$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+    <ContinuousIntegrationBuild Condition="'$(Configuration)' == 'Release' AND ('$(GITHUB_ACTIONS)' == 'true' Or '$(CI)' == 'true')">true</ContinuousIntegrationBuild>
   </PropertyGroup>
 
   <!-- Default package metadata (can be overridden in individual projects) -->
