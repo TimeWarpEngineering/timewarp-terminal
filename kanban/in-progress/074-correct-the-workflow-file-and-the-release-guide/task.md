@@ -6,10 +6,10 @@ The repository review found the problems below. This task fixes them together.
 
 ## Checklist
 
-- [ ] **RR-delivery-03:** A merge that changes only docs, skills, or .editorconfig blocks the next release (constructed trigger).
-- [ ] **RR-delivery-07:** The CI job gives pull requests a token that only the master push needs.
-- [ ] **RR-delivery-08:** GitHub Actions versions are old, and the publishing job uses movable tags (includes an evidence gap).
-- [ ] **RR-docs-samples-07:** Documentation drift: the release guide has an old path list and a resume promise that fails.
+- [x] **RR-delivery-03:** A merge that changes only docs, skills, or .editorconfig blocks the next release (constructed trigger).
+- [x] **RR-delivery-07:** The CI job gives pull requests a token that only the master push needs.
+- [x] **RR-delivery-08:** GitHub Actions versions are old, and the publishing job uses movable tags (includes an evidence gap).
+- [x] **RR-docs-samples-07:** Documentation drift: the release guide has an old path list and a resume promise that fails.
 
 ## What to do
 
