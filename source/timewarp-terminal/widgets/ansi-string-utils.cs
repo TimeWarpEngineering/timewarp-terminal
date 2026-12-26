@@ -286,11 +286,11 @@ public static partial class AnsiStringUtils
         continue;
       }
 
-      TextElementEnumerator textElementEnumerator = StringInfo.GetTextElementEnumerator(textSegment.Text);
-      while (textElementEnumerator.MoveNext())
+      ReadOnlySpan<char> remaining = textSegment.Text.AsSpan();
+      while (!remaining.IsEmpty)
       {
-        string grapheme = textElementEnumerator.GetTextElement();
-        int graphemeWidth = UnicodeWidth.GetTextWidth(grapheme);
+        ReadOnlySpan<char> grapheme = UnicodeWidth.ReadGrapheme(ref remaining);
+        int graphemeWidth = UnicodeWidth.GetGraphemeWidth(grapheme);
 
         if (width + graphemeWidth > maxColumns)
         {
@@ -348,14 +348,14 @@ public static partial class AnsiStringUtils
         continue;
       }
 
-      TextElementEnumerator textElementEnumerator = StringInfo.GetTextElementEnumerator(textSegment.Text);
-      while (textElementEnumerator.MoveNext())
+      ReadOnlySpan<char> remaining = textSegment.Text.AsSpan();
+      while (!remaining.IsEmpty)
       {
-        string grapheme = textElementEnumerator.GetTextElement();
+        ReadOnlySpan<char> grapheme = UnicodeWidth.ReadGrapheme(ref remaining);
 
         if (accumulated < skipWidth)
         {
-          accumulated += UnicodeWidth.GetTextWidth(grapheme);
+          accumulated += UnicodeWidth.GetGraphemeWidth(grapheme);
         }
         else
         {
@@ -382,10 +382,11 @@ public static partial class AnsiStringUtils
         continue;
       }
 
-      TextElementEnumerator textElementEnumerator = StringInfo.GetTextElementEnumerator(textSegment.Text);
-      while (textElementEnumerator.MoveNext())
+      ReadOnlySpan<char> remaining = textSegment.Text.AsSpan();
+      while (!remaining.IsEmpty)
       {
-        int graphemeWidth = UnicodeWidth.GetTextWidth(textElementEnumerator.GetTextElement());
+        ReadOnlySpan<char> grapheme = UnicodeWidth.ReadGrapheme(ref remaining);
+        int graphemeWidth = UnicodeWidth.GetGraphemeWidth(grapheme);
         graphemeWidths.Add(graphemeWidth);
         totalWidth += graphemeWidth;
       }

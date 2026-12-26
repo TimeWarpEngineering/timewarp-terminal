@@ -20,6 +20,17 @@ namespace TimeWarp.Terminal.Tests.Core.AnsiStringUtilsEmoji
     [ModuleInitializer]
     internal static void Register() => RegisterTests<AnsiStringUtilsEmojiTests>();
 
+    public static async Task Should_keep_ascii_based_graphemes_whole_at_column_boundaries()
+    {
+      const string Keycap = "1\uFE0F\u20E3";
+      AnsiStringUtils.TruncateVisible($"ab{Keycap}cd", 3).ShouldBe("ab");
+      AnsiStringUtils.TruncateWithEllipsis($"ab{Keycap}cd", 4, TruncateMode.Start).ShouldBe("…cd");
+      AnsiStringUtils.WrapText($"ab{Keycap}cd", 3).ShouldBe(["ab", $"{Keycap}c", "d"]);
+      AnsiStringUtils.TruncateVisible("abe\u0301cd", 3).ShouldBe("abe\u0301");
+
+      await Task.CompletedTask;
+    }
+
     public static async Task Should_get_visible_length_for_emoji()
     {
       // "📍 Location" = emoji(2) + space(1) + "Location"(8) = 11

@@ -22,6 +22,14 @@ namespace TimeWarp.Terminal.Tests.Core.UnicodeWidthTests
     [ModuleInitializer]
     internal static void Register() => RegisterTests<UnicodeWidthBasicTests>();
 
+    public static async Task Should_keep_the_last_ascii_base_with_its_marks()
+    {
+      UnicodeWidth.GetTextWidth("abc1\uFE0F\u20E3def").ShouldBe(8);
+      UnicodeWidth.GetTextWidth("abcde\u0301\r\n~").ShouldBe(6);
+
+      await Task.CompletedTask;
+    }
+
     public static async Task Should_follow_unicode_16_width_boundaries_and_emoji_presentation()
     {
       UnicodeWidth.GetRuneWidth(new Rune(0x262F)).ShouldBe(1);
