@@ -19,7 +19,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="TimeWarp.Builder" />
     <PackageReference Include="TimeWarp.Flexbox" />
   </ItemGroup>
 

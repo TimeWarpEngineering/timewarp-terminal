@@ -7,7 +7,8 @@ description: TimeWarp.Terminal library - framework-agnostic, testable console an
 
 Framework-agnostic, testable console and output layer for any .NET CLI or console app.
 
-Plain `Main` passes `IConsole` or `ITerminal` in. System.CommandLine, Spectre.Console.Cli, Cocona, and Nuru can pass the same interfaces. The shipped `TimeWarp.Terminal` package references only `TimeWarp.Builder`. Nuru is one host, used by this repo's dev CLI. It is not a package dependency.
+Plain `Main` passes `IConsole` or `ITerminal` in. System.CommandLine, Spectre.Console.Cli, Cocona, and Nuru can pass the same interfaces. Nuru is one host, used by this repo's dev CLI. It is not a package dependency.
+<!-- why: task 066 retired the builder dependency (2026-12-27) -->
 
 **Repository:** https://github.com/TimeWarpEngineering/timewarp-terminal
 **Package:** `TimeWarp.Terminal` (widgets). Companion: `TimeWarp.Terminal.Layout` (flexbox composition).

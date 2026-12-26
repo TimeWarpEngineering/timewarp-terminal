@@ -26,7 +26,7 @@ namespace TimeWarp.Terminal;
 ///     .Build();
 /// </code>
 /// </example>
-public sealed class TableBuilder : IBuilder<Table>
+public sealed class TableBuilder
 {
   private readonly Table Table = new();
 
