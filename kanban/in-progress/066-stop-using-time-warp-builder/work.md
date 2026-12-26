@@ -12,6 +12,11 @@
 
 - Implementation by Codex under ganda task work 066 (2026-12-27).
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T17:54:26Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 150dc8c3-7c70-4df4-a8d5-d3b5f31f17b2, max-turns 80, artifacts verdict.json — 2026-12-26T17:56:19Z
+
+## Review
+
+- Round 1: Blocked — open M1, M2
 
 ## Notes
 
@@ -64,3 +69,11 @@ Removed the retiring TimeWarp.Builder dependency from Terminal and Layout. Layou
 - `dotnet run --file samples/rule-widget.cs` passed.
 - `dotnet run --file samples/table-widget.cs` passed.
 - `ganda repo audit --fix` passed with 46 checks, zero failures and two advisory path warnings in the 2025 comparison document and .editorconfig. The audit updated central package versions after the test run.
+
+### Review
+
+- Round 1, effort 1, roster `general`, reviewed at `c86fb9b`: 2 open (1 suggestion, 1 nit), 0 fixed, 0 wontfix. No bug found in the source change.
+- M1 (suggestion, open): the recorded test run predates the package pins this branch ships, and covers 28 of 54 test files.
+- M2 (nit, open): `documentation/dependents.md` lost the timewarp-builder row while that repo still references `TimeWarp.Terminal`.
+- Disposition: pending the fix pass for M1 and M2.
+- The restatement matches the task; no misread. The reviewer ran no build, test or audit.
