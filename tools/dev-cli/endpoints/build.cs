@@ -18,18 +18,14 @@ public sealed class BuildCommand : ICommand<Unit>
 
     public async ValueTask<Unit> Handle(BuildCommand command, CancellationToken cancellationToken)
     {
-      string repoRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", ".."));
-      if (!File.Exists(Path.Combine(repoRoot, "timewarp-terminal.slnx")))
-      {
-        repoRoot = Path.GetFullPath(Directory.GetCurrentDirectory());
-      }
+      string repoRoot = Repository.FindRoot();
 
       Terminal.WriteLine("Building solution...");
 
       int exitCode = await DotNet.Build(Path.Combine(repoRoot, "timewarp-terminal.slnx"))
         .WithConfiguration("Release")
         .WithWorkingDirectory(repoRoot)
-        .RunAsync();
+        .RunAsync(cancellationToken);
 
       if (exitCode != 0)
       {

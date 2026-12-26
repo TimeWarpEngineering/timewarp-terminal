@@ -22,49 +22,41 @@ public sealed class VerifySamplesCommand : ICommand<Unit>
 
     public async ValueTask<Unit> Handle(VerifySamplesCommand command, CancellationToken cancellationToken)
     {
-      string repoRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", ".."));
-      if (!File.Exists(Path.Combine(repoRoot, "timewarp-terminal.slnx")))
-      {
-        repoRoot = Path.GetFullPath(Directory.GetCurrentDirectory());
-      }
+      string repoRoot = Repository.FindRoot();
 
       string samplesDir = Path.Combine(repoRoot, "samples");
       if (!Directory.Exists(samplesDir))
       {
-        Terminal.WriteLine("No samples directory found - skipping");
-        return Unit.Value;
+        throw new DirectoryNotFoundException($"Samples directory not found: {samplesDir}");
       }
 
       string[] sampleFiles = Directory.GetFiles(samplesDir, "*.cs", SearchOption.TopDirectoryOnly);
 
       if (sampleFiles.Length == 0)
       {
-        Terminal.WriteLine("No sample files found");
-        return Unit.Value;
+        throw new InvalidOperationException($"No .cs sample files found in {samplesDir}");
       }
 
+      Array.Sort(sampleFiles, StringComparer.Ordinal);
       Terminal.WriteLine($"Found {sampleFiles.Length} sample file(s)");
 
       foreach (string sampleFile in sampleFiles)
       {
+        cancellationToken.ThrowIfCancellationRequested();
         string fileName = Path.GetFileName(sampleFile);
         Terminal.WriteLine($"\n  Verifying {fileName}...");
 
         int exitCode = await DotNet.Run()
           .WithFile(sampleFile)
-          .WithArguments("--help")
           .WithWorkingDirectory(samplesDir)
-          .RunAsync();
+          .RunAsync(cancellationToken);
 
         if (exitCode != 0)
         {
-          Terminal.WriteLine($"    ⚠ {fileName} failed verification (exit code: {exitCode})");
-          Environment.Exit(1);
+          throw new InvalidOperationException($"Sample verification failed: {fileName} (exit code: {exitCode})");
         }
-        else
-        {
-          Terminal.WriteLine($"    ✓ {fileName} verified");
-        }
+
+        Terminal.WriteLine($"    ✓ {fileName} verified");
       }
 
       Terminal.WriteLine($"\n✓ All {sampleFiles.Length} sample(s) verified successfully");

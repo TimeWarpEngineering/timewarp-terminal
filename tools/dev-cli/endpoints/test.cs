@@ -36,8 +36,7 @@ public sealed class TestCommand : ICommand<Unit>
     {
       ArgumentNullException.ThrowIfNull(command);
 
-      string repoRoot = Git.FindRoot()
-        ?? throw new InvalidOperationException("Could not find git repository root");
+      string repoRoot = Repository.FindRoot();
 
       if (command.Coverage)
       {
