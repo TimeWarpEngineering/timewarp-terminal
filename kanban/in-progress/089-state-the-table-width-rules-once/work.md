@@ -17,7 +17,7 @@
 ## Review
 
 - Round 1: Blocked — open M1, M2
-
+- Round 2: Done
 ## Notes
 
 Task 081 already introduced roles in the skill. Its builder list still omits the presets, and the properties, examples and width guidance repeat parts of the readme. The XML comments leave out the final shrink order and how text columns split leftover cells.
@@ -29,8 +29,10 @@ The terminal skill lists the table builder methods for rows, borders and headers
 ### Review disposition
 
 - Round 1, effort 2, roster `general`, reviewed at e18957d02b2d0f3a58dc4e8e5ee877052f0bc2be.
-- Two open suggestions (M1 readme links in the package, M2 table builder methods dropped from the skill). No bugs or nits. The fix pass addressed both suggestions pending review.
-- Files: `review/review-framework.md`, `review/round-1/merged.md`.
+- Two open suggestions (M1 readme links in the package, M2 table builder methods dropped from the skill). No bugs or nits. The fix pass addressed both.
+- Round 2, effort 1, roster `general`, reviewed at d017e20b44b54a801c7c8e093ae124abbb6bfd5e. M1 and M2 are fixed. No new findings.
+- Final counts: 2 suggestions fixed, 0 open, 0 wontfix. Disposition: `clean`.
+- Files: `review/review-framework.md`, `review/round-1/merged.md`, `review/round-2/merged.md`.
 
 ### How to validate
 
