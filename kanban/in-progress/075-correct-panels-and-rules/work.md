@@ -21,7 +21,7 @@
 ## Review
 
 - Round 1: Blocked — open M2, M3
-
+- Round 2: Done
 ## Notes
 
 Confirmed that RenderWithoutBorder only splits content, that Panel and Rule measure and emit raw labels, and that Table already replaces line endings with spaces.
@@ -56,6 +56,10 @@ Borderless panels now honor width, padding, wrapping and truncation through the 
 ### Review
 
 - Round 1 (effort 2, roster `general`, reviewed 937c812): fix pass needed. The goal restatement matches the task.
-- Open: M2 (nit, table header still normalizes line endings a second time), M3 (suggestion, no recorded run of the layout tests).
+- Open after round 1: M2 (nit, table header still normalizes line endings a second time), M3 (suggestion, no recorded run of the layout tests).
 - Wontfix: M1 (nit, constructed trigger). `WidgetMeasure` still measures a borderless panel without its padding, so a borderless panel in a layout now wraps text that fitted before this change. No org repo draws a borderless panel in a layout.
 - Findings: `review/round-1/merged.md`.
+- Round 2 (effort 1, roster `general`, reviewed 0df4a7f, delta since 937c812): M2 and M3 fixed.
+- New, wontfix: M4 (nit, constructed trigger). No test renders a table header that contains a line break. Round 1 said in M2 that existing tests cover this; they do not. The code is correct by reading.
+- Final counts: 0 open; 2 fixed (1 suggestion, 1 nit); 2 wontfix (2 nits).
+- Disposition: accepted-exceptions, for M1 and M4. See `review/disposition.md` and `review/round-2/merged.md`.
