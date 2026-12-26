@@ -5,7 +5,7 @@ namespace TimeWarp.Terminal;
 #endregion
 
 #region Design
-// Same type as timewarp-terminal.cs. IOException from a redirected console falls back to a stable size.
+// Same type as timewarp-terminal.cs. Headless consoles can report zero without throwing.
 #endregion
 
 public sealed partial class TimeWarpTerminal
@@ -137,13 +137,14 @@ public sealed partial class TimeWarpTerminal
   {
     get
     {
+      const int Fallback = 80;
       try
       {
-        return Console.WindowWidth;
+        return OrDefault(Console.WindowWidth, Fallback);
       }
       catch (IOException)
       {
-        return 80;
+        return Fallback;
       }
     }
   }
@@ -153,16 +154,19 @@ public sealed partial class TimeWarpTerminal
   {
     get
     {
+      const int Fallback = 24;
       try
       {
-        return Console.WindowHeight;
+        return OrDefault(Console.WindowHeight, Fallback);
       }
       catch (IOException)
       {
-        return 24;
+        return Fallback;
       }
     }
   }
+
+  private static int OrDefault(int size, int fallback) => size > 0 ? size : fallback;
 
   /// <inheritdoc />
   public int BufferWidth

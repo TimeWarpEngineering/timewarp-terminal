@@ -323,8 +323,6 @@ terminal.WriteTable(table);
 
 **Width:** `WriteTable` fits `WindowWidth` when standard output is a terminal, so no line is wider than the window. When output is redirected, it renders at the natural width (`Table.RenderNatural()`): each column is its content width, capped by `MaxWidth`. Columns are not shrunk, truncated to a window, or removed by `DropPriority`, and `MinWidth` and `Grow` add no width. `Table.Render(int)` still fits the width the caller passes. Panels, rules, and layouts still render at `WindowWidth`.
 
-When output is a terminal but `WindowWidth` is less than 1 (a headless session with no `TERM` can report 0), `WriteTable` renders at the default 80 columns (`Table.Render()`) instead of rendering no lines.
-
 ```csharp
 .AddColumn(new TableColumn("Package") { Shrink = false })
 .AddColumn(new TableColumn("Path") { DropPriority = 1, TruncateMode = TruncateMode.Start })
