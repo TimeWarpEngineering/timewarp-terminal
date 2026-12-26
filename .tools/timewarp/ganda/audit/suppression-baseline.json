@@ -85,9 +85,6 @@
       "CA1849": 1,
       "IDE0008": 1
     },
-    "tests/terminal-static-04-format.cs": {
-      "CA1849": 1
-    },
     "tests/terminal-static-05-widgets.cs": {
       "CA1849": 1
     },
