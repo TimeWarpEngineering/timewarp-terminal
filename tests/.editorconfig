@@ -1,0 +1,5 @@
+# Standalone runfiles need imports before the top-level call and a block
+# namespace after it. Keep that syntax when JARIBU_MULTI removes the call.
+[*.cs]
+csharp_style_namespace_declarations = block_scoped:error
+csharp_using_directive_placement = outside_namespace:warning
