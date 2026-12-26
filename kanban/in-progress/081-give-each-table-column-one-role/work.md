@@ -50,6 +50,15 @@ Round 1 fixes
 - `dotnet run --file tests/table-widget-12-max-lines.cs` passed 8 tests.
 - `ganda repo audit --fix` passed 46 checks with zero failures. The two notices concern task 096 in a separate live walk and one unmatched written path.
 
+### Review disposition
+
+- Two rounds with the `general` reviewer (effort 2, then effort 1).
+- Disposition: accepted-exceptions. Zero findings are open.
+- Fixed: M1 (suggestion), M2 (nit) and M3 (nit).
+- Wontfix: M4 (nit). A reworded comment at `tests/table-widget-07-grow.cs:211` says the Branch column gets just enough space. At width 100 it gets 53 cells for 21 cells of content. The old comment was also wrong, and a full correction would change the test's width, which this card does not name. The reviewer decided this.
+- Records: `review/review-framework.md`, `review/round-1/merged.md` and `review/round-2/merged.md` (written by the host).
+
 ## Review
 
 - Round 1: Blocked — open M1, M2, M3
+- Round 2: Done
