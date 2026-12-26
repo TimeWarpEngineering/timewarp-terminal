@@ -24,7 +24,6 @@ namespace TimeWarp.Terminal;
 /// <remarks>
 /// This class provides the production terminal implementation for console applications
 /// requiring interactive features such as REPL, tab completion, and arrow key navigation.
-/// For testing scenarios, use <see cref="TestTerminal"/> or create a custom implementation.
 /// </remarks>
 public sealed partial class TimeWarpTerminal : ITerminal
 {

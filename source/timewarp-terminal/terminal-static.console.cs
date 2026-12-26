@@ -271,7 +271,7 @@ public static partial class Terminal
   /// <see cref="Instance"/>. Add and remove do not require the same instance to be current,
   /// so a subscription made inside a test context can be removed after that context ends.
   /// The forwarder follows process-global <see cref="Instance"/> assignment; async-local
-  /// <c>TestTerminalContext</c> swaps do not move it.
+  /// <see cref="Use"/> swaps do not move it.
   /// </remarks>
   public static event ConsoleCancelEventHandler? CancelKeyPress
   {

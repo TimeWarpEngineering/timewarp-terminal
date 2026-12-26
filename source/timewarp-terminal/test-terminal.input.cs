@@ -182,19 +182,13 @@ public sealed partial class TestTerminal
   public int KeysInQueue => KeyQueue.Count;
 
   /// <summary>
-  /// Disposes the resources used by this instance and clears the test context if this is the current terminal.
+  /// Disposes the resources used by this instance.
   /// </summary>
   public void Dispose()
   {
     if (Disposed)
     {
       return;
-    }
-
-    // Clear context if this is the current terminal (restores previous Terminal.Instance)
-    if (TestTerminalContext.Current == this)
-    {
-      TestTerminalContext.ClearCurrent();
     }
 
     StringReader.Dispose();

@@ -13,7 +13,9 @@ namespace TimeWarp.Terminal;
 // Dedicated format overloads for 1-3 args avoid array allocation (params variant for 4+).
 // Format overloads use FormatProvider ?? CurrentCulture (resolved per call), matching
 // System.Console's culture behavior while allowing an invariant override for determinism.
-// FormatProvider is an async-local override while TestTerminalContext is active, else
+// Boundary: production types do not name test types. Use accepts any ITerminal.
+// Each scope captures immutable references so a forked flow can pop independently.
+// FormatProvider is an async-local override while a Use scope is active, else
 // process-global, so parallel Use scopes that assign it do not race.
 // Color methods use AnsiColors to wrap messages with ANSI escape sequences, applied only
 // when Instance.SupportsColor is true (NO_COLOR / redirected output degrade to plain text).
@@ -22,7 +24,7 @@ namespace TimeWarp.Terminal;
 // a redirected stderr when stdout is still a TTY.
 // CancelKeyPress handlers live on the facade; a single forwarder is attached to the Instance
 // resolved at first subscribe. Process-global Instance assignment rebinds the forwarder to the
-// assigned field, not TestTerminalContext.Current; async-local Use swaps do not move it.
+// assigned field, not the scoped terminal; async-local Use swaps do not move it.
 // Colored widget output re-applies the color prefix after every embedded SGR reset (from
 // BorderColor or styled cells) so the requested colors survive styled segments in a line.
 // CA1054 suppressed for WriteLink/WriteLinkLine: OSC 8 hyperlinks use raw URL strings by design.
@@ -53,17 +55,17 @@ namespace TimeWarp.Terminal;
 /// </code>
 /// </example>
 /// <example>
-/// Test setup:
+/// Redirect calls for the duration of an operation:
 /// <code>
-/// Terminal.Instance = new TestTerminal();
-/// // ... run tests ...
-/// Terminal.Instance = TimeWarpTerminal.Default; // restore
+/// using IDisposable scope = Terminal.Use(terminal);
+/// Terminal.WriteLine("Scoped output");
 /// </code>
 /// </example>
 /// </remarks>
 public static partial class Terminal
 {
-  private static readonly AsyncLocal<FormatProviderBox?> AsyncLocal = new();
+  private static readonly AsyncLocal<Scope?> ScopeAsyncLocal = new();
+  private static readonly AsyncLocal<FormatProviderBox?> FormatProviderAsyncLocal = new();
   private static IFormatProvider? ProcessFormatProvider { get; set; }
   private static readonly Lock Lock = new();
   private static readonly ConsoleCancelEventHandler CancelKeyPressForwarderConsoleCancelEventHandler = OnCancelKeyPress;
@@ -83,16 +85,13 @@ public static partial class Terminal
   /// <value>The current terminal implementation.</value>
   /// <exception cref="ArgumentNullException">Thrown when attempting to set a null value.</exception>
   /// <remarks>
-  /// The getter resolves the async-local <c>TestTerminalContext.Current</c> first, falling
-  /// back to the process-global instance assigned via the setter. This makes
-  /// <c>TestTerminalContext.SetCurrent</c>/<c>Use</c> safe for parallel test execution —
-  /// each async flow sees its own terminal — while direct assignment
-  /// (<c>Terminal.Instance = new TestTerminal()</c>) keeps working for serial tests.
+  /// The getter prefers the innermost <see cref="Use"/> scope in this async flow.
+  /// The setter always assigns the process-wide fallback.
   /// </remarks>
   [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")]
   public static ITerminal Instance
   {
-    get => TestTerminalContext.Current ?? field;
+    get => ScopeAsyncLocal.Value?.Terminal ?? field;
     set
     {
       field = value ?? throw new ArgumentNullException(nameof(value));
@@ -112,47 +111,56 @@ public static partial class Terminal
   /// </value>
   /// <remarks>
   /// Set to <see cref="CultureInfo.InvariantCulture"/> for deterministic output in tests or logs.
-  /// When a <c>TestTerminalContext</c> is active, the setter writes an async-local override so
+  /// When a <see cref="Use"/> scope is active, the setter writes an async-local override so
   /// parallel <c>Use</c> scopes do not race; otherwise the value is process-global. The getter
   /// prefers the async-local override and falls back to the process-global value.
   /// </remarks>
   public static IFormatProvider? FormatProvider
   {
-    get => AsyncLocal.Value is FormatProviderBox formatProviderBox
+    get => FormatProviderAsyncLocal.Value is FormatProviderBox formatProviderBox
       ? formatProviderBox.Provider
       : ProcessFormatProvider;
     set
     {
-      if (TestTerminalContext.HasValue)
+      if (ScopeAsyncLocal.Value is not null)
       {
-        AsyncLocal.Value = new FormatProviderBox { Provider = value };
+        FormatProviderAsyncLocal.Value = new FormatProviderBox { Provider = value };
       }
       else
       {
         ProcessFormatProvider = value;
-        AsyncLocal.Value = null;
       }
     }
   }
 
-  internal static void CaptureFormatProviderOverride(out bool hasOverride, out IFormatProvider? formatProvider)
+  /// <summary>
+  /// Routes static calls to <paramref name="terminal"/> in this async flow.
+  /// Dispose scopes in reverse order to restore the previous terminal and format
+  /// provider. The caller retains ownership of the terminal.
+  /// </summary>
+  /// <exception cref="ArgumentNullException">The terminal is null.</exception>
+  public static IDisposable Use(ITerminal terminal)
   {
-    if (AsyncLocal.Value is FormatProviderBox formatProviderBox)
-    {
-      hasOverride = true;
-      formatProvider = formatProviderBox.Provider;
-      return;
-    }
-
-    hasOverride = false;
-    formatProvider = null;
+    ArgumentNullException.ThrowIfNull(terminal);
+    Scope scope = new(terminal, ScopeAsyncLocal.Value);
+    ScopeAsyncLocal.Value = scope;
+    return scope;
   }
 
-  internal static void RestoreFormatProviderOverride(bool hasOverride, IFormatProvider? formatProvider)
+  private sealed class Scope(ITerminal terminal, Scope? previousScope) : IDisposable
   {
-    AsyncLocal.Value = hasOverride
-      ? new FormatProviderBox { Provider = formatProvider }
-      : null;
+    private readonly FormatProviderBox? PreviousFormatProviderBox = FormatProviderAsyncLocal.Value;
+
+    public ITerminal Terminal { get; } = terminal;
+
+    public void Dispose()
+    {
+      if (ScopeAsyncLocal.Value == this)
+      {
+        ScopeAsyncLocal.Value = previousScope;
+        FormatProviderAsyncLocal.Value = PreviousFormatProviderBox;
+      }
+    }
   }
 
   private static IFormatProvider ActiveFormatProvider => FormatProvider ?? CultureInfo.CurrentCulture;

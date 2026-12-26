@@ -6,7 +6,7 @@ The repository review found the problems below. This task fixes them together.
 
 ## Checklist
 
-- [ ] **RR-core-io-08:** Move the ambient scope from the test double to Terminal (includes an evidence gap).
+- [x] **RR-core-io-08:** Move the ambient scope from the test double to Terminal (includes an evidence gap).
 
 ## What to do
 
