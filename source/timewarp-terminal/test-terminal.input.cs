@@ -170,6 +170,13 @@ public sealed partial class TestTerminal
     => Output.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
 
   /// <summary>
+  /// Gets the error lines as an array.
+  /// </summary>
+  /// <returns>An array of error lines.</returns>
+  public string[] GetErrorLines()
+    => ErrorOutput.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+
+  /// <summary>
   /// Gets the number of keys currently in the queue.
   /// </summary>
   public int KeysInQueue => KeyQueue.Count;
