@@ -16,6 +16,7 @@ Implementing task 095 in the claimed worktree after Layout moved into the main p
 
 The engine still supplied no natural width for nested containers. The canvas mistook negative starting positions for overlap. Correcting positions once per flex line in the engine keeps CalculateBoxes consistent with Render and preserves alignment across different leaf heights. The canvas keeps its overlap check.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T20:49:10Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 6327ebd1-6a47-4daf-94f7-2bf38a6d2250, max-turns 80, artifacts verdict.json — 2026-12-26T20:52:07Z
 
 ## Results
 
@@ -28,3 +29,11 @@ Layout measures nested rows from their children and gaps and columns from their 
 - `dotnet run --file tests/layout-05-nesting.cs` passed both tests.
 - `dotnet run --file tests/rendering-01-width-range.cs` passed all three tests, including 960 end-aligned and reversed renders at widths 1 through 48.
 - `ganda repo audit --fix` passed 46 checks with zero failures. Advisories cover the active task 094 worktree and the unmatched `_Imports.cs` pattern in .editorconfig.
+
+## Learnings
+
+- Misread (review round 1): the Goal restatement for RR-x-02 leaves out that the seeded test "builds tables, panels, and layouts". The added range test therefore renders only single rows of two text items. It misses that a centered or end-aligned column still makes `Render` throw (M1).
+
+## Review
+
+- Round 1: Blocked — open M1, M2, M3
