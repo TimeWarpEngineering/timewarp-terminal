@@ -9,6 +9,12 @@ namespace TimeWarp.Terminal;
 // stop tiling). Pass 1 sets FlexBasis/fixed widths with no measure funcs; pass 2 pins
 // those widths and content heights with FlexGrow/FlexShrink frozen at 0 so leftover
 // rounding space cannot re-allocate. One Config (PointScaleFactor=1) per tree.
+// Pass 1 measures containers bottom-up. Width is the main axis for rows and the
+// cross axis for columns, where only unstretched children need an explicit width.
+// Shift each overflowing flex line to start at the left edge, retaining order and
+// gaps even when widgets have different heights. Excess cells extend to the right.
+// In columns clamp each child independently at the left edge so narrower siblings
+// keep their alignment.
 // Positions from Yoga are parent-relative and are accumulated to root-relative boxes.
 #endregion
 
@@ -34,7 +40,7 @@ internal static class LayoutEngine
     CollectLeaves(root, leafOrder);
 
     Dictionary<LayoutLeaf, Node> pass1Nodes = [];
-    Node pass1RootNode = BuildPass1(root, config, pass1Nodes, isRoot: true);
+    Node pass1RootNode = BuildPass1(root, config, pass1Nodes, out _);
     pass1RootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(width));
     pass1RootNode.CalculateLayout(width, float.NaN, Direction.LTR);
 
@@ -118,36 +124,46 @@ internal static class LayoutEngine
     LayoutContainer layoutContainer,
     Config config,
     Dictionary<LayoutLeaf, Node> leafNodes,
-    bool isRoot)
+    out int naturalWidth)
   {
     Node node = new(config);
     ApplyContainerStyle(node, layoutContainer);
+    bool isRow = layoutContainer.Direction is FlexDirection.Row or FlexDirection.RowReverse;
+    naturalWidth = 0;
 
     int index = 0;
     foreach (LayoutChild layoutChild in layoutContainer.Children)
     {
       Node childNode;
+      int childWidth;
+      int minWidth = 0;
+      int? fixedWidth = null;
       if (layoutChild.Leaf is not null)
       {
         childNode = new(config);
-        ApplyPass1LeafStyle(childNode, layoutChild.Leaf, layoutChild.Flex);
+        minWidth = WidgetMeasure.ResolveMinWidth(layoutChild.Leaf, layoutChild.Flex);
+        fixedWidth = WidgetMeasure.ResolveFixedWidth(layoutChild.Leaf, layoutChild.Flex);
+        childWidth = WidgetMeasure.GetNaturalWidth(layoutChild.Leaf);
         leafNodes[layoutChild.Leaf] = childNode;
       }
       else if (layoutChild.Nested is not null)
       {
-        childNode = BuildPass1(layoutChild.Nested, config, leafNodes, isRoot: false);
-        ApplyItemFlex(childNode, layoutChild.Flex, minWidth: 0, fixedWidth: null, naturalWidth: null, preferGrowBasis: layoutChild.Flex.Grow > 0f);
+        childNode = BuildPass1(layoutChild.Nested, config, leafNodes, out childWidth);
       }
       else
       {
         continue;
       }
 
+      childWidth = Math.Max(minWidth, fixedWidth ?? layoutChild.Flex.Basis ?? childWidth);
+      ApplyItemFlex(childNode, layoutChild.Flex, minWidth, fixedWidth, childWidth, isRow, layoutContainer.AlignItems);
+      naturalWidth = isRow
+        ? naturalWidth + (index == 0 ? 0 : layoutContainer.Gap) + childWidth
+        : Math.Max(naturalWidth, childWidth);
       node.InsertChild(childNode, index);
       index++;
     }
 
-    _ = isRoot;
     return node;
   }
 
@@ -209,21 +225,14 @@ internal static class LayoutEngine
     }
   }
 
-  private static void ApplyPass1LeafStyle(Node node, LayoutLeaf layoutLeaf, FlexItemOptions flexItemOptions)
-  {
-    int minWidth = WidgetMeasure.ResolveMinWidth(layoutLeaf, flexItemOptions);
-    int? fixedWidth = WidgetMeasure.ResolveFixedWidth(layoutLeaf, flexItemOptions);
-    int naturalWidth = WidgetMeasure.GetNaturalWidth(layoutLeaf);
-    ApplyItemFlex(node, flexItemOptions, minWidth, fixedWidth, naturalWidth, preferGrowBasis: flexItemOptions.Grow > 0f);
-  }
-
   private static void ApplyItemFlex(
     Node node,
     FlexItemOptions flexItemOptions,
     int minWidth,
     int? fixedWidth,
-    int? naturalWidth,
-    bool preferGrowBasis)
+    int naturalWidth,
+    bool isRow,
+    Align align)
   {
     node.Style.FlexGrow = flexItemOptions.Grow;
     node.Style.FlexShrink = flexItemOptions.Shrink;
@@ -239,21 +248,27 @@ internal static class LayoutEngine
       return;
     }
 
+    if (!isRow && align != Align.Stretch)
+    {
+      node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(naturalWidth));
+      node.Style.SetMaxDimension(Dimension.Width, StyleSizeLength.Percent(100));
+    }
+
     if (flexItemOptions.Basis.HasValue)
     {
       node.Style.FlexBasis = StyleSizeLength.Points(Math.Max(minWidth, flexItemOptions.Basis.Value));
       return;
     }
 
-    if (preferGrowBasis)
+    if (flexItemOptions.Grow > 0f)
     {
       node.Style.FlexBasis = StyleSizeLength.Points(0);
       return;
     }
 
-    if (naturalWidth.HasValue)
+    if (isRow)
     {
-      node.Style.FlexBasis = StyleSizeLength.Points(Math.Max(minWidth, naturalWidth.Value));
+      node.Style.FlexBasis = StyleSizeLength.Points(naturalWidth);
     }
   }
 
@@ -306,10 +321,23 @@ internal static class LayoutEngine
     }
 
     int childCount = node.GetChildCount();
+    int lineStart = 0;
+    int lineEnd = 0;
     for (int i = 0; i < childCount; i++)
     {
       Node childNode = node.GetChild(i);
-      int childX = absX + ToCell(childNode.Layout.GetPosition(PhysicalEdge.Left));
+      if (i == lineEnd && node.Style.FlexDirection is FlexDirection.Row or FlexDirection.RowReverse)
+      {
+        lineStart = 0;
+        while (lineEnd < childCount && node.GetChild(lineEnd).LineIndex == childNode.LineIndex)
+        {
+          lineStart = Math.Min(lineStart, ToCell(node.GetChild(lineEnd).Layout.GetPosition(PhysicalEdge.Left)));
+          lineEnd++;
+        }
+      }
+
+      int left = ToCell(childNode.Layout.GetPosition(PhysicalEdge.Left));
+      int childX = absX + Math.Max(0, left - lineStart);
       int childY = absY + ToCell(childNode.Layout.GetPosition(PhysicalEdge.Top));
       CollectAbsoluteLeavesCore(childNode, nodeToLeaf, rendered, heights, childX, childY, result);
     }
