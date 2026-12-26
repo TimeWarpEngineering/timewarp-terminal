@@ -13,6 +13,7 @@
 Confirmed the getters pass zero through, the table guard and its four-overload test remain, and the interface remarks still conflate redirection with unavailable dimensions.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T18:17:32Z
 - Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session ac31532b-6f7d-4207-834f-564d3fa31f57, max-turns 80, artifacts verdict.json — 2026-12-26T18:18:52Z
+- Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T18:20:56Z
 
 ## Results
 
