@@ -18,7 +18,7 @@ Measure text as the Design regions say.
 ## Review
 
 - Round 1: Blocked — open M1, M2
-
+- Round 2: Done
 ## Notes
 
 Confirmed the hand-written ranges, zero-width control handling, missing tab expansion and overbroad ANSI Design claim in the claimed tree.
@@ -29,9 +29,12 @@ UnicodeWidth now binary-searches 122 intervals generated from Unicode 16 EastAsi
 
 ### Review disposition
 
-- Round 1 (effort 2, roster general) reviewed 9045a2940de9293c635397230f416359217f9529: no bugs. The reviewer requested fixes for M1 and M2. M3 and M4 (nits) are wontfix. No final disposition yet.
+- Round 1 (effort 2, roster general) reviewed 9045a2940de9293c635397230f416359217f9529: no bugs. The reviewer requested fixes for M1 and M2. M3 and M4 (nits) are wontfix.
 - Fix pass 2 addressed M1 by documenting supported escape sequences and four spaces per tab in the styling guide and correcting the StripAnsiCodes return description. For M2, all 98 tests across the 11 named files passed, including emoji width and wrapping in tables, layouts and panels.
-- Records: `review/review-framework.md` and `review/round-1/`.
+- Round 2 (effort 1, roster general) reviewed 9c83b53bbb82669a8647b73170a490f5e4dcb5e0: M1 and M2 are fixed, with no new findings.
+- Final counts: 0 open, 2 fixed (1 suggestion, 1 nit), 2 wontfix (2 nits).
+- Disposition: accepted-exceptions. M3: a tab in a table header, panel header or rule title still counts as zero cells; the trigger is constructed and the card scopes the fix to SplitLines. M4: the width-table generator is a short Python maintenance script that build, tests and CI do not use.
+- Records: `review/review-framework.md`, `review/round-1/` and `review/round-2/`.
 
 ### How to validate
 
