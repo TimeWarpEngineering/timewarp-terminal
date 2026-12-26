@@ -204,7 +204,23 @@ public sealed partial class Table
     Config config = new() { PointScaleFactor = 1.0f };
     int[] widths = RunFlexPass(config, containerWidth, basis, minimum, maximum, grow, shrink);
 
-    if (columnWidthPass == ColumnWidthPass.Fit && Sum(widths) <= containerWidth)
+    int spare = containerWidth - Sum(widths);
+    if (spare > 0)
+    {
+      // The fallback passes turn off flex growth to shrink below floors. A short
+      // result can still give cells back to the original Grow columns.
+      if (columnWidthPass != ColumnWidthPass.Fit)
+      {
+        for (int slot = 0; slot < slotCount; slot++)
+        {
+          grow[slot] = ColumnsList[visible[slot].Index].Grow ? 1f : 0f;
+        }
+      }
+
+      DistributeToGrowingColumns(widths, grow, maximum, spare);
+    }
+
+    if (columnWidthPass == ColumnWidthPass.Fit && spare >= 0)
     {
       PlaceRemainderLeft(widths, basis, minimum, grow, maximum);
     }

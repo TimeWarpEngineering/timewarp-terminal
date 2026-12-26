@@ -84,6 +84,27 @@ namespace TimeWarp.Terminal.Tests.Rendering
       await Task.CompletedTask;
     }
 
+    public static async Task Should_fill_the_row_when_two_columns_have_caps()
+    {
+      foreach (bool grow in new[] { true, false })
+      {
+        Table table = new TableBuilder()
+          .Border(BorderStyle.Square)
+          .HideHeaders()
+          .AddColumn(new TableColumn("A") { Grow = grow, MaxWidth = 29 })
+          .AddColumn(new TableColumn("B") { Grow = grow, MaxWidth = 43 })
+          .AddColumn(new TableColumn("C") { Grow = grow })
+          .AddRow("a", "b", "c")
+          .Build();
+        table.Expand = !grow;
+
+        string[] lines = table.Render(100);
+        lines[1].ShouldBe($"│ {"a".PadRight(29)} │ {"b".PadRight(31)} │ {"c".PadRight(30)} │", $"Grow = {grow}");
+      }
+
+      await Task.CompletedTask;
+    }
+
     public static async Task Should_fit_columns_and_measure_only_visible_content()
     {
       long seed = 68;
@@ -101,6 +122,9 @@ namespace TimeWarp.Terminal.Tests.Rendering
         string[] cells = new string[1 + Next(6)];
         int visible = 0;
         bool canDrop = false;
+        bool anyGrow = false;
+        bool uncappedGrow = false;
+        bool anyUncapped = false;
         int content = 0;
         for (int index = 0; index < cells.Length; index++)
         {
@@ -120,6 +144,9 @@ namespace TimeWarp.Terminal.Tests.Rendering
           if (natural > 0)
           {
             canDrop |= tableColumn.DropPriority.HasValue;
+            anyGrow |= tableColumn.Grow;
+            uncappedGrow |= tableColumn.Grow && cap is null;
+            anyUncapped |= cap is null;
             visible++;
             content += natural;
           }
@@ -129,6 +156,7 @@ namespace TimeWarp.Terminal.Tests.Rendering
         table.ShowHeaders = headers;
         table.Border = bordered ? BorderStyle.Square : BorderStyle.None;
         table.Expand = Next(2) == 1;
+        bool fillsRow = anyGrow ? uncappedGrow : table.Expand && bordered && anyUncapped;
         int overhead = bordered ? 3 * visible + 1 : 2 * (visible - 1);
         string[] naturalLines = table.RenderNatural();
         int expectedLines = bordered ? 3 : 1;
@@ -155,6 +183,11 @@ namespace TimeWarp.Terminal.Tests.Rendering
           if (bordered && !canDrop && lines.Length > 0)
           {
             lines[0].Count(character => character == '┬').ShouldBe(visible - 1, label);
+          }
+
+          if (!canDrop && fillsRow && width >= content + overhead)
+          {
+            AnsiStringUtils.GetVisibleLength(lines[0]).ShouldBe(width, label);
           }
 
           foreach (string line in lines)

@@ -26,6 +26,28 @@ public sealed partial class Table
     return sum;
   }
 
+  // Multiple caps can leave a Flexbox row short. Share the gap from left to right.
+  private static void DistributeToGrowingColumns(int[] widths, float[] grow, int?[] maximum, int spare)
+  {
+    while (spare > 0)
+    {
+      int before = spare;
+      for (int slot = 0; slot < widths.Length && spare > 0; slot++)
+      {
+        if (grow[slot] > 0f && (maximum[slot] is not int cap || widths[slot] < cap))
+        {
+          widths[slot]++;
+          spare--;
+        }
+      }
+
+      if (spare == before)
+      {
+        break;
+      }
+    }
+  }
+
   // Equal flex-grow shares are basis plus an even split. Extra cells go to the left columns.
   // The split yields when a column would fall under its minimum.
   private static void PlaceRemainderLeft(
