@@ -6,6 +6,7 @@
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T22:52:58Z
 - Reviewer: Grok (grok, model Grok 4.7), review oracle, effort 1, roster general, round 1 (2026-12-27)
 - Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a2b48f-526b-7020-8acc-690cd4f4840e, max-turns 80, artifacts verdict.json — 2026-12-26T22:58:38Z
+- Reviewer: Grok (grok, model Grok 4.7), review oracle, effort 1, roster general, round 2 (2026-12-27)
 - Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T23:01:25Z
 - Conflict: ci found origin/master (b679bdc62) conflicting in source/timewarp-terminal/widgets/table-widget.widths.cs; implement merges that commit and resolves (try 1 of 2) — 2026-12-26T22:59:06Z
 
@@ -37,8 +38,11 @@ A long value can now wrap without hiding optional columns when a growing text co
 
 ### Review disposition
 
-Round 1, effort 1, roster general. Counts: bug 0 open / 0 fixed / 0 wontfix, suggestion 0, nit 0. No findings. Disposition: clean. No wontfix and no escalation. The implementer restatement matches the task. The host renders `review/round-1/` and `review/disposition.md` from the review answer. Framework: `review/review-framework.md`.
+Round 1, effort 1, roster general, commit ee3057003dd44b9b5c97cdeaee6c595dca6397ac. Counts: bug 0 open / 0 fixed / 0 wontfix, suggestion 0, nit 0. No findings. Disposition: clean.
+
+Round 2, effort 1, roster general, commit dac000230c1e72edfc1817a54bdf0cba9b4cc61b. Scope is the delta since ee30570: the merge of origin/master at b679bdc and the resolution in cbac8b6. Counts: bug 0 open / 0 fixed / 0 wontfix, suggestion 0, nit 0. No findings. Disposition: clean. No wontfix and no escalation. The implementer restatement matches the task, so there is no misread. `Table.NaturalWidth` and `RenderNatural` still use full column widths. Only the drop check counts a wrapping text column that states `MinWidth` at `TextFloor`. `MinWidth` and `RenderExact` match the merged master. The recorded build, `tests/table-widget-08-shrink-drop.cs` (12), `tests/table-widget-09-natural-width.cs` (6), `tests/table-widget-10-column-roles.cs` (11), `tests/table-widget-11-word-wrap.cs` (9), `tests/rendering-01-width-range.cs` (10), and the audit cover that resolution. Review gates were not re-run. The host renders `review/round-2/` from the review answer. Framework: `review/review-framework.md`.
 
 ## Review
 
 - Round 1: Done
+- Round 2: Done
