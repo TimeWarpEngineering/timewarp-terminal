@@ -10,7 +10,7 @@ The repository review found the problems below. This task fixes them together.
 
 ## Checklist
 
-- [ ] **RR-docs-samples-02:** Documentation drift: the skill describes the table as it was before 2.0.0-beta.5.
+- [x] **RR-docs-samples-02:** Documentation drift: the skill describes the table as it was before 2.0.0-beta.5.
 
 ## What to do
 
