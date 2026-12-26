@@ -14,10 +14,10 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
 {
 
   [TestTag("Terminal")]
-  public class TerminalStaticColorTests
+  public class TerminalStaticColorStateTests
   {
     [ModuleInitializer]
-    internal static void Register() => RegisterTests<TerminalStaticColorTests>();
+    internal static void Register() => RegisterTests<TerminalStaticColorStateTests>();
 
     // ========== Color State Tests (ITerminal - task 020-006) ==========
 

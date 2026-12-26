@@ -14,7 +14,7 @@ The repository review found the problems below. This task fixes them together.
 
 ## Checklist
 
-- [ ] **RR-delivery-05:** Tests take 69% of the CI pipeline because each file starts its own process.
+- [x] **RR-delivery-05:** Tests take 69% of the CI pipeline because each file starts its own process.
 
 ## What to do
 
