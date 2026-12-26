@@ -28,7 +28,8 @@ TestTerminal.ReadLine now consumes queued keys through Enter and completes a par
 - Round 1, effort 2, roster `general`, reviewed at e74a507. Outcome: `accepted-exceptions`. 0 open, 0 fixed, 2 nits `wontfix`.
 - M1 (nit, `wontfix`, constructed trigger): `ReadLine` appends the character of every queued key. The .NET 11 Unix reader deletes on Backspace, skips keys with no character such as arrows, and ends input on Ctrl+D. No org test queues those keys and then calls `ReadLine`.
 - M2 (nit, `wontfix`): the readme example and the `QueueKey` summary mention only `ReadKey` for queued keys. The text is incomplete, not wrong.
-- The review framework and round 1 record are under `review/`.
+- Round 2, effort 1, roster `general`, reviewed the CI fix delta at bd5957a. Outcome: `accepted-exceptions`. 0 open, no new findings. M1 and M2 stay `wontfix` for the reasons above.
+- The review framework and the round records are under `review/`.
 
 ### How to validate
 
@@ -50,3 +51,4 @@ TestTerminal.ReadLine now consumes queued keys through Enter and completes a par
 ## Review
 
 - Round 1: Done
+- Round 2: Done
