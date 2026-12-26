@@ -2,6 +2,7 @@
 
 - Implementation by Codex in the task 088 claim (2026-12-27).
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T19:50:52Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 3dcf73b3-bda6-46af-955e-37866d31e98d, max-turns 200, artifacts verdict.json — 2026-12-26T19:52:13Z
 
 ## Goal (implementer restatement)
 
@@ -14,6 +15,10 @@ Correct the readme, skill, samples, and old notes.
 - RR-docs-samples-06: Delete the dependents table and the beta.1 notes. If the release skill covers updating consumers, delete the page.
 - Check that each place still looks as described before changing it.
 - Change only what this card names. Stop before a release.
+
+## Review
+
+- Round 1: Done
 
 ## Notes
 
@@ -34,3 +39,10 @@ The README now describes the 2.x target and shows scripted input with a single T
 - `dotnet run --file samples/rule-widget.cs` passed.
 - `git diff --check` passed. Searching the README, skill and samples found no stale version, Builder-only claim, zero-width claim or obsolete issue links.
 - `ganda repo audit --fix` passed with 47 checks, zero failures and one nonblocking written-paths warning for the existing `[_Imports.cs]` pattern in `.editorconfig` line 11.
+
+### Review disposition
+
+- Round 1, effort 3, roster: general (claude-opus-5-6, 2026-12-27). Reviewed commit 836b5e6.
+- Findings: 0 bug, 0 suggestion, 0 nit. Disposition: clean.
+- The goal restatement matches the task. No misread.
+- Files: `review/review-framework.md` and `review/round-1/`.
