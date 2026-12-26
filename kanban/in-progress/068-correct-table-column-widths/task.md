@@ -10,11 +10,11 @@ The repository review found the problems below. This task fixes them together.
 
 ## Checklist
 
-- [ ] **RR-widgets-01:** Capped Grow column hands spare cells to columns that must not grow.
-- [ ] **RR-widgets-02:** Hidden headers still set the column widths.
-- [ ] **RR-widgets-05:** Empty column is not drawn but still costs three cells (constructed trigger).
-- [ ] **RR-widgets-08:** Two of the width-solver steps do nothing.
-- [ ] **RR-x-02:** No test checks the basic rendering rules over a range of widths.
+- [x] **RR-widgets-01:** Capped Grow column hands spare cells to columns that must not grow.
+- [x] **RR-widgets-02:** Hidden headers still set the column widths.
+- [x] **RR-widgets-05:** Empty column is not drawn but still costs three cells (constructed trigger).
+- [x] **RR-widgets-08:** Two of the width-solver steps do nothing.
+- [x] **RR-x-02:** No test checks the basic rendering rules over a range of widths.
 
 ## What to do
 

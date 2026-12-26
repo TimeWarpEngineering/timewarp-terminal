@@ -5,8 +5,8 @@
 #endregion
 
 #region Design
-// Flexbox shares free space in fractional cells. Spare cells and the extra
-// share of an even split go to the left columns. The split yields when it
+// Flexbox shares free space in fractional cells. Extra cells
+// from an even split go to the left columns. The split yields when it
 // would put a column under its minimum. A row that is still over the terminal
 // loses cells from the widest column and stops at one cell.
 #endregion
@@ -24,32 +24,6 @@ public sealed partial class Table
     }
 
     return sum;
-  }
-
-  // Places leftover cells after Flexbox rounding. Stops at MaxWidth.
-  private static void AddSpareCells(int[] widths, int?[] maximum, int spare)
-  {
-    int guard = spare * widths.Length + 1;
-    while (spare > 0 && guard-- > 0)
-    {
-      bool added = false;
-      for (int slot = 0; slot < widths.Length && spare > 0; slot++)
-      {
-        if (maximum[slot] is int maxWidth && widths[slot] >= maxWidth)
-        {
-          continue;
-        }
-
-        widths[slot]++;
-        spare--;
-        added = true;
-      }
-
-      if (!added)
-      {
-        break;
-      }
-    }
   }
 
   // Equal flex-grow shares are basis plus an even split. Extra cells go to the left columns.

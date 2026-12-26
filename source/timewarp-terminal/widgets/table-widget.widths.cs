@@ -18,7 +18,7 @@ namespace TimeWarp.Terminal;
 // those columns stay at one cell and only the shrinkable columns narrow below their
 // floors. Dropping removes the highest DropPriority first, rightmost on a tie, and
 // always leaves one column. The table renders no lines when the chrome, or one cell
-// per column, does not fit. PointScaleFactor is 1 and a second pass pins the widths.
+// per column, does not fit. PointScaleFactor is 1.
 // Core does not reference TimeWarp.Terminal.Layout.
 #endregion
 
@@ -31,73 +31,59 @@ public sealed partial class Table
     DropFloors
   }
 
-  private (int[] Widths, bool AnyVisible) CalculateColumnWidths(int terminalWidth)
-  {
-    int[] naturalWidths = MeasureNaturalWidths();
-    List<int> visible = SelectVisibleColumns(naturalWidths, terminalWidth);
-    int[] widths = new int[ColumnsList.Count];
-    if (visible.Count == 0)
-    {
-      return (widths, false);
-    }
+  private readonly record struct VisibleColumn(int Index, int Width);
 
+  private List<VisibleColumn> CalculateColumnWidths(int terminalWidth)
+  {
+    List<VisibleColumn> visible = SelectVisibleColumns(terminalWidth);
     int overhead = ColumnOverhead(visible.Count);
     int containerWidth = terminalWidth - overhead;
     // Chrome alone, or one cell per remaining column, does not fit.
-    if (containerWidth < visible.Count)
+    if (visible.Count == 0 || containerWidth < visible.Count)
     {
-      return (widths, false);
+      return [];
     }
 
-    int[] flexWidths = LayoutVisibleColumns(visible, naturalWidths, containerWidth, ColumnWidthPass.Fit);
+    int[] flexWidths = LayoutVisibleColumns(visible, containerWidth, ColumnWidthPass.Fit);
     if (Sum(flexWidths) > containerWidth)
     {
-      flexWidths = LayoutVisibleColumns(visible, naturalWidths, containerWidth, ColumnWidthPass.HoldFloors);
+      flexWidths = LayoutVisibleColumns(visible, containerWidth, ColumnWidthPass.HoldFloors);
     }
 
     if (Sum(flexWidths) > containerWidth)
     {
-      flexWidths = LayoutVisibleColumns(visible, naturalWidths, containerWidth, ColumnWidthPass.DropFloors);
+      flexWidths = LayoutVisibleColumns(visible, containerWidth, ColumnWidthPass.DropFloors);
     }
 
     int excess = Sum(flexWidths) - containerWidth;
     if (excess > 0 && !TrimToContainer(flexWidths, excess))
     {
-      return (widths, false);
+      return [];
     }
 
     for (int slot = 0; slot < visible.Count; slot++)
     {
-      widths[visible[slot]] = flexWidths[slot];
+      visible[slot] = visible[slot] with { Width = flexWidths[slot] };
     }
 
-    return (widths, true);
+    return visible;
   }
 
   /// <summary>
-  /// Measures the table's natural row width: every column at its natural width plus the border,
+  /// Measures the table's natural row width: every visible column at its natural width plus the border,
   /// padding, and separator overhead. The single measurement shared with TimeWarp.Terminal.Layout.
   /// </summary>
-  /// <returns>The natural width in terminal columns, or 0 when the table has no columns.</returns>
-  internal int MeasureNaturalWidth()
-  {
-    if (ColumnsList.Count == 0)
-    {
-      return 0;
-    }
+  /// <returns>The natural width in terminal columns, or 0 when the table has no visible columns.</returns>
+  internal int MeasureNaturalWidth() => NaturalRowWidth(SelectVisibleColumns());
 
-    int[] widths = MeasureNaturalWidths();
-    return ColumnOverhead(widths.Length) + Sum(widths);
-  }
-
-  // Each cell counts its widest explicit line; the header is one line.
-  private int[] MeasureNaturalWidths()
+  // Each cell counts its widest explicit line. Only visible headers contribute.
+  private List<VisibleColumn> SelectVisibleColumns(int? terminalWidth = null)
   {
-    int[] widths = new int[ColumnsList.Count];
+    List<VisibleColumn> visible = [];
     for (int i = 0; i < ColumnsList.Count; i++)
     {
       TableColumn tableColumn = ColumnsList[i];
-      int maxWidth = AnsiStringUtils.GetVisibleLength(HeaderText(tableColumn));
+      int maxWidth = ShowHeaders ? AnsiStringUtils.GetVisibleLength(HeaderText(tableColumn)) : 0;
       foreach (string[] row in RowsList)
       {
         if (i < row.Length && row[i] is not null)
@@ -114,21 +100,13 @@ public sealed partial class Table
         maxWidth = Math.Min(maxWidth, columnMax);
       }
 
-      widths[i] = Math.Max(0, maxWidth);
+      if (maxWidth > 0)
+      {
+        visible.Add(new VisibleColumn(i, maxWidth));
+      }
     }
 
-    return widths;
-  }
-
-  private List<int> SelectVisibleColumns(int[] naturalWidths, int terminalWidth)
-  {
-    List<int> visible = [];
-    for (int i = 0; i < naturalWidths.Length; i++)
-    {
-      visible.Add(i);
-    }
-
-    while (visible.Count > 1 && NaturalRowWidth(visible, naturalWidths) > terminalWidth)
+    while (terminalWidth is int limit && visible.Count > 1 && NaturalRowWidth(visible) > limit)
     {
       int dropSlot = ChooseDropSlot(visible);
       if (dropSlot < 0)
@@ -142,26 +120,26 @@ public sealed partial class Table
     return visible;
   }
 
-  private int NaturalRowWidth(List<int> visible, int[] naturalWidths)
+  private int NaturalRowWidth(List<VisibleColumn> visible)
   {
     int width = ColumnOverhead(visible.Count);
     for (int slot = 0; slot < visible.Count; slot++)
     {
-      width += naturalWidths[visible[slot]];
+      width += visible[slot].Width;
     }
 
     return width;
   }
 
   // Highest DropPriority, and the rightmost column when the values tie.
-  private int ChooseDropSlot(List<int> visible)
+  private int ChooseDropSlot(List<VisibleColumn> visible)
   {
     int dropSlot = -1;
     int bestPriority = 0;
     bool found = false;
     for (int slot = 0; slot < visible.Count; slot++)
     {
-      int? priority = ColumnsList[visible[slot]].DropPriority;
+      int? priority = ColumnsList[visible[slot].Index].DropPriority;
       if (priority is null)
       {
         continue;
@@ -193,8 +171,7 @@ public sealed partial class Table
   }
 
   private int[] LayoutVisibleColumns(
-    List<int> visible,
-    int[] naturalWidths,
+    List<VisibleColumn> visible,
     int containerWidth,
     ColumnWidthPass columnWidthPass)
   {
@@ -207,7 +184,7 @@ public sealed partial class Table
     bool anyGrowColumn = false;
     for (int slot = 0; slot < slotCount; slot++)
     {
-      if (ColumnsList[visible[slot]].Grow)
+      if (ColumnsList[visible[slot].Index].Grow)
       {
         anyGrowColumn = true;
         break;
@@ -217,38 +194,15 @@ public sealed partial class Table
     bool expand = columnWidthPass == ColumnWidthPass.Fit && Expand && !anyGrowColumn && Border != BorderStyle.None;
     for (int slot = 0; slot < slotCount; slot++)
     {
-      TableColumn tableColumn = ColumnsList[visible[slot]];
-      int natural = naturalWidths[visible[slot]];
+      TableColumn tableColumn = ColumnsList[visible[slot].Index];
+      int natural = visible[slot].Width;
       maximum[slot] = tableColumn.MaxWidth is int maxWidth && maxWidth >= 0 ? maxWidth : null;
       bool expands = expand && (maximum[slot] is not int cap || natural < cap);
       AssignSlot(tableColumn, natural, expands, columnWidthPass, slot, basis, minimum, grow, shrink);
     }
 
     Config config = new() { PointScaleFactor = 1.0f };
-    int[] flexWidths = RunFlexPass(
-      config,
-      containerWidth,
-      basis,
-      minimum,
-      maximum,
-      grow,
-      shrink,
-      pinned: null);
-    int[] widths = RunFlexPass(
-      config,
-      containerWidth,
-      basis,
-      minimum,
-      maximum,
-      grow,
-      shrink,
-      pinned: flexWidths);
-
-    int sum = Sum(widths);
-    if (columnWidthPass == ColumnWidthPass.Fit && sum < containerWidth && Array.Exists(grow, value => value > 0f))
-    {
-      AddSpareCells(widths, maximum, containerWidth - sum);
-    }
+    int[] widths = RunFlexPass(config, containerWidth, basis, minimum, maximum, grow, shrink);
 
     if (columnWidthPass == ColumnWidthPass.Fit && Sum(widths) <= containerWidth)
     {
@@ -349,12 +303,8 @@ public sealed partial class Table
   private static int ShrinkFloor(TableColumn tableColumn, int natural)
   {
     int floor = tableColumn.MinWidth ?? DefaultMinColumnWidth;
-    if (floor < 0)
-    {
-      floor = 0;
-    }
-
-    return Math.Min(natural, floor);
+    // A selected column needs at least one cell, even with an explicit zero minimum.
+    return Math.Clamp(floor, 1, natural);
   }
 
   private static int[] RunFlexPass(
@@ -364,8 +314,7 @@ public sealed partial class Table
     int[] minimum,
     int?[] maximum,
     float[] grow,
-    float[] shrink,
-    int[]? pinned)
+    float[] shrink)
   {
     Node rowNode = new(config);
     rowNode.Style.FlexDirection = FlexDirection.Row;
@@ -376,22 +325,13 @@ public sealed partial class Table
     for (int slot = 0; slot < slotCount; slot++)
     {
       Node itemNode = new(config);
-      if (pinned is not null)
+      itemNode.Style.FlexGrow = grow[slot];
+      itemNode.Style.FlexShrink = shrink[slot];
+      itemNode.Style.FlexBasis = StyleSizeLength.Points(basis[slot]);
+      itemNode.Style.SetMinDimension(Dimension.Width, StyleSizeLength.Points(minimum[slot]));
+      if (maximum[slot] is int maxWidth)
       {
-        itemNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(pinned[slot]));
-        itemNode.Style.FlexGrow = 0f;
-        itemNode.Style.FlexShrink = 0f;
-      }
-      else
-      {
-        itemNode.Style.FlexGrow = grow[slot];
-        itemNode.Style.FlexShrink = shrink[slot];
-        itemNode.Style.FlexBasis = StyleSizeLength.Points(basis[slot]);
-        itemNode.Style.SetMinDimension(Dimension.Width, StyleSizeLength.Points(minimum[slot]));
-        if (maximum[slot] is int maxWidth)
-        {
-          itemNode.Style.SetMaxDimension(Dimension.Width, StyleSizeLength.Points(maxWidth));
-        }
+        itemNode.Style.SetMaxDimension(Dimension.Width, StyleSizeLength.Points(maxWidth));
       }
 
       rowNode.InsertChild(itemNode, slot);
