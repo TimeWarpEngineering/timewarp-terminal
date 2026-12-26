@@ -22,6 +22,11 @@
 
 2026-12-27 — Task 097 in the claimed worktree.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T22:40:05Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 068fd9b2-7d7d-434c-8beb-65318aa049d9, max-turns 120, artifacts verdict.json — 2026-12-26T22:42:54Z
+
+## Review
+
+- Round 1: Blocked — open M1, M2
 
 ## Notes
 
