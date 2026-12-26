@@ -23,12 +23,13 @@ TimeWarpTerminal now substitutes 80 columns or 24 rows when the console reports 
 
 - Smoke — Run both files below with TERM unset.
 - Expect — Zero and negative dimensions use the corresponding fallback. Positive dimensions including 1 survive unchanged. All four WriteTable overloads match explicit rendering at 40, 80 and 120 columns.
-- `./bin/dev build` passed with zero warnings and errors on both the implementation and M1 fix passes.
+- `./bin/dev build` passed with zero warnings and errors on the implementation, M1 fix and resumed passes.
 - `env -u TERM dotnet run --file tests/terminal-window-buffer-geometry.cs` passed 10/10 after correcting TWA0023 identifier names.
-- `env -u TERM dotnet run --file tests/table-widget-10-column-roles.cs` passed 10/10 on both passes.
-- `ganda repo audit --fix` passed 46 checks with zero failures and two notices covering the live task 068 kitchen and two unmatched written paths. The M1 pass had 47 checks pass, zero failures and one warning for two unmatched written paths.
+- `env -u TERM dotnet run --file tests/table-widget-10-column-roles.cs` passed 10/10 on all three passes.
+- `ganda repo audit --fix` passed 46 checks with zero failures and two notices covering the live task 068 kitchen and two unmatched written paths. The M1 and resumed passes each had 47 checks pass, zero failures and one warning for two unmatched written paths.
 
 ## Review
 
 - Round 1: Blocked — open M1
 - M1 addressed by removing the obsolete WriteTable fallback paragraph from readme.md. The interface remarks document the fallback.
+- On resume, confirmed that the remote task branch contains c09ca84 and the obsolete paragraph is absent. The repository visibility query now returns isPrivate=false.
