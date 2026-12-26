@@ -32,7 +32,7 @@ RR-widgets-01 says “while one can, the Flexbox row already fills the container
 
 - M1 fixed. The first Fit-only correction passed the cap example but left seed 68 sample 13 at 49 cells for width 51. When a fallback pass leaves space, restore Grow eligibility after shrinking.
 - M2 addressed. Ran the five named table suites and all ten layout files individually. The walk reserves the full suite for CI and this dev CLI has no test files parameter.
-
+- Round 2: Done
 ## Notes
 
 Confirmed all five findings against the claimed sources and the existing wrapping sweep in tests/rendering-01-width-range.cs.
@@ -67,3 +67,12 @@ Table measurement and rendering now share the same visible columns. Hidden heade
 - `dotnet run --file tests/table-widget-12-max-lines.cs` passed (8 tests).
 - `dotnet run --file tests/layout-10-widgets.cs` passed (1 test).
 - `ganda repo audit --fix` passed 47 checks with zero failures. The advisory concerns the unmatched `[_Imports.cs]` pattern in .editorconfig line 11.
+
+### Review disposition
+
+- Outcome: accepted-exceptions. Two rounds, roster general, effort 2 then 3. No open findings.
+- Final counts: bug 1 fixed, suggestion 1 fixed, nit 1 wontfix.
+- M1 fixed: growing columns below their caps now receive the spare cells.
+- M2 fixed: the table suites and the layout widget test are recorded above.
+- M3 wontfix (constructed trigger, already present in 2.0.0-beta.10): a table with no column able to grow can render short of the window while its cells are truncated.
+- Records: `review/review-framework.md`, `review/round-1/merged.md`, `review/round-2/merged.md`.
