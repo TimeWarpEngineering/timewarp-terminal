@@ -15,6 +15,7 @@
 ## Session
 
 2026-12-27, task 078. Checked the post-071 tree. Layout now shares the core assembly. The explicit overload retention instruction in What to do supersedes the earlier review suggestion to delete them.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T22:11:06Z
 
 ## Notes
 
