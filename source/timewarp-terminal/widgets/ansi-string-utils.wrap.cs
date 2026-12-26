@@ -8,7 +8,8 @@ namespace TimeWarp.Terminal;
 
 #region Design
 // Same type as ansi-string-utils.cs. Wrap reads the private ANSI regex and hyperlink closer.
-// SplitLines is the one place that turns explicit newlines into lines. It normalizes \r\n and
+// SplitLines expands each tab to four spaces so width is independent of terminal tab stops.
+// It is the one place that turns explicit newlines into lines. It normalizes \r\n and
 // \r to \n and makes each line self-contained: SGR and OSC 8 state still open at a line end is
 // closed there and replayed at the start of the next line, so a style never reaches the padding
 // or border that follows. WrapLines is SplitLines followed by WrapText on each line. Table, Panel,
@@ -123,7 +124,7 @@ public static partial class AnsiStringUtils
   /// <remarks>
   /// SGR styling or an OSC 8 hyperlink still active at the end of a line is closed there and
   /// opened again at the start of the next line, so each line can be padded or bordered on its own.
-  /// Lines with no active style are returned unchanged.
+  /// Each tab expands to four spaces.
   /// </remarks>
   /// <example>
   /// <code>
@@ -139,6 +140,7 @@ public static partial class AnsiStringUtils
     }
 
     string[] rawLines = text
+      .Replace("\t", "    ", StringComparison.Ordinal)
       .Replace("\r\n", "\n", StringComparison.Ordinal)
       .Replace('\r', '\n')
       .Split('\n');

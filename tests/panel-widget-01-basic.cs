@@ -20,6 +20,17 @@ namespace TimeWarp.Terminal.Tests.Core.PanelWidget
     [ModuleInitializer]
     internal static void Register() => RegisterTests<PanelWidgetBasicTests>();
 
+    public static async Task Should_align_borders_around_tabbed_content()
+    {
+      string[] lines = new PanelBuilder().Content("a\tb").Build().Render(20);
+
+      lines[1].ShouldContain("a    b");
+      TimeWarp.Terminal.AnsiStringUtils.GetVisibleLength(lines[1])
+        .ShouldBe(TimeWarp.Terminal.AnsiStringUtils.GetVisibleLength(lines[0]));
+
+      await Task.CompletedTask;
+    }
+
     public static async Task Should_render_simple_panel_with_content()
     {
       // Arrange

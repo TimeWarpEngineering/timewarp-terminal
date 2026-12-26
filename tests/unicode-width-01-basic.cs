@@ -22,6 +22,23 @@ namespace TimeWarp.Terminal.Tests.Core.UnicodeWidthTests
     [ModuleInitializer]
     internal static void Register() => RegisterTests<UnicodeWidthBasicTests>();
 
+    public static async Task Should_follow_unicode_16_width_boundaries_and_emoji_presentation()
+    {
+      UnicodeWidth.GetRuneWidth(new Rune(0x262F)).ShouldBe(1);
+      UnicodeWidth.GetRuneWidth(new Rune(0x2630)).ShouldBe(2);
+      UnicodeWidth.GetRuneWidth(new Rune(0x2637)).ShouldBe(2);
+      UnicodeWidth.GetRuneWidth(new Rune(0x2638)).ShouldBe(1);
+      UnicodeWidth.GetRuneWidth(new Rune(0x4DC0)).ShouldBe(2);
+      UnicodeWidth.GetRuneWidth(new Rune(0x18D00)).ShouldBe(2);
+      UnicodeWidth.GetRuneWidth(new Rune(0x2EBF0)).ShouldBe(2);
+      UnicodeWidth.GetRuneWidth(new Rune(0x1F1E6)).ShouldBe(2);
+      UnicodeWidth.GetRuneWidth(new Rune(0x3099)).ShouldBe(0); // Wide combining mark
+      UnicodeWidth.GetTextWidth("\U0001F6E0").ShouldBe(1);
+      UnicodeWidth.GetTextWidth("\U0001F6E0\uFE0F").ShouldBe(2);
+
+      await Task.CompletedTask;
+    }
+
     public static async Task Should_return_width_1_for_ascii_characters()
     {
       UnicodeWidth.GetTextWidth("Hello").ShouldBe(5);

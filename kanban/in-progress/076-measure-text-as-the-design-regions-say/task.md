@@ -6,9 +6,9 @@ The repository review found the problems below. This task fixes them together.
 
 ## Checklist
 
-- [ ] **RR-ansi-text-03:** Width table does not match the Unicode 16 rule it states (constructed trigger).
-- [ ] **RR-ansi-text-04:** A tab counts as zero cells (constructed trigger).
-- [ ] **RR-ansi-text-05:** Some escape sequences are counted as visible text (constructed trigger).
+- [x] **RR-ansi-text-03:** Width table does not match the Unicode 16 rule it states (constructed trigger).
+- [x] **RR-ansi-text-04:** A tab counts as zero cells (constructed trigger).
+- [x] **RR-ansi-text-05:** Some escape sequences are counted as visible text (constructed trigger).
 
 ## What to do
 
