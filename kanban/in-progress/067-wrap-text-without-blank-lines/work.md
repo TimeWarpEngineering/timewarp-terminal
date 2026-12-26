@@ -23,7 +23,7 @@
 ## Review
 
 - Round 1: Blocked — open M1, M2
-
+- Round 2: Done
 ## Notes
 
 The tokenizer includes a trailing whitespace character in each word. Both trims use the default whitespace set and the grapheme loop can put the separator on its own line. The cited table tests check individual examples and width ranges without a shared blank-line check.
@@ -57,6 +57,10 @@ Wrapping keeps an exact-fit word on its line and drops a separator that would ov
 
 ### Review
 
-- Round 1 (effort 2, general reviewer, head d1d2b48): disposition pending a fix pass.
-- Open: M1 (suggestion, two comments no longer match the wrap rule) and M2 (suggestion, no recorded run of the existing table, panel, layout and split-lines tests).
+- Disposition: accepted-exceptions after 2 rounds, 0 open. Suggestions: 2 fixed. Nits: 2 won't fix.
+- Round 1 (effort 2, general reviewer, head d1d2b48): M1 and M2 open, M3 won't fix.
+- Round 2 (effort 1, general reviewer, head 6627974): M1 and M2 fixed, M4 added as won't fix.
+- Fixed: M1 (suggestion, two comments no longer matched the wrap rule) and M2 (suggestion, no recorded run of the existing table, panel, layout and split-lines tests).
 - Won't fix: M3 (nit, constructed trigger). Indented text whose first word does not fit beside the indent still gives a whitespace-only first line, as it did before this change.
+- Won't fix: M4 (nit, constructed trigger). A two-cell ideographic space (U+3000) that overflows by one cell is dropped, and a one-cell next word then joins the same line: `abcd`, U+3000, `e` at width 5 gives `abcde`. This change introduced it. No TimeWarp code was found that wraps such text.
+- Files: `review/review-framework.md`, `review/round-1/merged.md`, `review/round-2/merged.md`.
