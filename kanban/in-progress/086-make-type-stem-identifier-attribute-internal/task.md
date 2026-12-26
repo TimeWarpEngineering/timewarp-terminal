@@ -6,7 +6,7 @@ The repository review found the problems below. This task fixes them together.
 
 ## Checklist
 
-- [ ] **RR-core-io-13:** TypeStemIdentifierAttribute should be internal.
+- [x] **RR-core-io-13:** TypeStemIdentifierAttribute should be internal.
 
 ## What to do
 
