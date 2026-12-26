@@ -2,6 +2,7 @@
 
 2026-12-27 · Task 068 · implementer-codex
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T18:09:24Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session bf427d94-3ba8-4669-be6b-fe7f30a9f74c, max-turns 120, artifacts verdict.json — 2026-12-26T18:13:10Z
 
 ## Goal (implementer restatement)
 
@@ -13,6 +14,10 @@
 - Delete `TrimToContainer` only if a sweep over widths and column flags shows it is never entered.
 - RR-x-02. Add the column and natural-width rules to the task 067 test file. Check the rules at every width in a range with a fixed random seed.
 - Check that each place still looks as described before changing it. Change only what this card names. Stop before a release.
+
+## Review
+
+- Round 1: Blocked — open M1, M2
 
 ## Notes
 
