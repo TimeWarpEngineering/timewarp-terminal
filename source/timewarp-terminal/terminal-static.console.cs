@@ -370,7 +370,7 @@ public static partial class Terminal
   /// </value>
   /// <remarks>
   /// Supported terminals include Windows Terminal, iTerm2, VS Code terminal,
-  /// Hyper, Konsole, and GNOME Terminal 3.26+.
+  /// Hyper, Ghostty, Konsole, and GNOME Terminal 3.26+.
   /// </remarks>
   public static bool SupportsHyperlinks => Instance.SupportsHyperlinks;
 

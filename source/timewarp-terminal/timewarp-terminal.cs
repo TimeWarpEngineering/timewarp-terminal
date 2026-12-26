@@ -134,70 +134,17 @@ public sealed partial class TimeWarpTerminal : ITerminal
   public ConsoleKeyInfo ReadKey(bool intercept)
     => Console.ReadKey(intercept);
 
-  /// <inheritdoc />
-  public bool IsInteractive
-    => !Console.IsInputRedirected && !Console.IsOutputRedirected;
+  private static TerminalCapabilities TerminalCapabilities =>
+    new(Console.IsInputRedirected, Console.IsOutputRedirected, Environment.GetEnvironmentVariable);
 
   /// <inheritdoc />
-  public bool SupportsColor
-    => !Console.IsOutputRedirected
-      && Environment.GetEnvironmentVariable("NO_COLOR") is not { Length: > 0 }
-      && !string.Equals(Environment.GetEnvironmentVariable("TERM"), "dumb", StringComparison.Ordinal);
+  public bool IsInteractive => TerminalCapabilities.IsInteractive;
 
   /// <inheritdoc />
-  public bool SupportsHyperlinks => DetectHyperlinkSupport();
+  public bool SupportsColor => TerminalCapabilities.SupportsColor;
 
-  /// <summary>
-  /// Detects whether the terminal supports OSC 8 hyperlinks based on environment variables.
-  /// </summary>
-  private static bool DetectHyperlinkSupport()
-  {
-    // No hyperlinks if output is redirected
-    if (Console.IsOutputRedirected)
-    {
-      return false;
-    }
-
-    // Windows Terminal
-    if (Environment.GetEnvironmentVariable("WT_SESSION") is not null)
-    {
-      return true;
-    }
-
-    // VS Code integrated terminal
-    if (Environment.GetEnvironmentVariable("TERM_PROGRAM") == "vscode")
-    {
-      return true;
-    }
-
-    // iTerm2
-    if (Environment.GetEnvironmentVariable("TERM_PROGRAM") == "iTerm.app")
-    {
-      return true;
-    }
-
-    // Konsole
-    if (Environment.GetEnvironmentVariable("KONSOLE_VERSION") is not null)
-    {
-      return true;
-    }
-
-    // GNOME Terminal (VTE 0.50+ / version 5000+)
-    string? vteVersion = Environment.GetEnvironmentVariable("VTE_VERSION");
-    if (vteVersion is not null && int.TryParse(vteVersion, out int version) && version >= 5000)
-    {
-      return true;
-    }
-
-    // Hyper terminal
-    if (Environment.GetEnvironmentVariable("TERM_PROGRAM") == "Hyper")
-    {
-      return true;
-    }
-
-    // Default: assume no support for unknown terminals
-    return false;
-  }
+  /// <inheritdoc />
+  public bool SupportsHyperlinks => TerminalCapabilities.SupportsHyperlinks;
 
   /// <inheritdoc />
   public event ConsoleCancelEventHandler? CancelKeyPress

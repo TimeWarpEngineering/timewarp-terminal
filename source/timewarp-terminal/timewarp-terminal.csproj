@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="TimeWarp.Terminal.Layout" />
+    <InternalsVisibleTo Include="TimeWarp.Terminal.Tests" />
   </ItemGroup>
 
   <ItemGroup>
