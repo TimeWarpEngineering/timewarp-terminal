@@ -2,6 +2,7 @@
 
 - 2026-12-27, task 086 implementer, Codex.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T19:39:23Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 9a605324-5733-4abd-af8f-f67f825424f0, max-turns 80, artifacts verdict.json — 2026-12-26T19:40:58Z
 
 ## Goal (implementer restatement)
 
@@ -11,6 +12,10 @@
 - Check that each place still looks as described before changing it. The review read snapshot eb0ee81da.
 - Change only what this card names. Stop before a release.
 
+## Review
+
+- Round 1: Done
+
 ## Notes
 
 Compared the review at eb0ee81da with this checkout. The two private uses in `test-terminal-context.cs` disappeared when it became a wrapper for `Terminal.Use`. Its public parameter keeps its name. No test references the attribute directly.
@@ -18,6 +23,12 @@ Compared the review at eb0ee81da with this checkout. The two private uses in `te
 ## Results
 
 Made `TypeStemIdentifierAttribute` internal so consumers no longer see Core's analyzer exemption. Layout retains access through the existing `InternalsVisibleTo` declaration. Renamed the private box's `Provider` property to `FormatProvider` and removed its unnecessary exemption.
+
+### Review
+
+- Round 1, effort 1, roster `general` (Claude Opus 5.6), at d34eafa.
+- Findings: 0 bug, 0 suggestion, 0 nit. Disposition: `clean`.
+- Records: `review/review-framework.md` and `review/round-1/`.
 
 ### How to validate
 
