@@ -14,10 +14,10 @@ RR-widgets-15 in `repo-review/disposition.md` of task 065.
 
 ## Checklist
 
-- [ ] Remove the color codes in the shared line writer when `SupportsColor` is false.
-- [ ] Keep `Render()` as it is. It returns the colors, so a caller can still get them.
-- [ ] Test redirected output and `NO_COLOR` for a table, a panel and a rule, with a colored cell.
-- [ ] State the rule in the Design region of the line writer.
+- [x] Remove the color codes in the shared line writer when `SupportsColor` is false.
+- [x] Keep `Render()` as it is. It returns the colors, so a caller can still get them.
+- [x] Test redirected output and `NO_COLOR` for a table, a panel and a rule, with a colored cell.
+- [x] State the rule in the Design region of the line writer.
 
 ## Session
 
