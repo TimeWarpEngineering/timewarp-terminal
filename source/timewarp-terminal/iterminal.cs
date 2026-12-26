@@ -224,7 +224,7 @@ public interface ITerminal : IConsole
   /// </value>
   /// <remarks>
   /// Supported terminals include Windows Terminal, iTerm2, VS Code terminal,
-  /// Hyper, Konsole, and GNOME Terminal 3.26+.
+  /// Hyper, Ghostty, Konsole, and GNOME Terminal 3.26+.
   /// Detection is a heuristic based on environment variables; the default implementation
   /// returns <c>false</c> when output is redirected or the terminal is not recognized.
   /// </remarks>
