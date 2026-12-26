@@ -1,5 +1,3 @@
-#region Design
-// Member documentation stays attached to its member inside this region.
 // CA1822: Analyzer bug - doesn't recognize C# 14 extension block receiver 'text' as instance data
 #pragma warning disable CA1822
 // CA1054: OSC 8 hyperlinks use raw URL strings by design for ergonomic fluent API
@@ -142,4 +140,3 @@ public static class AnsiHyperlinkExtensions
     public string Link(string url) => AnsiHyperlinks.CreateLink(url, text);
   }
 }
-#endregion

@@ -1,5 +1,3 @@
-#region Design
-// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -39,4 +37,3 @@ public sealed class Layout
     return LayoutEngine.CalculateBoxes(LayoutContainer, width);
   }
 }
-#endregion

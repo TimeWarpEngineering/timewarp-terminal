@@ -1,5 +1,3 @@
-#region Design
-// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -455,4 +453,3 @@ public sealed partial class TestTerminal : ITerminal, IDisposable
   public bool KeyAvailable => KeyQueue.Count > 0 || In.Peek() != -1;
 
 }
-#endregion

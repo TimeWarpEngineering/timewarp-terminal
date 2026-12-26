@@ -1,5 +1,3 @@
-#region Design
-// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -304,4 +302,3 @@ public static class UnicodeWidth
     return runeCount == 2 && regionalIndicatorCount == 2 ? 2 : runeWidthSum;
   }
 }
-#endregion

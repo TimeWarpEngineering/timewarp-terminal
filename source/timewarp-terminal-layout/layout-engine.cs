@@ -1,5 +1,3 @@
-#region Design
-// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -333,4 +331,3 @@ internal static class LayoutEngine
     return checked((int)rounded);
   }
 }
-#endregion

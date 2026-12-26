@@ -1,5 +1,3 @@
-#region Design
-// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -413,4 +411,3 @@ public static partial class AnsiStringUtils
     return totalWidth - keepWidth;
   }
 }
-#endregion
