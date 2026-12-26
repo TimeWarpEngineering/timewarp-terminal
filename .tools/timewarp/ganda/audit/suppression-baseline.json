@@ -62,9 +62,6 @@
       "RCS1102": 1,
       "RCS1110": 1
     },
-    "tests/cancel-key-press-01-basic.cs": {
-      "CA1508": 1
-    },
     "tests/console-encoding-01-basic.cs": {
       "CA1859": 2
     },
