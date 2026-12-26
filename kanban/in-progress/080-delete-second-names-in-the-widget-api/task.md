@@ -6,8 +6,8 @@ The repository review found the problems below. This task fixes them together.
 
 ## Checklist
 
-- [ ] **RR-widgets-13:** Delete widget API that has no consumer.
-- [ ] **RR-widgets-14:** One glyph record instead of eleven switches.
+- [x] **RR-widgets-13:** Delete widget API that has no consumer.
+- [x] **RR-widgets-14:** One glyph record instead of eleven switches.
 
 ## What to do
 
