@@ -1,0 +1,26 @@
+## Goal (implementer restatement)
+
+- Never report a window size of 0.
+- RR-core-io-02: WindowWidth can be 0 where the contract promises 80.
+- Apply the 80 and 24 fallback once in `TimeWarpTerminal`, through a small helper with its own test.
+- Delete the guard in `WriteTable`, and replace the `TestTerminal` test of that guard.
+- Correct the remarks in `iterminal.cs`.
+- Check that each place still looks as described before changing it. The review read snapshot eb0ee81da.
+- Change only what this card names. Stop before a release.
+
+## Session
+
+Confirmed the getters pass zero through, the table guard and its four-overload test remain, and the interface remarks still conflate redirection with unavailable dimensions.
+
+## Results
+
+TimeWarpTerminal now substitutes 80 columns or 24 rows when the console reports a nonpositive dimension, preserving positive sizes and the existing I/O exception defaults. WriteTable uses the reported width directly and keeps natural sizing for redirected output. The interface remarks explain when redirection still allows a window measurement and how Unix reports buffer sizes.
+
+### How to validate
+
+- Smoke — Run both files below with TERM unset.
+- Expect — Zero and negative dimensions use the corresponding fallback. Positive dimensions including 1 survive unchanged. All four WriteTable overloads match explicit rendering at 40, 80 and 120 columns.
+- `./bin/dev build` passed with zero warnings and errors.
+- `env -u TERM dotnet run --file tests/terminal-window-buffer-geometry.cs` passed 10/10 after correcting TWA0023 identifier names.
+- `env -u TERM dotnet run --file tests/table-widget-10-column-roles.cs` passed 10/10.
+- `ganda repo audit --fix` passed 46 checks with zero failures and two notices covering the live task 068 kitchen and two unmatched written paths.

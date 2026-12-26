@@ -11,8 +11,6 @@ namespace TimeWarp.Terminal;
 // the window. Redirected output has no window: RenderNatural keeps every column at its
 // content width. The 80-column WindowWidth fallback is not a width for that case.
 // Passing int.MaxValue through Render would let Grow and Expand stretch without a window.
-// A headless terminal with no TERM can report WindowWidth 0 without throwing. Render(0)
-// returns no lines and hides the table, so a width below 1 falls back to Render()'s default.
 #endregion
 
 /// <summary>
@@ -26,9 +24,6 @@ namespace TimeWarp.Terminal;
 /// <see cref="TableColumn.MaxWidth"/>, with no shrink, no window truncation, no
 /// <see cref="TableColumn.DropPriority"/> removal, and no extra width from
 /// <see cref="TableColumn.Grow"/> or <see cref="Table.Expand"/>.
-/// When output is a terminal but <see cref="ITerminal.WindowWidth"/> is less than 1 (a headless
-/// session with no <c>TERM</c>), it renders at the default width of <see cref="Table.Render(int)"/>
-/// (80 columns) instead of rendering no lines.
 /// </remarks>
 /// <example>
 /// <code>
@@ -55,7 +50,6 @@ public static class TerminalTableExtensions
   /// Uses <see cref="ITerminal.WindowWidth"/> when output is a terminal and
   /// <see cref="Table.RenderNatural"/> when <see cref="IConsole.IsOutputRedirected"/> is true.
   /// Natural width does not shrink, truncate to a window, drop columns, or grow.
-  /// A <see cref="ITerminal.WindowWidth"/> below 1 on a terminal renders at the default 80 columns.
   /// </remarks>
   /// <example>
   /// <code>
@@ -91,7 +85,6 @@ public static class TerminalTableExtensions
   /// Uses <see cref="ITerminal.WindowWidth"/> when output is a terminal and
   /// <see cref="Table.RenderNatural"/> when <see cref="IConsole.IsOutputRedirected"/> is true.
   /// Natural width does not shrink, truncate to a window, drop columns, or grow.
-  /// A <see cref="ITerminal.WindowWidth"/> below 1 on a terminal renders at the default 80 columns.
   /// </remarks>
   public static ITerminal WriteTable(this ITerminal terminal, Action<TableBuilder> configure, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? foregroundColor = null, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? backgroundColor = null)
   {
@@ -118,7 +111,6 @@ public static class TerminalTableExtensions
   /// Uses <see cref="ITerminal.WindowWidth"/> when output is a terminal and
   /// <see cref="Table.RenderNatural"/> when <see cref="IConsole.IsOutputRedirected"/> is true.
   /// Natural width does not shrink, truncate to a window, drop columns, or grow.
-  /// A <see cref="ITerminal.WindowWidth"/> below 1 on a terminal renders at the default 80 columns.
   /// </remarks>
   public static ITerminal WriteTable(this ITerminal terminal, Table table, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? foregroundColor = null, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? backgroundColor = null)
   {
@@ -164,7 +156,6 @@ public static class TerminalTableExtensions
   /// Uses <see cref="ITerminal.WindowWidth"/> when output is a terminal and
   /// <see cref="Table.RenderNatural"/> when <see cref="IConsole.IsOutputRedirected"/> is true.
   /// Natural width does not shrink, truncate to a window, drop columns, or grow.
-  /// A <see cref="ITerminal.WindowWidth"/> below 1 on a terminal renders at the default 80 columns.
   /// </remarks>
   public static ITerminal WriteTable(this ITerminal terminal, Table table)
   {
@@ -191,8 +182,7 @@ public static class TerminalTableExtensions
       return table.RenderNatural();
     }
 
-    int windowWidth = terminal.WindowWidth;
-    return windowWidth < 1 ? table.Render() : table.Render(windowWidth);
+    return table.Render(terminal.WindowWidth);
   }
 }
 #endregion
