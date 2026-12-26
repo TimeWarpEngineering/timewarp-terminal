@@ -12,8 +12,9 @@ namespace TimeWarp.Terminal;
 // BEL or ST (terminator optional so truncated sequences still strip), and two-byte ESC sequences
 // with final byte 0x40-0x5F excluding '[' and ']' which open CSI/OSC. [GeneratedRegex] keeps the
 // library AOT-compatible (IsAotCompatible).
-// WrapText tokenizes on whitespace in the VISIBLE text only: ANSI codes embedded in a word stay
-// attached to it, so a styled word like "un" + red("break") + "able" wraps as one unit.
+// WrapText tokenizes on breakable whitespace in visible text. U+00A0, U+2007 and U+202F never
+// act as word breaks. A trailing separator is dropped if it would overflow the line.
+// Embedded ANSI codes stay attached, so "un" + red("break") + "able" wraps as one word.
 // Line-carry state has two independent channels: accumulated SGR codes (cleared by SGR reset) and
 // the active OSC 8 hyperlink (cleared by an empty-URL OSC 8; NOT cleared by SGR reset). Only SGR
 // and OSC 8 are re-emitted on wrapped lines; one-shot sequences (cursor movement, erase, titles)

@@ -59,6 +59,22 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetMaxLines
       await Task.CompletedTask;
     }
 
+    public static async Task Should_cut_before_a_dropped_separator_when_overflow_starts_with_a_full_word()
+    {
+      Table table = new TableBuilder()
+        .AddColumn(new TableColumn("Text") { WordWrap = true, MaxWidth = 5, MaxLines = 2 })
+        .AddRow("one Hello World")
+        .Build();
+
+      string[] lines = Plain(table.Render(80));
+
+      lines.Length.ShouldBe(6);
+      lines[3].ShouldBe("│ one   │");
+      lines[4].ShouldBe("│ Hell… │");
+
+      await Task.CompletedTask;
+    }
+
     public static async Task Should_cap_explicit_newline_cell_at_max_lines()
     {
       // Arrange — WordWrap off; the explicit lines still count against MaxLines.

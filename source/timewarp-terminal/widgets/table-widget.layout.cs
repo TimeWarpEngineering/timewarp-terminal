@@ -250,8 +250,8 @@ public sealed partial class Table
       return [FitLine(header, width, tableColumn.TruncateMode)];
     }
 
-    // startsExplicitLine marks the first wrapped piece of each explicit line. Pieces of one
-    // explicit line already carry the whitespace they broke at; explicit lines are joined by a space.
+    // MaxLines inserts a space only between explicit lines. A wrapped piece keeps its separator
+    // unless it fills the line. In that case the missing space falls beyond the ellipsis cut.
     List<string> lines = [];
     List<bool> startsExplicitLine = [];
     foreach (string explicitLine in AnsiStringUtils.SplitLines(cellValue))
