@@ -38,14 +38,13 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
       await Task.CompletedTask;
     }
 
-    public static async Task Should_create_hyperlink_with_create_link_method()
+    public static async Task Should_emit_exact_osc8_sequence()
     {
-      // Arrange - CreateLink takes (url, displayText), matching WriteLink's parameter order
       string displayText = "GitHub";
       string url = "https://github.com";
 
       // Act
-      string result = AnsiHyperlinks.CreateLink(url, displayText);
+      string result = displayText.Link(url);
 
       // Assert
       string expected = $"\x1b]8;;{url}\x1b\\{displayText}\x1b]8;;\x1b\\";
@@ -56,22 +55,24 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
 
     public static async Task Should_create_link_with_url_first_parameter_order()
     {
-      // Regression: CreateLink was changed from (displayText, url) to (url, displayText)
-      // to match Terminal.WriteLink and the ITerminal WriteLink/WriteLinkLine extensions
-      string result = AnsiHyperlinks.CreateLink("https://x", "text");
+      using TestTerminal testTerminal = new() { SupportsHyperlinks = true };
+      testTerminal.WriteLink("https://x", "text");
+      string result = testTerminal.Output;
 
       result.ShouldBe("\x1b]8;;https://x\x1b\\text\x1b]8;;\x1b\\");
 
       await Task.CompletedTask;
     }
 
-    public static async Task Should_use_url_as_display_text_when_create_link_display_text_omitted()
+    public static async Task Should_use_url_as_display_text_when_write_link_line_display_text_omitted()
     {
       // Act - displayText defaults to null, which means "use the URL"
-      string result = AnsiHyperlinks.CreateLink("https://example.com");
+      using TestTerminal testTerminal = new() { SupportsHyperlinks = true };
+      testTerminal.WriteLinkLine("https://example.com");
+      string result = testTerminal.Output;
 
       // Assert
-      result.ShouldBe("\x1b]8;;https://example.com\x1b\\https://example.com\x1b]8;;\x1b\\");
+      result.ShouldBe("\x1b]8;;https://example.com\x1b\\https://example.com\x1b]8;;\x1b\\" + Environment.NewLine);
 
       await Task.CompletedTask;
     }
@@ -209,7 +210,7 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
       string url = "https://example.com/\x1bmalicious\x07path";
 
       // Act
-      string result = AnsiHyperlinks.CreateLink(url, displayText);
+      string result = displayText.Link(url);
 
       // Assert - ESC and BEL inside the OSC payload must be percent-encoded
       result.ShouldContain("%1B");
@@ -236,7 +237,7 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
       string url = "https://example.com/\x9cmalicious";
 
       // Act
-      string result = AnsiHyperlinks.CreateLink(url, displayText);
+      string result = displayText.Link(url);
 
       // Assert - ST inside the OSC payload must be percent-encoded
       string expected = $"\x1b]8;;https://example.com/%9Cmalicious\x1b\\{displayText}\x1b]8;;\x1b\\";
@@ -258,7 +259,7 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
       string url = "https://example.com/\x80\x9d\x9f";
 
       // Act
-      string result = AnsiHyperlinks.CreateLink(url, displayText);
+      string result = displayText.Link(url);
 
       // Assert
       string expected = $"\x1b]8;;https://example.com/%80%9D%9F\x1b\\{displayText}\x1b]8;;\x1b\\";
@@ -273,7 +274,9 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
       string url = "https://example.com/\x1b]0;Hacked\x07";
 
       // Act
-      string result = AnsiHyperlinks.CreateLink(url);
+      using TestTerminal testTerminal = new() { SupportsHyperlinks = true };
+      testTerminal.WriteLink(url);
+      string result = testTerminal.Output;
 
       // Assert - payload and display both use the percent-encoded URL
       string sanitized = "https://example.com/%1B]0;Hacked%07";
@@ -290,7 +293,7 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
       string url = "https://example.com/\x1b]0;Hacked\x07";
 
       // Act
-      string result = AnsiHyperlinks.CreateLink(url, displayText);
+      string result = displayText.Link(url);
 
       // Assert - URL payload sanitized; explicit display text passed through
       string expected = $"\x1b]8;;https://example.com/%1B]0;Hacked%07\x1b\\{displayText}\x1b]8;;\x1b\\";
@@ -375,7 +378,7 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
       string url = "https://github.com/TimeWarpEngineering/timewarp-terminal?tab=readme#usage";
 
       // Act
-      string result = AnsiHyperlinks.CreateLink(url, displayText);
+      string result = displayText.Link(url);
 
       // Assert - URL embedded verbatim, no encoding applied
       string expected = $"\x1b]8;;{url}\x1b\\{displayText}\x1b]8;;\x1b\\";

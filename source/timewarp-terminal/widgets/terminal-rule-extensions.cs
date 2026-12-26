@@ -38,9 +38,7 @@ public static class TerminalRuleExtensions
     ArgumentNullException.ThrowIfNull(terminal);
 
     Rule rule = new() { Style = style };
-    string rendered = rule.Render(terminal.WindowWidth);
-    _ = terminal.WriteLine(rendered);
-    return terminal;
+    return terminal.WriteRule(rule);
   }
 
   /// <summary>
@@ -55,9 +53,7 @@ public static class TerminalRuleExtensions
     ArgumentNullException.ThrowIfNull(terminal);
 
     Rule rule = new() { Title = title, Style = style };
-    string rendered = rule.Render(terminal.WindowWidth);
-    _ = terminal.WriteLine(rendered);
-    return terminal;
+    return terminal.WriteRule(rule);
   }
 
   /// <summary>
@@ -82,10 +78,7 @@ public static class TerminalRuleExtensions
     RuleBuilder ruleBuilder = new();
     configure(ruleBuilder);
 
-    Rule rule = ruleBuilder.Build();
-    string rendered = rule.Render(terminal.WindowWidth);
-    _ = terminal.WriteLine(rendered);
-    return terminal;
+    return terminal.WriteRule(ruleBuilder.Build());
   }
 
   /// <summary>

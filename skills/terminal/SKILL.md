@@ -149,11 +149,9 @@ terminal.WriteLinkLine("https://example.com", "Visit site"); // with newline
 // Static API (same graceful degradation via SupportsHyperlinks)
 Terminal.WriteLink("https://example.com", "Click here");
 Terminal.WriteLinkLine("https://example.com", "Visit site");
-
-// Low-level — parameter order matches WriteLink: (url, displayText)
-string osc8 = AnsiHyperlinks.CreateLink("https://example.com", "text");
-
 ```
+
+<!-- why: Task 078 made AnsiHyperlinks internal (2026-12-27). -->
 
 ### Colors and Styles
 

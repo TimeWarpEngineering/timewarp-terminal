@@ -59,17 +59,7 @@ public static class TerminalTableExtensions
   /// </code>
   /// </example>
   public static ITerminal WriteTable(this ITerminal terminal, Action<TableBuilder> configure)
-  {
-    ArgumentNullException.ThrowIfNull(terminal);
-    ArgumentNullException.ThrowIfNull(configure);
-
-    TableBuilder tableBuilder = new();
-    configure(tableBuilder);
-
-    Table table = tableBuilder.Build();
-    WriteTableInternal(terminal, table);
-    return terminal;
-  }
+    => terminal.WriteTable(configure, null, null);
 
   /// <summary>
   /// Writes a table configured via a builder action to the terminal with optional colors.
@@ -92,9 +82,7 @@ public static class TerminalTableExtensions
     TableBuilder tableBuilder = new();
     configure(tableBuilder);
 
-    Table table = tableBuilder.Build();
-    WriteLinesWithColor(terminal, RenderForOutput(terminal, table), foregroundColor, backgroundColor);
-    return terminal;
+    return terminal.WriteTable(tableBuilder.Build(), foregroundColor, backgroundColor);
   }
 
   /// <summary>
@@ -115,21 +103,7 @@ public static class TerminalTableExtensions
     ArgumentNullException.ThrowIfNull(terminal);
     ArgumentNullException.ThrowIfNull(table);
 
-    WriteLinesWithColor(terminal, RenderForOutput(terminal, table), foregroundColor, backgroundColor);
-    return terminal;
-  }
-
-  private static void WriteLinesWithColor(ITerminal terminal, string[] lines, ConsoleColor? foregroundConsoleColor, ConsoleColor? backgroundConsoleColor)
-  {
-    bool useColor = (foregroundConsoleColor.HasValue || backgroundConsoleColor.HasValue) && terminal.SupportsColor;
-    string colorPrefix = useColor
-      ? (foregroundConsoleColor.HasValue ? AnsiColors.GetForeground(foregroundConsoleColor.Value) : "") +
-        (backgroundConsoleColor.HasValue ? AnsiColors.GetBackground(backgroundConsoleColor.Value) : "")
-      : "";
-    foreach (string line in lines)
-    {
-      _ = terminal.WriteLine(useColor ? line.WithStyle(colorPrefix) : line);
-    }
+    return WidgetLineWriter.WriteLines(terminal, RenderForOutput(terminal, table), foregroundColor, backgroundColor);
   }
 
   /// <summary>
@@ -144,22 +118,7 @@ public static class TerminalTableExtensions
   /// Natural width does not shrink, truncate to a window, drop columns, or grow.
   /// </remarks>
   public static ITerminal WriteTable(this ITerminal terminal, Table table)
-  {
-    ArgumentNullException.ThrowIfNull(terminal);
-    ArgumentNullException.ThrowIfNull(table);
-
-    WriteTableInternal(terminal, table);
-    return terminal;
-  }
-
-  private static void WriteTableInternal(ITerminal terminal, Table table)
-  {
-    string[] lines = RenderForOutput(terminal, table);
-    foreach (string line in lines)
-    {
-      _ = terminal.WriteLine(line);
-    }
-  }
+    => terminal.WriteTable(table, null, null);
 
   private static string[] RenderForOutput(ITerminal terminal, Table table)
   {

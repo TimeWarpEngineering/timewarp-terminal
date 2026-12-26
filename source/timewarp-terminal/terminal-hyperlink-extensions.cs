@@ -48,19 +48,7 @@ public static class TerminalHyperlinkExtensions
   public static ITerminal WriteLink(this ITerminal terminal, string url, string? displayText = null)
   {
     ArgumentNullException.ThrowIfNull(terminal);
-    ArgumentNullException.ThrowIfNull(url);
-
-    if (terminal.SupportsHyperlinks)
-    {
-      _ = terminal.Write(AnsiHyperlinks.CreateLink(url, displayText));
-    }
-    else
-    {
-      string text = AnsiHyperlinks.ResolveDisplayText(url, displayText);
-      _ = terminal.Write(text);
-    }
-
-    return terminal;
+    return terminal.Write(Format(terminal, url, displayText));
   }
 
   /// <summary>
@@ -77,18 +65,14 @@ public static class TerminalHyperlinkExtensions
   public static ITerminal WriteLinkLine(this ITerminal terminal, string url, string? displayText = null)
   {
     ArgumentNullException.ThrowIfNull(terminal);
+    return terminal.WriteLine(Format(terminal, url, displayText));
+  }
+
+  internal static string Format(ITerminal terminal, string url, string? displayText)
+  {
     ArgumentNullException.ThrowIfNull(url);
-
-    if (terminal.SupportsHyperlinks)
-    {
-      _ = terminal.WriteLine(AnsiHyperlinks.CreateLink(url, displayText));
-    }
-    else
-    {
-      string text = AnsiHyperlinks.ResolveDisplayText(url, displayText);
-      _ = terminal.WriteLine(text);
-    }
-
-    return terminal;
+    return terminal.SupportsHyperlinks
+      ? AnsiHyperlinks.CreateLink(url, displayText)
+      : AnsiHyperlinks.ResolveDisplayText(url, displayText);
   }
 }

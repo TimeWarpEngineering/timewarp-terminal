@@ -21,7 +21,7 @@ namespace TimeWarp.Terminal;
 /// <summary>
 /// Constants for OSC 8 hyperlink escape sequences.
 /// </summary>
-public static class AnsiHyperlinks
+internal static class AnsiHyperlinks
 {
   /// <summary>
   /// OSC 8 escape sequence to start a hyperlink.
@@ -49,7 +49,7 @@ public static class AnsiHyperlinks
   /// Normal URLs pass through unchanged. Explicit display text is outside the OSC payload
   /// and is not modified; when display text is omitted, the sanitized URL is used instead.
   /// </remarks>
-  public static string CreateLink(string url, string? displayText = null)
+  internal static string CreateLink(string url, string? displayText = null)
   {
     string sanitizedUrl = SanitizeUrl(url);
     return $"{LinkStart}{sanitizedUrl}{LinkEnd}{displayText ?? sanitizedUrl}{LinkStart}{LinkEnd}";

@@ -33,13 +33,7 @@ public static class TerminalPanelExtensions
   /// <param name="border">The border style to use. Defaults to <see cref="BorderStyle.Rounded"/>.</param>
   /// <returns>The terminal instance for fluent chaining.</returns>
   public static ITerminal WritePanel(this ITerminal terminal, string content, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] BorderStyle border = BorderStyle.Rounded)
-  {
-    ArgumentNullException.ThrowIfNull(terminal);
-
-    Panel panel = new() { Content = content, Border = border };
-    WritePanelInternal(terminal, panel);
-    return terminal;
-  }
+    => terminal.WritePanel(content, border, null, null);
 
   /// <summary>
   /// Writes a simple panel with content to the terminal with optional colors.
@@ -55,8 +49,7 @@ public static class TerminalPanelExtensions
     ArgumentNullException.ThrowIfNull(terminal);
 
     Panel panel = new() { Content = content, Border = border };
-    WriteLinesWithColor(terminal, panel.Render(terminal.WindowWidth), foregroundColor, backgroundColor);
-    return terminal;
+    return terminal.WritePanel(panel, foregroundColor, backgroundColor);
   }
 
   /// <summary>
@@ -68,13 +61,7 @@ public static class TerminalPanelExtensions
   /// <param name="border">The border style to use. Defaults to <see cref="BorderStyle.Rounded"/>.</param>
   /// <returns>The terminal instance for fluent chaining.</returns>
   public static ITerminal WritePanel(this ITerminal terminal, string content, string header, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] BorderStyle border = BorderStyle.Rounded)
-  {
-    ArgumentNullException.ThrowIfNull(terminal);
-
-    Panel panel = new() { Content = content, Header = header, Border = border };
-    WritePanelInternal(terminal, panel);
-    return terminal;
-  }
+    => terminal.WritePanel(content, header, border, null, null);
 
   /// <summary>
   /// Writes a panel with a header and content to the terminal with optional colors.
@@ -91,8 +78,7 @@ public static class TerminalPanelExtensions
     ArgumentNullException.ThrowIfNull(terminal);
 
     Panel panel = new() { Content = content, Header = header, Border = border };
-    WriteLinesWithColor(terminal, panel.Render(terminal.WindowWidth), foregroundColor, backgroundColor);
-    return terminal;
+    return terminal.WritePanel(panel, foregroundColor, backgroundColor);
   }
 
   /// <summary>
@@ -111,17 +97,7 @@ public static class TerminalPanelExtensions
   /// </code>
   /// </example>
   public static ITerminal WritePanel(this ITerminal terminal, Action<PanelBuilder> configure)
-  {
-    ArgumentNullException.ThrowIfNull(terminal);
-    ArgumentNullException.ThrowIfNull(configure);
-
-    PanelBuilder panelBuilder = new();
-    configure(panelBuilder);
-
-    Panel panel = panelBuilder.Build();
-    WritePanelInternal(terminal, panel);
-    return terminal;
-  }
+    => terminal.WritePanel(configure, null, null);
 
   /// <summary>
   /// Writes a panel configured via a builder action to the terminal with optional colors.
@@ -139,9 +115,7 @@ public static class TerminalPanelExtensions
     PanelBuilder panelBuilder = new();
     configure(panelBuilder);
 
-    Panel panel = panelBuilder.Build();
-    WriteLinesWithColor(terminal, panel.Render(terminal.WindowWidth), foregroundColor, backgroundColor);
-    return terminal;
+    return terminal.WritePanel(panelBuilder.Build(), foregroundColor, backgroundColor);
   }
 
   /// <summary>
@@ -151,13 +125,7 @@ public static class TerminalPanelExtensions
   /// <param name="panel">The panel to write.</param>
   /// <returns>The terminal instance for fluent chaining.</returns>
   public static ITerminal WritePanel(this ITerminal terminal, Panel panel)
-  {
-    ArgumentNullException.ThrowIfNull(terminal);
-    ArgumentNullException.ThrowIfNull(panel);
-
-    WritePanelInternal(terminal, panel);
-    return terminal;
-  }
+    => terminal.WritePanel(panel, null, null);
 
   /// <summary>
   /// Writes a pre-configured <see cref="Panel"/> to the terminal with optional colors.
@@ -172,29 +140,6 @@ public static class TerminalPanelExtensions
     ArgumentNullException.ThrowIfNull(terminal);
     ArgumentNullException.ThrowIfNull(panel);
 
-    WriteLinesWithColor(terminal, panel.Render(terminal.WindowWidth), foregroundColor, backgroundColor);
-    return terminal;
-  }
-
-  private static void WritePanelInternal(ITerminal terminal, Panel panel)
-  {
-    string[] lines = panel.Render(terminal.WindowWidth);
-    foreach (string line in lines)
-    {
-      _ = terminal.WriteLine(line);
-    }
-  }
-
-  private static void WriteLinesWithColor(ITerminal terminal, string[] lines, ConsoleColor? foregroundConsoleColor, ConsoleColor? backgroundConsoleColor)
-  {
-    bool useColor = (foregroundConsoleColor.HasValue || backgroundConsoleColor.HasValue) && terminal.SupportsColor;
-    string colorPrefix = useColor
-      ? (foregroundConsoleColor.HasValue ? AnsiColors.GetForeground(foregroundConsoleColor.Value) : "") +
-        (backgroundConsoleColor.HasValue ? AnsiColors.GetBackground(backgroundConsoleColor.Value) : "")
-      : "";
-    foreach (string line in lines)
-    {
-      _ = terminal.WriteLine(useColor ? line.WithStyle(colorPrefix) : line);
-    }
+    return WidgetLineWriter.WriteLines(terminal, panel.Render(terminal.WindowWidth), foregroundColor, backgroundColor);
   }
 }

@@ -28,14 +28,7 @@ public static partial class Terminal
   public static void Write(string? message, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor foregroundColor)
   {
     ITerminal terminal = Instance;
-    if (message is null || !terminal.SupportsColor)
-    {
-      _ = terminal.Write(message ?? string.Empty);
-      return;
-    }
-
-    string coloredMessage = AnsiColors.GetForeground(foregroundColor) + message + AnsiColors.Reset;
-    _ = terminal.Write(coloredMessage);
+    _ = terminal.Write(FormatMessage(terminal, message, foregroundColor) ?? string.Empty);
   }
 
   /// <summary>
@@ -57,17 +50,7 @@ public static partial class Terminal
   public static void Write(string? message, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor foregroundColor, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor backgroundColor)
   {
     ITerminal terminal = Instance;
-    if (message is null || !terminal.SupportsColor)
-    {
-      _ = terminal.Write(message ?? string.Empty);
-      return;
-    }
-
-    string coloredMessage = AnsiColors.GetForeground(foregroundColor) +
-                            AnsiColors.GetBackground(backgroundColor) +
-                            message +
-                            AnsiColors.Reset;
-    _ = terminal.Write(coloredMessage);
+    _ = terminal.Write(FormatMessage(terminal, message, foregroundColor, backgroundColor) ?? string.Empty);
   }
 
   /// <summary>
@@ -89,14 +72,7 @@ public static partial class Terminal
   public static void WriteLine(string? message, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor foregroundColor)
   {
     ITerminal terminal = Instance;
-    if (message is null || !terminal.SupportsColor)
-    {
-      _ = terminal.WriteLine(message);
-      return;
-    }
-
-    string coloredMessage = AnsiColors.GetForeground(foregroundColor) + message + AnsiColors.Reset;
-    _ = terminal.WriteLine(coloredMessage);
+    _ = terminal.WriteLine(FormatMessage(terminal, message, foregroundColor));
   }
 
   /// <summary>
@@ -118,17 +94,7 @@ public static partial class Terminal
   public static void WriteLine(string? message, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor foregroundColor, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor backgroundColor)
   {
     ITerminal terminal = Instance;
-    if (message is null || !terminal.SupportsColor)
-    {
-      _ = terminal.WriteLine(message);
-      return;
-    }
-
-    string coloredMessage = AnsiColors.GetForeground(foregroundColor) +
-                            AnsiColors.GetBackground(backgroundColor) +
-                            message +
-                            AnsiColors.Reset;
-    _ = terminal.WriteLine(coloredMessage);
+    _ = terminal.WriteLine(FormatMessage(terminal, message, foregroundColor, backgroundColor));
   }
 
   /// <summary>
@@ -165,14 +131,7 @@ public static partial class Terminal
   public static void WriteErrorLine(string? message, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor foregroundColor)
   {
     ITerminal terminal = Instance;
-    if (message is null || !terminal.SupportsColor || terminal.IsErrorRedirected)
-    {
-      _ = terminal.WriteErrorLine(message);
-      return;
-    }
-
-    string coloredMessage = AnsiColors.GetForeground(foregroundColor) + message + AnsiColors.Reset;
-    _ = terminal.WriteErrorLine(coloredMessage);
+    _ = terminal.WriteErrorLine(FormatMessage(terminal, message, foregroundColor, isError: true));
   }
 
   /// <summary>
@@ -195,17 +154,7 @@ public static partial class Terminal
   public static void WriteErrorLine(string? message, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor foregroundColor, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor backgroundColor)
   {
     ITerminal terminal = Instance;
-    if (message is null || !terminal.SupportsColor || terminal.IsErrorRedirected)
-    {
-      _ = terminal.WriteErrorLine(message);
-      return;
-    }
-
-    string coloredMessage = AnsiColors.GetForeground(foregroundColor) +
-                            AnsiColors.GetBackground(backgroundColor) +
-                            message +
-                            AnsiColors.Reset;
-    _ = terminal.WriteErrorLine(coloredMessage);
+    _ = terminal.WriteErrorLine(FormatMessage(terminal, message, foregroundColor, backgroundColor, isError: true));
   }
 
   /// <summary>
@@ -215,4 +164,18 @@ public static partial class Terminal
   /// <param name="message">The value to write. If null, only the line terminator is written.</param>
   /// <returns>A task that represents the asynchronous write operation.</returns>
   public static Task WriteErrorLineAsync(string? message = null) => Instance.WriteErrorLineAsync(message);
+
+  private static string? FormatMessage(
+    ITerminal terminal,
+    string? message,
+    ConsoleColor foregroundConsoleColor,
+    ConsoleColor? backgroundConsoleColor = null,
+    bool isError = false)
+  {
+    if (message is null || !terminal.SupportsColor || (isError && terminal.IsErrorRedirected))
+      return message;
+
+    string background = backgroundConsoleColor.HasValue ? AnsiColors.GetBackground(backgroundConsoleColor.Value) : "";
+    return AnsiColors.GetForeground(foregroundConsoleColor) + background + message + AnsiColors.Reset;
+  }
 }
