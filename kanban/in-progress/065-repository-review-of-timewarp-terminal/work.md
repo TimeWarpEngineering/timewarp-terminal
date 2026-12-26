@@ -21,6 +21,64 @@
 - 2026-12-23 disposition: claude-opus-5-6 / 987689cf-1b0d-421e-9cd1-d842f5bbbc0e
 - 2026-12-23 recommendations: claude-opus-5-6 / 53e41de4-447a-418f-b9e7-5c856de65e0d
 
-## Review running
+## Owner questions
 
-twe-002
+### Owner question
+
+Decision 1: Does Flexbox stay in Core? (RR-widgets-09)
+
+Recommendations: none directly
+
+Answer:
+
+### Owner question
+
+Decision 2: Does Layout stay a separate package? (RR-layout-08)
+
+Recommendations: T33, T34, T35
+
+Answer:
+
+### Owner question
+
+Decision 3: Do the builders keep `IBuilder<T>` from TimeWarp.Builder? (RR-x-01)
+
+Recommendations: none directly
+
+Answer:
+
+### Owner question
+
+Decision 4: When should optional columns drop? (RR-widgets-10)
+
+Recommendations: none directly
+
+Answer:
+
+### Owner question
+
+Decision 5: Do the format overloads and `FormatProvider` stay? (RR-core-io-06)
+
+Recommendations: none directly
+
+Answer:
+
+### Owner question
+
+Decision 6: Does the static `Terminal.CancelKeyPress` stay? (RR-core-io-07)
+
+Recommendations: T31, T32
+
+Answer:
+
+### Owner question
+
+Decision 7: Do widget colors follow `SupportsColor`? (RR-widgets-15)
+
+Recommendations: none directly
+
+Answer:
+
+## Blocked
+
+waiting on Steven: 36 recommendations to decide
