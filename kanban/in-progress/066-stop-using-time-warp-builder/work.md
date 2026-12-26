@@ -22,7 +22,7 @@
 
 - Searched all C# files for both interface names before editing. Only the four class declarations matched. No parameter, field, constraint, cast, pattern or other consumer used either interface.
 - The source diff removes only interface clauses, global imports and dependency metadata. All method bodies and return types are unchanged. Existing kanban history is preserved.
-- The dev CLI lists no files parameter for test. Ran the guarded widget and layout runfiles sequentially, including static widget and layout extension coverage.
+- The dev CLI lists no files parameter for test. Ran every test file sequentially. The CancelKeyPress file lacks the Jaribu guard but has a standalone top-level program. Its output confirmed all checks passed.
 
 ## Results
 
@@ -32,8 +32,16 @@ Removed the retiring TimeWarp.Builder dependency from Terminal and Layout. Layou
 
 - Smoke — Build both packages, inspect their NuGet manifests and run the test and sample commands below in sequence.
 - Expect — Neither package pulls in TimeWarp.Builder. The tests pass and the samples print their widgets, dashboard and hyperlink demonstration.
-- `./bin/dev build` passed with zero warnings and errors. Both generated manifests and both restored project assets files were free of TimeWarp.Builder.
-- 198 tests passed across 28 files. All six samples ran and printed output.
+- `./bin/dev build` restored Layout and passed with zero warnings and errors. Both projects resolved Build.Tasks 2.0.1-beta.5. Neither restored assets file nor either package manifest contains TimeWarp.Builder.
+- All 54 test files passed on the final package versions (581 Jaribu tests across 53 files plus the standalone CancelKeyPress checks). The Layout test assets confirm Jaribu 1.0.0-beta.27. All six samples printed output.
+- `dotnet run --file tests/ansi-string-utils-01-basic.cs` passed.
+- `dotnet run --file tests/ansi-string-utils-02-wrap-text.cs` passed.
+- `dotnet run --file tests/ansi-string-utils-03-emoji-width.cs` passed.
+- `dotnet run --file tests/ansi-string-utils-04-split-lines.cs` passed.
+- `dotnet run --file tests/cancel-key-press-01-basic.cs` passed.
+- `dotnet run --file tests/console-encoding-01-basic.cs` passed.
+- `dotnet run --file tests/continuous-integration-build-01-gate.cs` passed.
+- `dotnet run --file tests/hyperlink-01-basic.cs` passed.
 - `dotnet run --file tests/layout-01-basic.cs` passed.
 - `dotnet run --file tests/layout-02-row-column.cs` passed.
 - `dotnet run --file tests/layout-03-grow.cs` passed.
@@ -47,8 +55,12 @@ Removed the retiring TimeWarp.Builder dependency from Terminal and Layout. Layou
 - `dotnet run --file tests/panel-widget-01-basic.cs` passed.
 - `dotnet run --file tests/panel-widget-02-terminal-extensions.cs` passed.
 - `dotnet run --file tests/panel-widget-03-word-wrap.cs` passed.
+- `dotnet run --file tests/plain-main-01-capture.cs` passed.
+- `dotnet run --file tests/rich-input-01-basic.cs` passed.
 - `dotnet run --file tests/rule-widget-01-basic.cs` passed.
 - `dotnet run --file tests/rule-widget-02-terminal-extensions.cs` passed.
+- `dotnet run --file tests/stream-access-01-basic.cs` passed.
+- `dotnet run --file tests/stream-access-02-terminal.cs` passed.
 - `dotnet run --file tests/table-widget-01-basic.cs` passed.
 - `dotnet run --file tests/table-widget-02-borders.cs` passed.
 - `dotnet run --file tests/table-widget-03-styling.cs` passed.
@@ -61,19 +73,33 @@ Removed the retiring TimeWarp.Builder dependency from Terminal and Layout. Layou
 - `dotnet run --file tests/table-widget-10-column-roles.cs` passed.
 - `dotnet run --file tests/table-widget-11-word-wrap.cs` passed.
 - `dotnet run --file tests/table-widget-12-max-lines.cs` passed.
+- `dotnet run --file tests/terminal-color-state-01-basic.cs` passed.
+- `dotnet run --file tests/terminal-control-utilities-01-basic.cs` passed.
+- `dotnet run --file tests/terminal-cursor-properties.cs` passed.
+- `dotnet run --file tests/terminal-static-01-basic.cs` passed.
+- `dotnet run --file tests/terminal-static-02-properties.cs` passed.
+- `dotnet run --file tests/terminal-static-03-operations.cs` passed.
+- `dotnet run --file tests/terminal-static-04-format.cs` passed.
 - `dotnet run --file tests/terminal-static-05-widgets.cs` passed.
+- `dotnet run --file tests/terminal-static-06-color.cs` passed.
+- `dotnet run --file tests/terminal-static-08-color.cs` passed.
+- `dotnet run --file tests/terminal-static-08-geometry.cs` passed.
+- `dotnet run --file tests/terminal-static-08-streams.cs` passed.
+- `dotnet run --file tests/terminal-window-buffer-geometry.cs` passed.
+- `dotnet run --file tests/test-terminal-context-01-integration.cs` passed.
+- `dotnet run --file tests/unicode-width-01-basic.cs` passed.
 - `dotnet run --file samples/emoji-table-widget.cs` passed.
 - `dotnet run --file samples/hyperlink-widget.cs` passed.
 - `dotnet run --file samples/layout-dashboard.cs` passed.
 - `dotnet run --file samples/panel-widget.cs` passed.
 - `dotnet run --file samples/rule-widget.cs` passed.
 - `dotnet run --file samples/table-widget.cs` passed.
-- `ganda repo audit --fix` passed with 46 checks, zero failures and two advisory path warnings in the 2025 comparison document and .editorconfig. The audit updated central package versions after the test run.
+- `ganda repo audit --fix` passed with 47 checks, zero failures and one advisory for two unmatched paths. Package versions stayed unchanged.
 
 ### Review
 
 - Round 1, effort 1, roster `general`, reviewed at `c86fb9b`: 2 open (1 suggestion, 1 nit), 0 fixed, 0 wontfix. No bug found in the source change.
 - M1 (suggestion, open): the recorded test run predates the package pins this branch ships, and covers 28 of 54 test files.
 - M2 (nit, open): `documentation/dependents.md` lost the timewarp-builder row while that repo still references `TimeWarp.Terminal`.
-- Disposition: pending the fix pass for M1 and M2.
+- The fix pass validated all test files and samples on the final pins (M1) and restored timewarp-builder after timewarp-jaribu in Known Dependents (M2). Builder task 031 owns its eventual removal.
 - The restatement matches the task; no misread. The reviewer ran no build, test or audit.

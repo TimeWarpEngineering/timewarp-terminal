@@ -14,6 +14,7 @@ Repos that depend on `TimeWarp.Terminal`. When making breaking changes, create a
 |------------|----------------|-------|
 | [timewarp-nuru](https://github.com/TimeWarpEngineering/timewarp-nuru) | NuGet | Uses `IConsole`, `ITerminal`, `TimeWarpConsole`, `TestTerminal` |
 | [timewarp-jaribu](https://github.com/TimeWarpEngineering/timewarp-jaribu) | NuGet | Uses `WriteTable` for test results rendering |
+| [timewarp-builder](https://github.com/TimeWarpEngineering/timewarp-builder) | NuGet | |
 | [timewarp-ganda](https://github.com/TimeWarpEngineering/timewarp-ganda) | NuGet | |
 | [crunchit](https://github.com/TimeWarpEngineering/crunchit) | NuGet | |
 | [timewarp-flow](https://github.com/TimeWarpEngineering/timewarp-flow) | Skill/docs | Terminal skill in `opencode/skills/terminal/SKILL.md` |
