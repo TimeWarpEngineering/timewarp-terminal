@@ -15,10 +15,10 @@ The repository review found the problems below. This task fixes them together.
 
 ## Checklist
 
-- [ ] **RR-layout-10:** Delete dead code in the engine and builder.
-- [ ] **RR-layout-06:** A nested row or column cannot take flex options.
-- [ ] **RR-ansi-text-12:** Remove 1.0 release history and generated-looking local names.
-- [ ] **RR-widgets-08:** Two of the width-solver steps do nothing.
+- [x] **RR-layout-10:** Delete dead code in the engine and builder.
+- [x] **RR-layout-06:** A nested row or column cannot take flex options.
+- [x] **RR-ansi-text-12:** Remove 1.0 release history and generated-looking local names.
+- [x] **RR-widgets-08:** Two of the width-solver steps do nothing.
 
 ## What to do
 
