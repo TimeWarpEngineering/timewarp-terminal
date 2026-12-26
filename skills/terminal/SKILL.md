@@ -11,7 +11,7 @@ Plain `Main` passes `IConsole` or `ITerminal` in. System.CommandLine, Spectre.Co
 <!-- why: task 066 retired the builder dependency (2026-12-27) -->
 
 **Repository:** https://github.com/TimeWarpEngineering/timewarp-terminal
-**Package:** `TimeWarp.Terminal` (widgets). Companion: `TimeWarp.Terminal.Layout` (flexbox composition).
+**Package:** `TimeWarp.Terminal` (widgets and flexbox layouts).
 
 For detailed API documentation, fetch the README from the repository.
 
@@ -25,7 +25,7 @@ For detailed API documentation, fetch the README from the repository.
 | Unit testing | `TestTerminal` | <!-- why: task 077 removes the console double (2026-12-27) -->
 | Measure terminal display width | `UnicodeWidth` |
 | Strip/measure ANSI strings | `AnsiStringUtils` |
-| Side-by-side panels / dashboard rows | Companion package `TimeWarp.Terminal.Layout` — `WriteLayout` |
+| Side-by-side panels / dashboard rows | `WriteLayout` |
 
 ## Installation
 
@@ -109,13 +109,11 @@ terminal.WriteRule(rule => rule
   .Color(AnsiColors.Cyan));
 ```
 
-### Layout (companion package)
+### Layout
 
-`TimeWarp.Terminal.Layout` composes existing widgets into flexbox rows/columns. It is **not** a dependency of `TimeWarp.Terminal`. Types live in the `TimeWarp.Terminal` namespace (`WriteLayout`, `LayoutBuilder`, `Layout`).
+<!-- why: task 098 folds layout into the main package. -->
 
-```bash
-dotnet add package TimeWarp.Terminal.Layout
-```
+`TimeWarp.Terminal` includes `LayoutBuilder` and `Layout`. Use `WriteLayout` for side-by-side panels, status bars, and dashboards.
 
 ```csharp
 using TimeWarp.Terminal;
@@ -133,7 +131,7 @@ terminal.WriteLayout(layout => layout
   .Row(r => r.Item(i => i.Grow(1), logTable)));
 ```
 
-Static facade: `TerminalLayout.WriteLayout(...)`. Sizing uses `WindowWidth`. Color overloads gate on `SupportsColor`. Items never collapse to width 0.
+Static facade: `Terminal.WriteLayout(...)`. Sizing uses `WindowWidth`. Color overloads gate on `SupportsColor`. Items never collapse to width 0.
 
 ### Hyperlinks
 

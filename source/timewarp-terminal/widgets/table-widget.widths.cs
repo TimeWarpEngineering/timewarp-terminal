@@ -17,7 +17,6 @@ namespace TimeWarp.Terminal;
 // floors. Dropping removes the highest DropPriority first, rightmost on a tie, and
 // always leaves one column. The table renders no lines when the chrome, or one cell
 // per column, does not fit. PointScaleFactor is 1 and a second pass pins the widths.
-// Core does not reference TimeWarp.Terminal.Layout.
 #endregion
 
 public sealed partial class Table
@@ -74,7 +73,7 @@ public sealed partial class Table
 
   /// <summary>
   /// Measures the table's natural row width: every column at its natural width plus the border,
-  /// padding, and separator overhead. The single measurement shared with TimeWarp.Terminal.Layout.
+  /// padding, and separator overhead. The single measurement shared with Layout.
   /// </summary>
   /// <returns>The natural width in terminal columns, or 0 when the table has no columns.</returns>
   internal int MeasureNaturalWidth()

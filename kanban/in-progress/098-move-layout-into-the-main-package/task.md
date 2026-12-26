@@ -14,12 +14,12 @@ RR-layout-08 in `repo-review/disposition.md` of task 065. The only use found out
 
 ## Checklist
 
-- [ ] Search our repositories again for `TimeWarp.Terminal.Layout`.
-- [ ] Move the source files and the tests. Keep the namespace unless a type name collides.
-- [ ] Merge the second facade class into the first, and delete `InternalsVisibleTo` between the two.
-- [ ] Remove the project from the solution, the pack list, the release checks and the documents.
-- [ ] Say in the Design region why Layout is part of the main package.
-- [ ] Build, and run the tests and the samples.
+- [x] Search our repositories again for `TimeWarp.Terminal.Layout`.
+- [x] Move the source files and the tests. Keep the namespace unless a type name collides.
+- [x] Merge the second facade class into the first, and delete `InternalsVisibleTo` between the two.
+- [x] Remove the project from the solution, the pack list, the release checks and the documents.
+- [x] Say in the Design region why Layout is part of the main package.
+- [x] Build, and run the tests and the samples.
 
 ## Constraints
 

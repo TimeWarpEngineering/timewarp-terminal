@@ -33,22 +33,22 @@ namespace TimeWarp.Terminal.Tests.Build
 
     public static async Task Should_leave_the_property_unset_for_a_local_Release_build()
     {
-      await AssertProjectsAsync("Release", gitHubActions: "false", ci: "false", expectTrue: false);
+      await AssertProjectAsync("Release", gitHubActions: "false", ci: "false", expectTrue: false);
     }
 
     public static async Task Should_set_the_property_when_GITHUB_ACTIONS_is_true()
     {
-      await AssertProjectsAsync("Release", gitHubActions: "true", ci: "false", expectTrue: true);
+      await AssertProjectAsync("Release", gitHubActions: "true", ci: "false", expectTrue: true);
     }
 
     public static async Task Should_set_the_property_when_CI_is_true()
     {
-      await AssertProjectsAsync("Release", gitHubActions: "false", ci: "true", expectTrue: true);
+      await AssertProjectAsync("Release", gitHubActions: "false", ci: "true", expectTrue: true);
     }
 
     public static async Task Should_leave_the_property_unset_for_a_Debug_build_in_CI()
     {
-      await AssertProjectsAsync("Debug", gitHubActions: "true", ci: "true", expectTrue: false);
+      await AssertProjectAsync("Debug", gitHubActions: "true", ci: "true", expectTrue: false);
     }
 
     public static async Task Should_not_pass_the_property_from_dev_workflow()
@@ -58,27 +58,19 @@ namespace TimeWarp.Terminal.Tests.Build
       workflow.ShouldNotContain("-p:ContinuousIntegrationBuild");
     }
 
-    private static async Task AssertProjectsAsync(string configuration, string gitHubActions, string ci, bool expectTrue)
+    private static async Task AssertProjectAsync(string configuration, string gitHubActions, string ci, bool expectTrue)
     {
       string repoRoot = FindRepoRoot();
-      string[] projects =
-      [
-        Path.Combine(repoRoot, "source", "timewarp-terminal", "timewarp-terminal.csproj"),
-        Path.Combine(repoRoot, "source", "timewarp-terminal-layout", "timewarp-terminal-layout.csproj")
-      ];
-
-      foreach (string project in projects)
+      string project = Path.Combine(repoRoot, "source", "timewarp-terminal", "timewarp-terminal.csproj");
+      string value = await EvaluateAsync(repoRoot, project, configuration, gitHubActions, ci);
+      if (expectTrue)
       {
-        string value = await EvaluateAsync(repoRoot, project, configuration, gitHubActions, ci);
-        if (expectTrue)
-        {
-          value.ShouldBe("true", $"{Path.GetFileName(project)} Configuration={configuration} GITHUB_ACTIONS={gitHubActions} CI={ci}");
-        }
-        else
-        {
-          (value is "" or "false").ShouldBeTrue(
-            $"{Path.GetFileName(project)} Configuration={configuration} GITHUB_ACTIONS={gitHubActions} CI={ci} evaluated to '{value}'");
-        }
+        value.ShouldBe("true", $"{Path.GetFileName(project)} Configuration={configuration} GITHUB_ACTIONS={gitHubActions} CI={ci}");
+      }
+      else
+      {
+        (value is "" or "false").ShouldBeTrue(
+          $"{Path.GetFileName(project)} Configuration={configuration} GITHUB_ACTIONS={gitHubActions} CI={ci} evaluated to '{value}'");
       }
     }
 

@@ -3,8 +3,8 @@
   <PropertyGroup>
     <AssemblyName>TimeWarp.Terminal</AssemblyName>
     <RootNamespace>TimeWarp.Terminal</RootNamespace>
-    <Description>Framework-agnostic, testable console and output layer for any .NET CLI or console app. IConsole, ITerminal, TestTerminal, panels, tables, rules, OSC 8 hyperlinks, and ANSI color. No CLI framework required.</Description>
-    <PackageTags>terminal;console;ansi;colors;widgets;panel;table;cli;testing;aot;timewarp</PackageTags>
+    <Description>Framework-agnostic, testable console and output layer for any .NET CLI or console app. IConsole, ITerminal, TestTerminal, panels, tables, rules, flexbox layouts, OSC 8 hyperlinks, and ANSI color. No CLI framework required.</Description>
+    <PackageTags>terminal;console;ansi;colors;widgets;layout;flexbox;panel;table;cli;testing;aot;timewarp</PackageTags>
 
     <!-- Package settings -->
     <IsPackable>true</IsPackable>
@@ -23,7 +23,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <InternalsVisibleTo Include="TimeWarp.Terminal.Layout" />
     <InternalsVisibleTo Include="TimeWarp.Terminal.Tests" />
   </ItemGroup>
 

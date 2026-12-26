@@ -4,6 +4,11 @@ namespace TimeWarp.Terminal;
 // Immutable layout tree that renders to terminal lines or exposes leaf boxes for tests.
 #endregion
 
+#region Design
+// Tables already use Flexbox, so including Layout adds no dependency. Keeping
+// both in this assembly lets layouts reuse internal widget measurements.
+#endregion
+
 /// <summary>
 /// A flexbox layout of terminal widgets and text ready to render at a given width.
 /// </summary>

@@ -2,14 +2,14 @@
 
 A framework-agnostic, testable console and output layer for any .NET CLI or console app. 2.x targets `net11.0`. The last release that targets `net10.0` is 1.0.2.
 
-TimeWarp.Terminal writes the text, widgets, and layouts a program prints. Plain `Main` passes `IConsole` or `ITerminal` in. System.CommandLine, Spectre.Console.Cli, Cocona, Nuru, and any other host can pass the same interfaces. The library does not require a CLI framework. It does not run an event loop, and it does not depend on a reactive framework. Tests capture output with `TestTerminal` and `Terminal.Use`. Both packages are marked `IsAotCompatible` and run the trim and AOT analyzers.
+TimeWarp.Terminal writes the text, widgets, and layouts a program prints. Plain `Main` passes `IConsole` or `ITerminal` in. System.CommandLine, Spectre.Console.Cli, Cocona, Nuru, and any other host can pass the same interfaces. The library does not require a CLI framework. It does not run an event loop, and it does not depend on a reactive framework. Tests capture output with `TestTerminal` and `Terminal.Use`. The package is marked `IsAotCompatible` and runs the trim and AOT analyzers.
 
 ## What you get
 
 - **Console-compatible `IConsole` and `ITerminal`.** The static `Terminal` class covers the usual `Console` calls. `TimeWarpTerminal` implements both interfaces.
 - **Parallel-safe test capture.** Give each test its own `TestTerminal`. `Terminal.Use` stores that instance in an async-local scope, so parallel tests do not share or mutate the process-global terminal. One `TestTerminal` serves a single test flow. Its members are not thread-safe.
 - **Static widgets.** Panels, tables, and rules. OSC 8 hyperlinks. Unicode display width for emoji and wide characters. Widgets render once. They do not redraw in place.
-- **Optional flexbox layout.** [`TimeWarp.Terminal.Layout`](https://www.nuget.org/packages/TimeWarp.Terminal.Layout) composes those widgets into rows and columns. It is a separate package, and it is not a dependency of `TimeWarp.Terminal`. Layout output is one-shot scrolling text, not an interactive TUI.
+- **Flexbox layout.** Compose widgets into rows and columns. Layouts print once and scroll with the rest of the output.
 
 ## When to use something else
 
@@ -374,13 +374,9 @@ terminal.WriteRule(rule => rule
 
 **Line Styles:** `Thin`, `Doubled`, `Heavy`
 
-## Layout (companion package)
+## Layout
 
-Flexbox-composed layouts for side-by-side panels, status-bar rows, and dashboards. This is a **companion package** — it is not pulled in by `TimeWarp.Terminal`.
-
-```bash
-dotnet add package TimeWarp.Terminal.Layout
-```
+`TimeWarp.Terminal` includes `LayoutBuilder` and `Layout`. Use `WriteLayout` for side-by-side panels, status bars, and dashboards.
 
 ```csharp
 using TimeWarp.Terminal;
