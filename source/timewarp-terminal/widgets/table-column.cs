@@ -29,10 +29,9 @@ namespace TimeWarp.Terminal;
 /// var column = new TableColumn("Stars", Alignment.Right);
 ///
 /// // Column with max width and styled header
-/// var column = new TableColumn("Description")
+/// var column = new TableColumn($"{AnsiColors.Cyan}Description{AnsiColors.Reset}")
 /// {
-///     MaxWidth = 30,
-///     HeaderColor = AnsiColors.Cyan
+///     MaxWidth = 30
 /// };
 /// </code>
 /// </example>
@@ -90,18 +89,6 @@ public sealed class TableColumn
   /// If null, the column auto-sizes to fit content.
   /// </summary>
   public int? MaxWidth { get; set; }
-
-  /// <summary>
-  /// Gets or sets the ANSI color code for the header text.
-  /// If null, uses the terminal default color.
-  /// </summary>
-  /// <example>
-  /// <code>
-  /// column.HeaderColor = AnsiColors.Cyan;
-  /// column.HeaderColor = AnsiColors.BrightYellow;
-  /// </code>
-  /// </example>
-  public string? HeaderColor { get; set; }
 
   /// <summary>
   /// Gets or sets where to place the ellipsis when truncating content.

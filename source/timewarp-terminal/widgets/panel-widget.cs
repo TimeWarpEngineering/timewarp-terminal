@@ -113,7 +113,8 @@ public sealed class Panel
     width = Math.Max(width, borderWidth + (2 * paddingHorizontal) + 1);
     int contentAreaWidth = width - borderWidth - (2 * paddingHorizontal);
     string padding = new(' ', paddingHorizontal);
-    string edge = hasBorder ? BoxChars.GetVertical(Border).ToString() : "";
+    BorderGlyphs borderGlyphs = BorderGlyphs.For(Border);
+    string edge = hasBorder ? borderGlyphs.Vertical.ToString() : "";
     if (hasBorder && !string.IsNullOrEmpty(BorderColor))
     {
       edge = BorderColor + edge + AnsiColors.Reset;
@@ -138,7 +139,7 @@ public sealed class Panel
     string header = AnsiStringUtils.SingleLine(Header ?? "");
     if (hasBorder)
     {
-      result.Add(RenderTopBorder(width, header));
+      result.Add(RenderTopBorder(width, header, borderGlyphs));
     }
     else if (header.Length > 0)
     {
@@ -157,25 +158,22 @@ public sealed class Panel
     result.AddRange(paddingRows);
     if (hasBorder)
     {
-      result.Add(RenderBottomBorder(width));
+      result.Add(RenderBottomBorder(width, borderGlyphs));
     }
 
     return [.. result];
   }
 
-  private string RenderTopBorder(int width, string header)
+  private string RenderTopBorder(int width, string header, BorderGlyphs borderGlyphs)
   {
-    char topLeft = BoxChars.GetTopLeft(Border);
-    char topRight = BoxChars.GetTopRight(Border);
-    char horizontal = BoxChars.GetHorizontal(Border);
     string colorStart = !string.IsNullOrEmpty(BorderColor) ? BorderColor : "";
     string colorEnd = !string.IsNullOrEmpty(BorderColor) ? AnsiColors.Reset : "";
 
     if (header.Length == 0)
     {
       // Simple top border without header
-      string line = new(horizontal, width - 2);
-      return $"{colorStart}{topLeft}{line}{topRight}{colorEnd}";
+      string line = new(borderGlyphs.Horizontal, width - 2);
+      return $"{colorStart}{borderGlyphs.TopLeft}{line}{borderGlyphs.TopRight}{colorEnd}";
     }
 
     // Top border with header
@@ -188,27 +186,24 @@ public sealed class Panel
     if (width < minimumWidth)
     {
       // Not enough space, just render simple border
-      string line = new(horizontal, width - 2);
-      return $"{colorStart}{topLeft}{line}{topRight}{colorEnd}";
+      string line = new(borderGlyphs.Horizontal, width - 2);
+      return $"{colorStart}{borderGlyphs.TopLeft}{line}{borderGlyphs.TopRight}{colorEnd}";
     }
 
     // Calculate remaining space for dashes after header
     int remainingForDashes = width - 2 - 4 - headerVisibleLength; // -2 corners, -4 for "─ " and " ─"
-    string rightDashes = new(horizontal, remainingForDashes);
+    string rightDashes = new(borderGlyphs.Horizontal, remainingForDashes);
 
-    return $"{colorStart}{topLeft}{horizontal}{colorEnd} {header} {colorStart}{rightDashes}{horizontal}{topRight}{colorEnd}";
+    return $"{colorStart}{borderGlyphs.TopLeft}{borderGlyphs.Horizontal}{colorEnd} {header} {colorStart}{rightDashes}{borderGlyphs.Horizontal}{borderGlyphs.TopRight}{colorEnd}";
   }
 
-  private string RenderBottomBorder(int width)
+  private string RenderBottomBorder(int width, BorderGlyphs borderGlyphs)
   {
-    char bottomLeft = BoxChars.GetBottomLeft(Border);
-    char bottomRight = BoxChars.GetBottomRight(Border);
-    char horizontal = BoxChars.GetHorizontal(Border);
     string colorStart = !string.IsNullOrEmpty(BorderColor) ? BorderColor : "";
     string colorEnd = !string.IsNullOrEmpty(BorderColor) ? AnsiColors.Reset : "";
 
-    string line = new(horizontal, width - 2);
-    return $"{colorStart}{bottomLeft}{line}{bottomRight}{colorEnd}";
+    string line = new(borderGlyphs.Horizontal, width - 2);
+    return $"{colorStart}{borderGlyphs.BottomLeft}{line}{borderGlyphs.BottomRight}{colorEnd}";
   }
 }
 
@@ -350,12 +345,5 @@ public sealed class PanelBuilder
       WordWrap = Panel.WordWrap
     };
   }
-
-  /// <summary>
-  /// Builds a <see cref="Panel"/> snapshot of the current builder state.
-  /// Explicit alternative to <see cref="Build"/>.
-  /// </summary>
-  /// <returns>The configured panel.</returns>
-  public Panel ToPanel() => Build();
 }
 #endregion

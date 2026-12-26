@@ -174,12 +174,5 @@ public sealed class RuleBuilder
       Width = Rule.Width
     };
   }
-
-  /// <summary>
-  /// Builds a <see cref="Rule"/> snapshot of the current builder state.
-  /// Explicit alternative to <see cref="Build"/>.
-  /// </summary>
-  /// <returns>The configured rule.</returns>
-  public Rule ToRule() => Build();
 }
 #endregion

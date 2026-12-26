@@ -259,7 +259,8 @@ Widget constructors are internal. Always use builders.
 
 **PanelBuilder:** `.Header()`, `.Content(string?)`, `.Border()`, `.BorderColor()`, `.Padding()`, `.PaddingHorizontal()`, `.PaddingVertical()`, `.Width()`, `.WordWrap()`, `.Build()`
 
-**TableBuilder:** `.AddColumn(name)`, `.AddColumn(name, alignment)`, `.AddColumn(TableColumn)`, `.AddColumns(params string[])`, `.AddColumns(params TableColumn[])`, `.AddRow(params)`, `.Border()`, `.BorderColor()`, `.HideHeaders()`, `.ShowRowSeparators()`, `.Expand()`, `.Build()`
+<!-- why: task 080 removed Expand and HeaderColor (2026-12-27) -->
+**TableBuilder:** `.AddColumn(name)`, `.AddColumn(name, alignment)`, `.AddColumn(TableColumn)`, `.AddColumns(params string[])`, `.AddColumns(params TableColumn[])`, `.AddRow(params)`, `.Border()`, `.BorderColor()`, `.HideHeaders()`, `.ShowRowSeparators()`, `.Build()`
 
 **RuleBuilder:** `.Title()`, `.Style()`, `.Color()`, `.Width()`, `.Build()`
 
@@ -293,7 +294,6 @@ terminal.WritePanel(panel);
 | `MinWidth` | `int?` | `null` | Column won't shrink below this width; the layout floor is `max(2, MinWidth)` |
 | `MaxWidth` | `int?` | `null` | Content exceeding this is truncated with ellipsis |
 | `TruncateMode` | `TruncateMode` | `End` | Where to place ellipsis when truncating |
-| `HeaderColor` | `string?` | `null` | ANSI color code for header text |
 | `Grow` | `bool` | `false` | When true, column expands to fill remaining terminal width after fixed columns are allocated. Multiple grow columns share remaining space evenly. |
 
 ### TruncateMode (Ellipsis Placement)
@@ -364,11 +364,10 @@ terminal.WriteTable(t => t
   .AddRow("1", "This is a long description that would normally be truncated heavily"));
 ```
 
-### Table Expand/Grow Behavior
+### Table Shrink/Grow Behavior
 
 - **Shrink** (always on): Proportionally reduces column widths to fit terminal. Wider columns shrink more aggressively. Respects `MinWidth` per column.
-- **Expand**: Distributes extra terminal width evenly across all columns.
-- **Grow** (column-level): When `Grow = true` on a column, it expands to fill remaining terminal width after fixed columns are allocated. Multiple grow columns share remaining space evenly. Takes precedence over Expand.
+- **Grow** (column-level): When `Grow = true` on a column, it expands to fill remaining terminal width after fixed columns are allocated. Multiple grow columns share remaining space evenly.
 
 **BorderStyle:** `Rounded`, `Square`, `Doubled`, `Heavy`, `None`
 
