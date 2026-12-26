@@ -72,14 +72,15 @@ public sealed class Rule
     }
 
     // Line with centered title
-    int titleVisibleLength = AnsiStringUtils.GetVisibleLength(Title);
+    string title = AnsiStringUtils.SingleLine(Title);
+    int titleVisibleLength = AnsiStringUtils.GetVisibleLength(title);
 
     // Need at least: 1 char + space + title + space + 1 char
     int minimumWidth = titleVisibleLength + 4;
     if (width < minimumWidth)
     {
       // Not enough space, just show the title
-      return Title;
+      return title;
     }
 
     // Calculate padding for centered title
@@ -92,8 +93,8 @@ public sealed class Rule
 
     // Only colorize the line characters, not the title (title may have its own colors)
     return hasColor
-      ? $"{Color}{leftLine}{AnsiColors.Reset} {Title} {Color}{rightLine}{AnsiColors.Reset}"
-      : $"{leftLine} {Title} {rightLine}";
+      ? $"{Color}{leftLine}{AnsiColors.Reset} {title} {Color}{rightLine}{AnsiColors.Reset}"
+      : $"{leftLine} {title} {rightLine}";
   }
 }
 

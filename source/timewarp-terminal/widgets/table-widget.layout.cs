@@ -142,7 +142,7 @@ public sealed partial class Table
   private string[] HeaderCells() => [.. ColumnsList.Select(HeaderText)];
 
   // A header is always one line, so line breaks inside it become spaces.
-  private static string HeaderText(TableColumn tableColumn) => tableColumn.Header.ReplaceLineEndings(" ");
+  private static string HeaderText(TableColumn tableColumn) => AnsiStringUtils.SingleLine(tableColumn.Header);
 
   // One logical row: every visible cell formatted to its lines, then rowHeight physical lines,
   // top-aligned. vertical is the border character, or null for a borderless table.
@@ -239,7 +239,7 @@ public sealed partial class Table
   {
     if (isHeader)
     {
-      string header = cellValue.ReplaceLineEndings(" ");
+      string header = cellValue;
 
       // Apply header color if the column has one
       if (!string.IsNullOrEmpty(tableColumn.HeaderColor))
