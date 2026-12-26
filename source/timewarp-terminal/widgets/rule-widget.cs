@@ -23,33 +23,33 @@ namespace TimeWarp.Terminal;
 ///     .Color(AnsiColors.Cyan));
 /// </code>
 /// </example>
-public sealed class Rule
+public sealed record Rule
 {
   internal Rule() { }
   /// <summary>
-  /// Gets or sets the optional title to display centered in the rule.
+  /// Gets or initializes the optional title to display centered in the rule.
   /// Can include ANSI color codes.
   /// </summary>
-  public string? Title { get; set; }
+  public string? Title { get; init; }
 
   /// <summary>
-  /// Gets or sets the line style for the rule.
+  /// Gets or initializes the line style for the rule.
   /// Defaults to <see cref="LineStyle.Thin"/>.
   /// </summary>
   [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")]
-  public LineStyle Style { get; set; } = LineStyle.Thin;
+  public LineStyle Style { get; init; } = LineStyle.Thin;
 
   /// <summary>
-  /// Gets or sets the ANSI color code for the rule line.
+  /// Gets or initializes the ANSI color code for the rule line.
   /// Defaults to no color (uses terminal default).
   /// </summary>
-  public string? Color { get; set; }
+  public string? Color { get; init; }
 
   /// <summary>
-  /// Gets or sets the width of the rule.
+  /// Gets or initializes the width of the rule.
   /// If null, uses the terminal width.
   /// </summary>
-  public int? Width { get; set; }
+  public int? Width { get; init; }
 
   /// <summary>
   /// Renders the rule to a string.
@@ -110,7 +110,7 @@ public sealed class Rule
 /// </example>
 public sealed class RuleBuilder
 {
-  private readonly Rule Rule = new();
+  private Rule Rule = new();
 
   /// <summary>
   /// Sets the title for the rule.
@@ -119,7 +119,7 @@ public sealed class RuleBuilder
   /// <returns>This builder for method chaining.</returns>
   public RuleBuilder Title(string title)
   {
-    Rule.Title = title;
+    Rule = Rule with { Title = title };
     return this;
   }
 
@@ -130,7 +130,7 @@ public sealed class RuleBuilder
   /// <returns>This builder for method chaining.</returns>
   public RuleBuilder Style([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] LineStyle style)
   {
-    Rule.Style = style;
+    Rule = Rule with { Style = style };
     return this;
   }
 
@@ -141,7 +141,7 @@ public sealed class RuleBuilder
   /// <returns>This builder for method chaining.</returns>
   public RuleBuilder Color(string color)
   {
-    Rule.Color = color;
+    Rule = Rule with { Color = color };
     return this;
   }
 
@@ -152,24 +152,14 @@ public sealed class RuleBuilder
   /// <returns>This builder for method chaining.</returns>
   public RuleBuilder Width(int width)
   {
-    Rule.Width = width;
+    Rule = Rule with { Width = width };
     return this;
   }
 
   /// <summary>
-  /// Builds a <see cref="Rule"/> snapshot of the current builder state.
-  /// Each call returns an independent rule; mutating the builder afterwards
-  /// does not affect previously built instances.
+  /// Returns the current immutable <see cref="Rule"/> snapshot.
+  /// Builder changes create a new snapshot and leave earlier ones unchanged.
   /// </summary>
   /// <returns>The configured rule.</returns>
-  public Rule Build()
-  {
-    return new Rule
-    {
-      Title = Rule.Title,
-      Style = Rule.Style,
-      Color = Rule.Color,
-      Width = Rule.Width
-    };
-  }
+  public Rule Build() => Rule;
 }
