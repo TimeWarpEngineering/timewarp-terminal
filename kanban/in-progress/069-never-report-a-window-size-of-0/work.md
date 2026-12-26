@@ -12,6 +12,7 @@
 
 Confirmed the getters pass zero through, the table guard and its four-overload test remain, and the interface remarks still conflate redirection with unavailable dimensions.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T18:17:32Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session ac31532b-6f7d-4207-834f-564d3fa31f57, max-turns 80, artifacts verdict.json — 2026-12-26T18:18:52Z
 
 ## Results
 
@@ -25,3 +26,7 @@ TimeWarpTerminal now substitutes 80 columns or 24 rows when the console reports 
 - `env -u TERM dotnet run --file tests/terminal-window-buffer-geometry.cs` passed 10/10 after correcting TWA0023 identifier names.
 - `env -u TERM dotnet run --file tests/table-widget-10-column-roles.cs` passed 10/10.
 - `ganda repo audit --fix` passed 46 checks with zero failures and two notices covering the live task 068 kitchen and two unmatched written paths.
+
+## Review
+
+- Round 1: Blocked — open M1
