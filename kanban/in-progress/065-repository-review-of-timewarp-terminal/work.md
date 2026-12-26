@@ -81,4 +81,4 @@ Answer: Widget colors follow `SupportsColor`. (suggested answer, taken on Steven
 
 ## Blocked
 
-waiting on Steven: 36 recommendations to decide
+waiting on Steven: decisions recorded, ready to close
