@@ -374,6 +374,7 @@ terminal.WriteTable(t => t
 **Alignment:** `Left`, `Right`, `Center`
 
 ## AnsiStringUtils
+<!-- why: task 084 review M1 requested a public truncation example -->
 
 Static utility class for ANSI-aware string operations. Handles CSI sequences and OSC 8 hyperlinks.
 
@@ -384,6 +385,8 @@ AnsiStringUtils.GetVisibleLength("📍 Location");             // 11 (uses Unico
 AnsiStringUtils.PadRightVisible("\x1b[32mHi\x1b[0m", 10);   // pads to 10 visible chars
 AnsiStringUtils.PadLeftVisible("\x1b[32mHi\x1b[0m", 10);    // left-pads to 10
 AnsiStringUtils.CenterVisible("\x1b[32mHi\x1b[0m", 10);     // centers to 10
+// Start, Middle and End preserve styling and keep the ellipsis plain.
+AnsiStringUtils.TruncateWithEllipsis("/home/steve/projects/terminal".Green(), 20, TruncateMode.Middle);
 AnsiStringUtils.WrapText("long text...", 40);                 // word-wrap, grapheme-aware
 ```
 

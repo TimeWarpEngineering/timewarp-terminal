@@ -111,6 +111,9 @@ string plain = AnsiStringUtils.StripAnsiCodes("\x1b[31mError\x1b[0m"); // "Error
 string padded = AnsiStringUtils.PadRightVisible("Hi".Red(), 10);
 string centered = AnsiStringUtils.CenterVisible("Title".Bold(), 40);
 
+// Start, Middle and End preserve styling and keep the ellipsis plain.
+string shortened = AnsiStringUtils.TruncateWithEllipsis("/home/steve/projects/terminal".Green(), 20, TruncateMode.Middle);
+
 // Wrap text preserving ANSI codes
 IReadOnlyList<string> lines = AnsiStringUtils.WrapText(longStyledText, maxWidth: 80);
 

@@ -7,15 +7,8 @@ namespace TimeWarp.Terminal;
 #endregion
 
 #region Design
-// Cell truncation preserves ANSI escape codes for all TruncateMode values: codes within the kept
-// visible span stay in their original positions, and for Start/Middle the style established by the
-// discarded prefix is replayed before the kept tail (AnsiStringUtils.TakeVisibleFromEnd), so a
-// color opened before the cut still styles the kept text. The ellipsis is always PLAIN: any style
-// active at a cut boundary is closed with a reset (AnsiStringUtils.TakeVisibleFromStart) so
-// styling never bleeds into the ellipsis, padding, or borders. The marker is the single
-// character U+2026 (one terminal column). Cuts are grapheme-aware and never
-// split a wide (two-column) grapheme; a straddling grapheme is dropped and AlignCell pads the
-// shortfall.
+// AnsiStringUtils.TruncateWithEllipsis preserves cell styling and keeps the ellipsis plain.
+// AlignCell pads the remaining column when a wide grapheme cannot fit at the cut.
 // Width measurement lives in table-widget.widths.cs. Row rendering lives in table-widget.layout.cs.
 // A column with DropPriority is omitted from a render that cannot fit its natural width.
 // Columns and Rows stay intact.
