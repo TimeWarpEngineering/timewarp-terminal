@@ -13,17 +13,14 @@
     <!-- CA1303: Literal strings - OK for CLI output -->
     <!-- CA1508: Dead code analysis false positive -->
     <!-- CA1515: Internal types in exe projects are fine -->
-    <!-- CA1849: Sync WriteLine is fine for CLI output - ITerminal doesn't have async methods -->
+    <!-- CA1849: Sync WriteLine is fine for CLI output -->
     <!-- CA2007: ConfigureAwait not needed in top-level console apps -->
     <!-- CA2016: CancellationToken forwarding - will address where needed -->
     <!-- CA2000: Dispose on app builder - handled by framework -->
     <!-- RCS1046: Async suffix - private methods don't need it -->
     <!-- IDE0005: requires GenerateDocumentationFile, which is off for AOT runfile publish -->
     <!-- IDE0211: dev.cs is a file-based app (runfile) and requires top-level statements -->
-    <!-- IL2026, IL3050: reflection-based JsonSerializer in TimeWarp.Nuru.DevCli content
-         files; suppressed here only — the library itself builds clean under full
-         trim/AOT analysis -->
-    <NoWarn>$(NoWarn);CA1031;CA1034;CA1303;CA1508;CA1515;CA1849;CA2007;CA2016;CA2000;RCS1046;CA5399;IL2026;IL2104;IL3050;IL3053;IDE0005;IDE0211</NoWarn>
+    <NoWarn>$(NoWarn);CA1031;CA1034;CA1303;CA1508;CA1515;CA1849;CA2007;CA2016;CA2000;RCS1046;IDE0005;IDE0211</NoWarn>
 
     <!-- The dev CLI is a runfile, not a product assembly. With XML docs on, the AOT publish
          (worktree onCreate self-install) fails MSB3030 looking for bin/release/dev.xml.

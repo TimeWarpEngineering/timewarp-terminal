@@ -7,7 +7,7 @@
 // not VSTest or MTP projects, so `dotnet test` on the solution finds nothing.
 // --coverage restores the local dotnet-coverage tool (.config/dotnet-tools.json)
 // and wraps a single inner `dev test` run so one profiler session collects
-// Cobertura across all 47 runfile child processes into
+// Cobertura across all runfile child processes into
 // artifacts/coverage/coverage.cobertura.xml (filtered by tests/coverage.runsettings).
 #endregion
 
