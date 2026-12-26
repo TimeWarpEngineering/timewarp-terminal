@@ -2,6 +2,8 @@
 
 2026-12-27 · Task 068 · implementer-codex
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T18:09:24Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session bf427d94-3ba8-4669-be6b-fe7f30a9f74c, max-turns 120, artifacts verdict.json — 2026-12-26T18:13:10Z
+- Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T18:18:45Z
 
 ## Goal (implementer restatement)
 
@@ -13,6 +15,19 @@
 - Delete `TrimToContainer` only if a sweep over widths and column flags shows it is never entered.
 - RR-x-02. Add the column and natural-width rules to the task 067 test file. Check the rules at every width in a range with a fixed random seed.
 - Check that each place still looks as described before changing it. Change only what this card names. Stop before a release.
+- M1. Fill the window when a visible growing column can still take cells. Check the 29/43/none case for Grow and Expand and the seeded sweep.
+- M2. Run and record the named table and layout suites.
+
+## Spec corrections
+
+RR-widgets-01 says “while one can, the Flexbox row already fills the container”. With caps of 29, 43 and none, Flexbox returns 18/18/18 at width 100. Keep the old unrestricted helper deleted and distribute any spare cells only to growing columns below their caps.
+
+## Review
+
+- Round 1: Blocked — open M1, M2
+
+- M1 fixed. The first Fit-only correction passed the cap example but left seed 68 sample 13 at 49 cells for width 51. When a fallback pass leaves space, restore Grow eligibility after shrinking.
+- M2 addressed. Ran the five named table suites and all ten layout files individually. The walk reserves the full suite for CI and this dev CLI has no test files parameter.
 
 ## Notes
 
@@ -22,12 +37,29 @@ A temporary exception immediately before the trim call fired at terminal width 1
 
 ## Results
 
-Table measurement and rendering now share the same visible columns. Hidden headers and empty columns consume no space, and a capped Grow column leaves unused space instead of stretching fixed columns. Removed the redundant pinned Flexbox pass. The new width sweep demonstrated that the final trim is still needed.
+Table measurement and rendering now share the same visible columns. Hidden headers and empty columns consume no space, and only growing columns share spare cells. Grow and Expand tables fill the available width while a growing column has room. Removed the redundant pinned Flexbox pass. The new width sweep demonstrated that the final trim is still needed.
 
 ### How to validate
 
 - Smoke — Render a hidden-header table with a fixed two-cell value, an empty middle column and a Grow value capped at six cells. Try both square and no borders.
 - Expect — The two visible values have one separator. The fixed value stays two cells wide, the growing value stops at six, and natural output uses only content widths and visible padding.
 - `./bin/dev build` passed with zero warnings and errors.
-- `dotnet run --file tests/rendering-01-width-range.cs` passed all three tests, including 128 seeded tables at widths 1 through 64 and the bordered and borderless cap checks.
-- `ganda repo audit --fix` passed 47 checks with zero failures and one non-blocking written-paths warning in the existing comparison document and .editorconfig.
+- Smoke — Render a square table with three one-cell values and maximum widths 29, 43 and unlimited at width 100. Try both explicit Grow and table Expand.
+- Expect — The columns measure 29, 31 and 30 cells. Padding and borders bring the total to 100.
+- `dotnet run --file tests/rendering-01-width-range.cs` passed (4 tests).
+- `dotnet run --file tests/table-widget-04-expand.cs` passed (7 tests).
+- `dotnet run --file tests/table-widget-08-shrink-drop.cs` passed (12 tests).
+- `dotnet run --file tests/table-widget-09-natural-width.cs` passed (6 tests).
+- `dotnet run --file tests/table-widget-10-column-roles.cs` passed (10 tests).
+- `dotnet run --file tests/table-widget-11-word-wrap.cs` passed (9 tests).
+- `dotnet run --file tests/layout-01-basic.cs` passed (1 test).
+- `dotnet run --file tests/layout-02-row-column.cs` passed (2 tests).
+- `dotnet run --file tests/layout-03-grow.cs` passed (1 test).
+- `dotnet run --file tests/layout-04-wrap.cs` passed (1 test).
+- `dotnet run --file tests/layout-05-nesting.cs` passed (1 test).
+- `dotnet run --file tests/layout-06-emoji-ansi.cs` passed (1 test).
+- `dotnet run --file tests/layout-07-rounding.cs` passed (3 tests).
+- `dotnet run --file tests/layout-08-min-width.cs` passed (1 test).
+- `dotnet run --file tests/layout-09-terminal-extensions.cs` passed (4 tests).
+- `dotnet run --file tests/layout-10-widgets.cs` passed (1 test).
+- `ganda repo audit --fix` passed 47 checks with zero failures and one written-paths warning for two unmatched paths.
