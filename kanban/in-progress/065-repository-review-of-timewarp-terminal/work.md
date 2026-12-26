@@ -29,7 +29,7 @@ Decision 1: Does Flexbox stay in Core? (RR-widgets-09)
 
 Recommendations: none directly
 
-Answer:
+Answer: Flexbox stays in the main package. (suggested answer, taken on Steven's request of 2026-12-26)
 
 ### Owner question
 
@@ -37,7 +37,7 @@ Decision 2: Does Layout stay a separate package? (RR-layout-08)
 
 Recommendations: T33, T34, T35
 
-Answer:
+Answer: Layout moves into the main package, and the separate package ends. (suggested answer, taken on Steven's request of 2026-12-26)
 
 ### Owner question
 
@@ -45,7 +45,7 @@ Decision 3: Do the builders keep `IBuilder<T>` from TimeWarp.Builder? (RR-x-01)
 
 Recommendations: none directly
 
-Answer:
+Answer: The builders drop `IBuilder<T>` and the dependency on TimeWarp.Builder, which is being retired. (suggested answer, taken on Steven's request of 2026-12-26)
 
 ### Owner question
 
@@ -53,7 +53,7 @@ Decision 4: When should optional columns drop? (RR-widgets-10)
 
 Recommendations: none directly
 
-Answer:
+Answer: A wrapping column that states a `MinWidth` counts with that width when optional columns are dropped. (suggested answer, taken on Steven's request of 2026-12-26)
 
 ### Owner question
 
@@ -61,7 +61,7 @@ Decision 5: Do the format overloads and `FormatProvider` stay? (RR-core-io-06)
 
 Recommendations: none directly
 
-Answer:
+Answer: The format overloads and `FormatProvider` are deleted. (suggested answer, taken on Steven's request of 2026-12-26)
 
 ### Owner question
 
@@ -69,7 +69,7 @@ Decision 6: Does the static `Terminal.CancelKeyPress` stay? (RR-core-io-07)
 
 Recommendations: T31, T32
 
-Answer:
+Answer: The static `Terminal.CancelKeyPress` is deleted. (suggested answer, taken on Steven's request of 2026-12-26)
 
 ### Owner question
 
@@ -77,7 +77,7 @@ Decision 7: Do widget colors follow `SupportsColor`? (RR-widgets-15)
 
 Recommendations: none directly
 
-Answer:
+Answer: Widget colors follow `SupportsColor`. (suggested answer, taken on Steven's request of 2026-12-26)
 
 ## Blocked
 
