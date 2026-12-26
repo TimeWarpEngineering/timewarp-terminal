@@ -74,8 +74,7 @@ public static partial class Terminal
 
   private sealed class FormatProviderBox
   {
-    [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")]
-    public required IFormatProvider? Provider { get; init; }
+    public required IFormatProvider? FormatProvider { get; init; }
   }
 
   /// <summary>
@@ -118,13 +117,13 @@ public static partial class Terminal
   public static IFormatProvider? FormatProvider
   {
     get => FormatProviderAsyncLocal.Value is FormatProviderBox formatProviderBox
-      ? formatProviderBox.Provider
+      ? formatProviderBox.FormatProvider
       : ProcessFormatProvider;
     set
     {
       if (ScopeAsyncLocal.Value is not null)
       {
-        FormatProviderAsyncLocal.Value = new FormatProviderBox { Provider = value };
+        FormatProviderAsyncLocal.Value = new FormatProviderBox { FormatProvider = value };
       }
       else
       {
