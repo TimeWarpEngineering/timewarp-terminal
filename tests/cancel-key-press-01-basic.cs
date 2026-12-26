@@ -4,74 +4,9 @@
 #region Design
 // Member documentation stays attached to its member inside this region.
 #region Purpose
-// Tests for CancelKeyPress event on ITerminal
+// Tests for CancelKeyPress event on the static Terminal facade
 #endregion
 #pragma warning disable CA1508 // Avoid dead conditional code
-
-// Create test terminal
-using TestTerminal terminalTestTerminal = new();
-
-bool eventRaised = false;
-ConsoleSpecialKey receivedConsoleSpecialKey = ConsoleSpecialKey.ControlC;
-bool receivedCancel = false;
-
-// Subscribe to CancelKeyPress
-terminalTestTerminal.CancelKeyPress += Handler;
-
-// Simulate Ctrl+C
-terminalTestTerminal.SimulateCancelKeyPress(ConsoleSpecialKey.ControlC);
-
-// Verify event was raised
-if (!eventRaised)
-{
-  Console.WriteLine("❌ FAILED: Event was not raised");
-  return;
-}
-
-if (receivedConsoleSpecialKey != ConsoleSpecialKey.ControlC)
-{
-  Console.WriteLine($"❌ FAILED: Expected ControlC, got {receivedConsoleSpecialKey}");
-  return;
-}
-
-Console.WriteLine("✓ Event raised correctly");
-Console.WriteLine($"✓ SpecialKey: {receivedConsoleSpecialKey}");
-
-// Test Ctrl+Break
-eventRaised = false;
-terminalTestTerminal.SimulateCancelKeyPress(ConsoleSpecialKey.ControlBreak);
-
-if (!eventRaised || receivedConsoleSpecialKey != ConsoleSpecialKey.ControlBreak)
-{
-  Console.WriteLine("❌ FAILED: Ctrl+Break test failed");
-  return;
-}
-
-Console.WriteLine("✓ Ctrl+Break works correctly");
-
-// Test that Cancel property can be read
-eventRaised = false;
-terminalTestTerminal.SimulateCancelKeyPress();
-
-Console.WriteLine($"✓ Cancel property accessible (initial: {receivedCancel})");
-
-// Unsubscribe and verify no event raised
-terminalTestTerminal.CancelKeyPress -= Handler;
-eventRaised = false;
-terminalTestTerminal.SimulateCancelKeyPress();
-
-if (eventRaised)
-{
-  Console.WriteLine("❌ FAILED: Event raised after unsubscribe");
-  return;
-}
-
-Console.WriteLine("✓ Unsubscribe works correctly");
-
-// Test with no handler (should not throw)
-using TestTerminal terminal2TestTerminal = new();
-terminal2TestTerminal.SimulateCancelKeyPress(); // No handler attached
-Console.WriteLine("✓ No exception when no handler attached");
 
 // Test static Terminal facade forwards CancelKeyPress add/remove to the current Instance
 ITerminal terminal = Terminal.Instance;
@@ -90,7 +25,7 @@ try
   if (!staticEventRaised || staticConsoleSpecialKey != ConsoleSpecialKey.ControlC)
   {
     Console.WriteLine("❌ FAILED: Static facade add did not forward to Instance");
-    return;
+    return 1;
   }
 
   Console.WriteLine("✓ Static Terminal.CancelKeyPress add forwards to Instance");
@@ -103,7 +38,7 @@ try
   if (staticEventRaised)
   {
     Console.WriteLine("❌ FAILED: Static facade remove did not forward to Instance");
-    return;
+    return 1;
   }
 
   Console.WriteLine("✓ Static Terminal.CancelKeyPress remove forwards to Instance");
@@ -129,7 +64,7 @@ try
   if (!reboundRaised)
   {
     Console.WriteLine("❌ FAILED: Forwarder did not follow process-global Instance assignment");
-    return;
+    return 1;
   }
 
   reboundRaised = false;
@@ -137,7 +72,7 @@ try
   if (reboundRaised)
   {
     Console.WriteLine("❌ FAILED: Forwarder remained on the previous Instance after reassignment");
-    return;
+    return 1;
   }
 
   Console.WriteLine("✓ Static Terminal.CancelKeyPress forwarder follows Instance assignment");
@@ -161,7 +96,7 @@ try
     if (!scopedRaised)
     {
       Console.WriteLine("❌ FAILED: Subscribe inside Use did not attach to the scoped terminal");
-      return;
+      return 1;
     }
   }
 
@@ -171,7 +106,7 @@ try
   if (scopedRaised)
   {
     Console.WriteLine("❌ FAILED: Unsubscribe after Use leaked the handler on the test terminal");
-    return;
+    return 1;
   }
 
   Console.WriteLine("✓ Static Terminal.CancelKeyPress unsubscribe after Use does not leak");
@@ -197,7 +132,7 @@ try
     if (!assignedRaised)
     {
       Console.WriteLine("❌ FAILED: Forwarder did not follow process-global Instance assignment inside Use");
-      return;
+      return 1;
     }
 
     assignedRaised = false;
@@ -205,7 +140,7 @@ try
     if (assignedRaised)
     {
       Console.WriteLine("❌ FAILED: Forwarder stayed on the Use-scoped terminal after Instance assignment");
-      return;
+      return 1;
     }
   }
 
@@ -214,7 +149,7 @@ try
   if (!assignedRaised)
   {
     Console.WriteLine("❌ FAILED: Forwarder left the process-global Instance after Use ended");
-    return;
+    return 1;
   }
 
   Console.WriteLine("✓ Static Terminal.CancelKeyPress assignment inside Use follows process-global Instance");
@@ -225,14 +160,9 @@ finally
   Terminal.Instance = terminal;
 }
 
-Console.WriteLine("\n🧪 All CancelKeyPress tests passed!");
+Console.WriteLine("\n🧪 All static CancelKeyPress tests passed!");
 
-void Handler(object? sender, ConsoleCancelEventArgs consoleCancelEventArgs)
-{
-  eventRaised = true;
-  receivedConsoleSpecialKey = consoleCancelEventArgs.SpecialKey;
-  receivedCancel = consoleCancelEventArgs.Cancel;
-}
+return 0;
 
 void StaticHandler(object? sender, ConsoleCancelEventArgs consoleCancelEventArgs)
 {

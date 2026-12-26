@@ -6,7 +6,7 @@ The repository review found the problems below. This task fixes them together.
 
 ## Checklist
 
-- [ ] **RR-core-io-01:** CancelKeyPress runfile exits 0 on a failed check.
+- [x] **RR-core-io-01:** CancelKeyPress runfile exits 0 on a failed check.
 
 ## What to do
 
