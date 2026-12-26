@@ -10,9 +10,9 @@ The repository review found the problems below. This task fixes them together.
 
 ## Checklist
 
-- [ ] **RR-ansi-text-07:** One type for the open style state.
-- [ ] **RR-ansi-text-09:** Publish the truncation helpers that ganda had to rewrite.
-- [ ] **RR-ansi-text-12:** Remove 1.0 release history and generated-looking local names.
+- [x] **RR-ansi-text-07:** One type for the open style state.
+- [x] **RR-ansi-text-09:** Publish the truncation helpers that ganda had to rewrite.
+- [x] **RR-ansi-text-12:** Remove 1.0 release history and generated-looking local names.
 
 ## What to do
 

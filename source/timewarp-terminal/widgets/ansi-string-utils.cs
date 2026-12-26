@@ -220,17 +220,57 @@ public static partial class AnsiStringUtils
     return TakeVisibleFromStart(text, maxWidth);
   }
 
+  private const string TruncationMarker = "…";
+  internal static int TruncationMarkerWidth => GetVisibleLength(TruncationMarker);
+
+  /// <summary>
+  /// Fits text to a terminal column limit, placing a plain ellipsis at the start, middle
+  /// or end when the text overflows. Wide graphemes are never split. Middle truncation
+  /// gives the extra column to the start when the remaining width is odd.
+  /// </summary>
+  public static string TruncateWithEllipsis(string? text, int maxWidth, TruncateMode truncateMode)
+  {
+    if (string.IsNullOrEmpty(text) || maxWidth <= 0)
+    {
+      return string.Empty;
+    }
+
+    if (GetVisibleLength(text) <= maxWidth)
+    {
+      return text;
+    }
+
+    int keptWidth = maxWidth - TruncationMarkerWidth;
+    if (keptWidth <= 0)
+    {
+      return keptWidth == 0 ? TruncationMarker : string.Empty;
+    }
+
+    if (truncateMode == TruncateMode.Start)
+    {
+      return TruncationMarker + TakeVisibleFromEnd(text, keptWidth);
+    }
+
+    if (truncateMode == TruncateMode.Middle)
+    {
+      int endWidth = keptWidth / 2;
+      string end = endWidth > 0 ? TakeVisibleFromEnd(text, endWidth) : string.Empty;
+      return TakeVisibleFromStart(text, keptWidth - endWidth) + TruncationMarker + end;
+    }
+
+    return TakeVisibleFromStart(text, keptWidth) + TruncationMarker;
+  }
+
   /// <summary>
   /// Takes up to <paramref name="maxColumns"/> visible columns from the start of the text,
   /// keeping embedded ANSI codes in their original positions. Never splits a wide grapheme.
   /// If the text is cut while SGR styling or a hyperlink is active, closing sequences are
   /// appended so the style does not bleed past the kept portion.
   /// </summary>
-  internal static string TakeVisibleFromStart(string text, int maxColumns)
+  private static string TakeVisibleFromStart(string text, int maxColumns)
   {
     StringBuilder resultStringBuilder = new();
-    StringBuilder sgrStateStringBuilder = new();
-    string? hyperlinkState = null;
+    AnsiState ansiState = new();
     int width = 0;
     bool cut = false;
 
@@ -244,7 +284,7 @@ public static partial class AnsiStringUtils
       if (textSegment.IsAnsiCode)
       {
         _ = resultStringBuilder.Append(textSegment.Text);
-        UpdateAnsiState(sgrStateStringBuilder, ref hyperlinkState, textSegment.Text);
+        ansiState.Apply(textSegment.Text);
         continue;
       }
 
@@ -267,15 +307,7 @@ public static partial class AnsiStringUtils
 
     if (cut)
     {
-      if (hyperlinkState is not null)
-      {
-        _ = resultStringBuilder.Append(HyperlinkClose);
-      }
-
-      if (sgrStateStringBuilder.Length > 0)
-      {
-        _ = resultStringBuilder.Append(AnsiColors.Reset);
-      }
+      ansiState.AppendClose(resultStringBuilder);
     }
 
     return resultStringBuilder.ToString();
@@ -287,74 +319,41 @@ public static partial class AnsiStringUtils
   /// splits a wide grapheme. SGR styling and any hyperlink established by the discarded
   /// prefix are replayed before the kept tail so it renders with its original style.
   /// </summary>
-  internal static string TakeVisibleFromEnd(string text, int maxColumns)
+  private static string TakeVisibleFromEnd(string text, int maxColumns)
   {
     List<TextSegment> segments = ParseTextSegments(text);
 
-    // First pass: collect grapheme widths to find the grapheme-aligned keep width from the end
-    List<int> graphemeWidths = [];
-    int totalWidth = 0;
-
-    foreach (TextSegment segmentTextSegment in segments)
-    {
-      if (segmentTextSegment.IsAnsiCode)
-      {
-        continue;
-      }
-
-      TextElementEnumerator graphemeEnumTextElementEnumerator = StringInfo.GetTextElementEnumerator(segmentTextSegment.Text);
-      while (graphemeEnumTextElementEnumerator.MoveNext())
-      {
-        int graphemeWidth = UnicodeWidth.GetTextWidth(graphemeEnumTextElementEnumerator.GetTextElement());
-        graphemeWidths.Add(graphemeWidth);
-        totalWidth += graphemeWidth;
-      }
-    }
-
-    if (totalWidth <= maxColumns)
+    int skipWidth = GetPrefixWidthToSkip(segments, maxColumns);
+    if (skipWidth == 0)
     {
       return text;
     }
 
-    int keepWidth = 0;
-    for (int i = graphemeWidths.Count - 1; i >= 0; i--)
-    {
-      if (keepWidth + graphemeWidths[i] > maxColumns)
-      {
-        break;
-      }
-
-      keepWidth += graphemeWidths[i];
-    }
-
-    int skipWidth = totalWidth - keepWidth;
-
-    // Second pass: fold discarded-prefix codes into carry state, emit the kept span verbatim
+    // Fold discarded-prefix codes into carry state, emit the kept span verbatim
     StringBuilder keptStringBuilder = new();
-    StringBuilder sgrStateStringBuilder = new();
-    string? hyperlinkState = null;
+    AnsiState ansiState = new();
     int accumulated = 0;
 
-    foreach (TextSegment other2segmentTextSegment in segments)
+    foreach (TextSegment textSegment in segments)
     {
-      if (other2segmentTextSegment.IsAnsiCode)
+      if (textSegment.IsAnsiCode)
       {
         if (accumulated < skipWidth)
         {
-          UpdateAnsiState(sgrStateStringBuilder, ref hyperlinkState, other2segmentTextSegment.Text);
+          ansiState.Apply(textSegment.Text);
         }
         else
         {
-          _ = keptStringBuilder.Append(other2segmentTextSegment.Text);
+          _ = keptStringBuilder.Append(textSegment.Text);
         }
 
         continue;
       }
 
-      TextElementEnumerator other2graphemeEnumTextElementEnumerator = StringInfo.GetTextElementEnumerator(other2segmentTextSegment.Text);
-      while (other2graphemeEnumTextElementEnumerator.MoveNext())
+      TextElementEnumerator textElementEnumerator = StringInfo.GetTextElementEnumerator(textSegment.Text);
+      while (textElementEnumerator.MoveNext())
       {
-        string grapheme = other2graphemeEnumTextElementEnumerator.GetTextElement();
+        string grapheme = textElementEnumerator.GetTextElement();
 
         if (accumulated < skipWidth)
         {
@@ -368,17 +367,49 @@ public static partial class AnsiStringUtils
     }
 
     StringBuilder resultStringBuilder = new();
-    _ = resultStringBuilder.Append(sgrStateStringBuilder);
-
-    if (hyperlinkState is not null)
-    {
-      _ = resultStringBuilder.Append(hyperlinkState);
-    }
-
+    ansiState.AppendOpen(resultStringBuilder);
     _ = resultStringBuilder.Append(keptStringBuilder);
-
     return resultStringBuilder.ToString();
   }
 
+  private static int GetPrefixWidthToSkip(List<TextSegment> segments, int maxColumns)
+  {
+    List<int> graphemeWidths = [];
+    int totalWidth = 0;
+
+    foreach (TextSegment textSegment in segments)
+    {
+      if (textSegment.IsAnsiCode)
+      {
+        continue;
+      }
+
+      TextElementEnumerator textElementEnumerator = StringInfo.GetTextElementEnumerator(textSegment.Text);
+      while (textElementEnumerator.MoveNext())
+      {
+        int graphemeWidth = UnicodeWidth.GetTextWidth(textElementEnumerator.GetTextElement());
+        graphemeWidths.Add(graphemeWidth);
+        totalWidth += graphemeWidth;
+      }
+    }
+
+    if (totalWidth <= maxColumns)
+    {
+      return 0;
+    }
+
+    int keepWidth = 0;
+    for (int i = graphemeWidths.Count - 1; i >= 0; i--)
+    {
+      if (keepWidth + graphemeWidths[i] > maxColumns)
+      {
+        break;
+      }
+
+      keepWidth += graphemeWidths[i];
+    }
+
+    return totalWidth - keepWidth;
+  }
 }
 #endregion

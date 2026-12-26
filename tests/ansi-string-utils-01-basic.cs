@@ -20,6 +20,30 @@ namespace TimeWarp.Terminal.Tests.Core.AnsiStringUtils
     [ModuleInitializer]
     internal static void Register() => RegisterTests<AnsiStringUtilsTests>();
 
+    public static async Task Should_place_ellipsis_within_the_column_budget()
+    {
+      TimeWarp.Terminal.AnsiStringUtils.TruncateWithEllipsis("abcdef", 4, TruncateMode.Start).ShouldBe("…def");
+      TimeWarp.Terminal.AnsiStringUtils.TruncateWithEllipsis("abcdef", 4, TruncateMode.Middle).ShouldBe("ab…f");
+      TimeWarp.Terminal.AnsiStringUtils.TruncateWithEllipsis("abcdef", 4, TruncateMode.End).ShouldBe("abc…");
+      TimeWarp.Terminal.AnsiStringUtils.TruncateWithEllipsis("a", 1, TruncateMode.End).ShouldBe("a");
+      TimeWarp.Terminal.AnsiStringUtils.TruncateWithEllipsis("界", 1, TruncateMode.End).ShouldBe("…");
+      TimeWarp.Terminal.AnsiStringUtils.TruncateWithEllipsis("界", 0, TruncateMode.End).ShouldBe("");
+      TimeWarp.Terminal.AnsiStringUtils.TruncateWithEllipsis("ab界z", 3, TruncateMode.Start).ShouldBe("…z");
+
+      await Task.CompletedTask;
+    }
+
+    public static async Task Should_keep_the_middle_ellipsis_outside_the_link_and_color()
+    {
+      const string open = "\x1b[31m\x1b]8;;https://example.com\x1b\\";
+      const string close = "\x1b]8;;\x1b\\\x1b[0m";
+      string result = TimeWarp.Terminal.AnsiStringUtils.TruncateWithEllipsis(open + "abcdef" + close, 5, TruncateMode.Middle);
+
+      result.ShouldBe(open + "ab" + close + "…" + open + "ef" + close);
+
+      await Task.CompletedTask;
+    }
+
     public static async Task Should_strip_basic_ansi_codes()
     {
       // Arrange

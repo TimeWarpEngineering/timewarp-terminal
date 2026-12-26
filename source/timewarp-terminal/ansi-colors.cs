@@ -11,9 +11,6 @@ namespace TimeWarp.Terminal;
 // to the dim SGR range 30-37 (backgrounds 40-47) and the normal colors map to the bright range
 // 90-97 (backgrounds 100-107). The two grays cross over: DarkGray is bright black (90/100) and
 // Gray is dim white (37/47), matching how conhost renders them.
-// RELEASE NOTE (1.0): GetForeground/GetBackground previously collapsed dark and normal colors to
-// the same dim SGR code (e.g. Red and DarkRed both emitted 31). Output now uses the standard
-// mapping above, so normal colors render bright — a visible-output change.
 #endregion
 
 /// <summary>
