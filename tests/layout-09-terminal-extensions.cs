@@ -1,10 +1,10 @@
 #!/usr/bin/env -S dotnet --
-#:project $(SourceDirectory)timewarp-terminal-layout/timewarp-terminal-layout.csproj
+#:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
 #region Design
 // Member documentation stays attached to its member inside this region.
 #region Purpose
-// Test ITerminal WriteLayout + static TerminalLayout facade
+// Test ITerminal WriteLayout + static Terminal facade
 #endregion
 // CA1849: We deliberately test sync methods in async test methods
 #pragma warning disable CA1849
@@ -54,7 +54,7 @@ namespace TimeWarp.Terminal.Tests.FlexLayout.TerminalExtensions
 
       try
       {
-        TerminalLayout.WriteLayout(layoutBuilder => layoutBuilder
+        Terminal.WriteLayout(layoutBuilder => layoutBuilder
           .Direction(FlexDirection.Column)
           .Item("Alpha")
           .Item("Beta"));

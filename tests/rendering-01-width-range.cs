@@ -1,5 +1,5 @@
 #!/usr/bin/env -S dotnet --
-#:project $(SourceDirectory)timewarp-terminal-layout/timewarp-terminal-layout.csproj
+#:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
 #region Purpose
 // Check shared rendering rules for reproducible inputs at every width in a range.

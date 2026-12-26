@@ -9,7 +9,7 @@ namespace TimeWarp.Terminal;
 // internals stay authoritative: we supply a floor that accounts for panel horizontal
 // padding (bordered panel min = 2 + 2*padH + 1), then Render(assignedWidth).
 // Natural widths prefer public widget surface (Content, Title) over internals. Table natural
-// width delegates to Table.MeasureNaturalWidth (internal, InternalsVisibleTo this assembly) so
+// width delegates to Table.MeasureNaturalWidth so
 // the widest explicit line per cell is measured in one place.
 #endregion
 

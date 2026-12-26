@@ -1,7 +1,7 @@
 namespace TimeWarp.Terminal;
 
 #region Purpose
-// Table, panel, rule, and hyperlink writes on the Terminal facade.
+// Table, panel, rule, layout, and hyperlink writes on the Terminal facade.
 #endregion
 
 #region Design
@@ -344,4 +344,22 @@ public static partial class Terminal
     _ = terminal.WriteLine(link);
   }
 
+  /// <summary>
+  /// Builds and writes a layout using the current <see cref="Instance"/>.
+  /// </summary>
+  /// <param name="configure">Configures the layout builder.</param>
+  public static void WriteLayout(Action<LayoutBuilder> configure)
+    => Instance.WriteLayout(configure);
+
+  /// <summary>
+  /// Builds and writes a layout with optional colors using the current terminal instance.
+  /// </summary>
+  /// <param name="configure">Configures the layout builder.</param>
+  /// <param name="foregroundColor">Optional foreground color.</param>
+  /// <param name="backgroundColor">Optional background color.</param>
+  public static void WriteLayout(
+    Action<LayoutBuilder> configure,
+    [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? foregroundColor,
+    [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? backgroundColor = null)
+    => Instance.WriteLayout(configure, foregroundColor, backgroundColor);
 }

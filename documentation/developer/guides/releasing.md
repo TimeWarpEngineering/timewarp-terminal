@@ -12,9 +12,7 @@ does not rebuild.
 
 - **Version source of truth:** `<Version>` in `source/Directory.Build.props`.
   There is no MinVer and no per-project version override. The tag is `v{Version}`.
-- **One version, lockstep.** `TimeWarp.Terminal` and `TimeWarp.Terminal.Layout`
-  share that version and release together. A project that must not ship sets
-  `IsPackable=false`. Do not add `<Version>` to a csproj.
+- `TimeWarp.Terminal` includes layouts. Keep the version in the shared props file.
 - **Packable set is derived.** `IsPackable` and `PackageId` come from MSBuild
   evaluation of every `*.csproj` under `source/`. Adding or removing a packable
   project changes what ships. The release gate also evaluates each project's

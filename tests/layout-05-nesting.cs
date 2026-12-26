@@ -1,5 +1,5 @@
 #!/usr/bin/env -S dotnet --
-#:project $(SourceDirectory)timewarp-terminal-layout/timewarp-terminal-layout.csproj
+#:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
 #region Design
 // Member documentation stays attached to its member inside this region.
