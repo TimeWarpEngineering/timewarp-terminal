@@ -79,258 +79,139 @@ public static class UnicodeWidth
       return 0;
     }
 
-    // ── Emoji_Presentation=Yes code points (U+2000-U+2BFF) ──
-    // Source: Unicode 16.0 emoji-data.txt — only code points that render
-    // as width 2 without VS16. Text-presentation characters become width 2
-    // when combined with VS16 as multi-codepoint clusters (handled by GetTextWidth).
-    if (value is 0x231A or 0x231B                       // ⌚⌛
-        or (>= 0x23E9 and <= 0x23EC)                    // ⏩⏪⏫⏬
-        or 0x23F0 or 0x23F3                              // ⏰⏳
-        or 0x25FD or 0x25FE                              // ◽◾
-        or 0x2614 or 0x2615                              // ☔☕
-        or (>= 0x2648 and <= 0x2653)                     // ♈♉♊♋♌♍♎♏♐♑♒♓
-        or 0x267F or 0x2693 or 0x26A1                    // ♿⚓⚡
-        or 0x26AA or 0x26AB                              // ⚪⚫
-        or 0x26BD or 0x26BE                              // ⚽⚾
-        or 0x26C4 or 0x26C5 or 0x26CE                   // ⛄⛅⛎
-        or 0x26D4 or 0x26EA                              // ⛔⛪
-        or 0x26F2 or 0x26F3 or 0x26F5                    // ⛲⛳⛵
-        or 0x26FA or 0x26FD                              // ⛺⛽
-        or 0x2705                                        // ✅
-        or 0x270A or 0x270B                              // ✊✋
-        or 0x2728                                        // ✨
-        or 0x274C or 0x274E                              // ❌❎
-        or (>= 0x2753 and <= 0x2755) or 0x2757           // ❓❔❕❗
-        or (>= 0x2795 and <= 0x2797)                     // ➕➖➗
-        or 0x27B0 or 0x27BF                              // ➰➿
-        or 0x2B1B or 0x2B1C                              // ⬛⬜
-        or 0x2B50 or 0x2B55)                             // ⭐⭕
-    {
-      return 2;
-    }
-
-    // Wide angle brackets
-    if (value is >= 0x2329 and <= 0x232A)
-    {
-      return 2;
-    }
-
-    // ── CJK ranges (width 2) ──
-
-    // CJK Radicals, Kangxi, Ideographic Description
-    if (value is >= 0x2E80 and <= 0x303E)
-    {
-      return 2;
-    }
-    // Hiragana, Katakana, Bopomofo, CJK Compatibility (full block to U+33FF)
-    if (value is >= 0x3041 and <= 0x33FF)
-    {
-      return 2;
-    }
-    // CJK Unified Ideographs Extension A
-    if (value is >= 0x3400 and <= 0x4DBF)
-    {
-      return 2;
-    }
-    // CJK Unified Ideographs
-    if (value is >= 0x4E00 and <= 0x9FFF)
-    {
-      return 2;
-    }
-    // Yi Syllables and Radicals
-    if (value is >= 0xA000 and <= 0xA4CF)
-    {
-      return 2;
-    }
-    // Hangul Jamo Extended-A
-    if (value is >= 0xA960 and <= 0xA97F)
-    {
-      return 2;
-    }
-    // Hangul Syllables
-    if (value is >= 0xAC00 and <= 0xD7A3)
-    {
-      return 2;
-    }
-    // CJK Compatibility Ideographs
-    if (value is >= 0xF900 and <= 0xFAFF)
-    {
-      return 2;
-    }
-
-    // ── CJK and Fullwidth forms ──
-
-    // Vertical Forms
-    if (value is >= 0xFE10 and <= 0xFE19)
-    {
-      return 2;
-    }
-    // CJK Compatibility Forms
-    if (value is >= 0xFE30 and <= 0xFE6F)
-    {
-      return 2;
-    }
-    // Fullwidth Latin, Punctuation, Katakana, Hangul
-    if (value is >= 0xFF01 and <= 0xFF60)
-    {
-      return 2;
-    }
-    // Fullwidth Signs
-    if (value is >= 0xFFE0 and <= 0xFFE6)
-    {
-      return 2;
-    }
-
-    // ── Hangul Jamo ──
-
-    if (value is >= 0x1100 and <= 0x115F)
-    {
-      return 2;
-    }
-
-    // ── Emoji blocks (Supplementary Multilingual Plane) ──
-    // Only EAW=W / Emoji_Presentation=Yes ranges are wide. Narrow (EAW=N)
-    // blocks fall through to the width-1 default: Mahjong U+1F000-U+1F02B
-    // (except U+1F004), Dominos U+1F030-U+1F093, Playing Cards
-    // U+1F0A0-U+1F0F5 (except U+1F0CF), most Enclosed Alphanumeric Supplement
-    // U+1F100-U+1F1AC, Ornamental Dingbats U+1F650-U+1F67F, Alchemical
-    // Symbols U+1F700-U+1F77F, most Geometric Shapes Extended
-    // U+1F780-U+1F7D8, and Supplemental Arrows-C U+1F800-U+1F8B1.
-
-    // Mahjong Tile Red Dragon (emoji presentation)
-    if (value is 0x1F004)
-    {
-      return 2;
-    }
-    // Playing Card Black Joker (emoji presentation)
-    if (value is 0x1F0CF)
-    {
-      return 2;
-    }
-    // Enclosed Alphanumeric Supplement emoji (AB button; squared CL..VS)
-    if (value is 0x1F18E or (>= 0x1F191 and <= 0x1F19A))
-    {
-      return 2;
-    }
-    // Regional indicator symbols (flag emoji components)
-    if (value is >= 0x1F1E0 and <= 0x1F1FF)
-    {
-      return 2;
-    }
-    // Enclosed Ideographic Supplement
-    if (value is (>= 0x1F200 and <= 0x1F202)
-        or (>= 0x1F210 and <= 0x1F23B)
-        or (>= 0x1F240 and <= 0x1F248)
-        or 0x1F250 or 0x1F251
-        or (>= 0x1F260 and <= 0x1F265))
-    {
-      return 2;
-    }
-    // Miscellaneous Symbols and Pictographs, Emoticons
-    if (value is >= 0x1F300 and <= 0x1F64F)
-    {
-      return 2;
-    }
-    // Transport and Map Symbols (wide/emoji-presentation subranges)
-    if (value is (>= 0x1F680 and <= 0x1F6D7)
-        or (>= 0x1F6DC and <= 0x1F6EC)
-        or (>= 0x1F6F4 and <= 0x1F6FC))
-    {
-      return 2;
-    }
-    // Geometric Shapes Extended: large colored circles and squares
-    if (value is (>= 0x1F7E0 and <= 0x1F7EB) or 0x1F7F0)
-    {
-      return 2;
-    }
-    // Supplemental Symbols and Pictographs
-    if (value is >= 0x1F900 and <= 0x1F9FF)
-    {
-      return 2;
-    }
-    // Symbols and Pictographs Extended-A
-    if (value is >= 0x1FA70 and <= 0x1FAFF)
-    {
-      return 2;
-    }
-
-    // ── Other wide SMP scripts ──
-
-    // Tangut, Tangut Components
-    if (value is >= 0x17000 and <= 0x187F7)
-    {
-      return 2;
-    }
-    // Tangut Supplement, Khitan Small Script
-    if (value is >= 0x18800 and <= 0x18CD5)
-    {
-      return 2;
-    }
-    // Kana Extended-B
-    if (value is >= 0x1AFF0 and <= 0x1AFFE)
-    {
-      return 2;
-    }
-    // Kana Supplement, Kana Extended-A, Small Kana Extension
-    if (value is (>= 0x1B000 and <= 0x1B122)
-        or 0x1B132
-        or (>= 0x1B150 and <= 0x1B152)
-        or 0x1B155
-        or (>= 0x1B164 and <= 0x1B167))
-    {
-      return 2;
-    }
-    // Nushu
-    if (value is >= 0x1B170 and <= 0x1B2FB)
-    {
-      return 2;
-    }
-
-    // ── CJK Extensions in Supplementary Ideographic Plane ──
-
-    // CJK Extension B
-    if (value is >= 0x20000 and <= 0x2A6DF)
-    {
-      return 2;
-    }
-    // CJK Extension C
-    if (value is >= 0x2A700 and <= 0x2B73F)
-    {
-      return 2;
-    }
-    // CJK Extension D
-    if (value is >= 0x2B740 and <= 0x2B81F)
-    {
-      return 2;
-    }
-    // CJK Extension E
-    if (value is >= 0x2B820 and <= 0x2CEAF)
-    {
-      return 2;
-    }
-    // CJK Extension F
-    if (value is >= 0x2CEB0 and <= 0x2EBEF)
-    {
-      return 2;
-    }
-    // CJK Compatibility Ideographs Supplement
-    if (value is >= 0x2F800 and <= 0x2FA1F)
-    {
-      return 2;
-    }
-    // CJK Extension G
-    if (value is >= 0x30000 and <= 0x3134F)
-    {
-      return 2;
-    }
-    // CJK Extension H
-    if (value is >= 0x31350 and <= 0x323AF)
-    {
-      return 2;
-    }
-
-    return 1;
+    // Count boundaries at or below the rune. Odd counts are inside a wide interval.
+    int index = WideBoundaries.BinarySearch(value);
+    int boundaryCount = index >= 0 ? index + 1 : ~index;
+    return boundaryCount % 2 == 1 ? 2 : 1;
   }
+
+  // Generated by tools/generate-unicode-width.py from Unicode 16 EastAsianWidth.txt
+  // and emoji-data.txt. Each pair is [start, exclusive end).
+  // © 2024 Unicode®, Inc. https://www.unicode.org/license.txt
+  private static ReadOnlySpan<int> WideBoundaries => [
+    0x1100, 0x1160,
+    0x231A, 0x231C,
+    0x2329, 0x232B,
+    0x23E9, 0x23ED,
+    0x23F0, 0x23F1,
+    0x23F3, 0x23F4,
+    0x25FD, 0x25FF,
+    0x2614, 0x2616,
+    0x2630, 0x2638,
+    0x2648, 0x2654,
+    0x267F, 0x2680,
+    0x268A, 0x2690,
+    0x2693, 0x2694,
+    0x26A1, 0x26A2,
+    0x26AA, 0x26AC,
+    0x26BD, 0x26BF,
+    0x26C4, 0x26C6,
+    0x26CE, 0x26CF,
+    0x26D4, 0x26D5,
+    0x26EA, 0x26EB,
+    0x26F2, 0x26F4,
+    0x26F5, 0x26F6,
+    0x26FA, 0x26FB,
+    0x26FD, 0x26FE,
+    0x2705, 0x2706,
+    0x270A, 0x270C,
+    0x2728, 0x2729,
+    0x274C, 0x274D,
+    0x274E, 0x274F,
+    0x2753, 0x2756,
+    0x2757, 0x2758,
+    0x2795, 0x2798,
+    0x27B0, 0x27B1,
+    0x27BF, 0x27C0,
+    0x2B1B, 0x2B1D,
+    0x2B50, 0x2B51,
+    0x2B55, 0x2B56,
+    0x2E80, 0x2E9A,
+    0x2E9B, 0x2EF4,
+    0x2F00, 0x2FD6,
+    0x2FF0, 0x303F,
+    0x3041, 0x3097,
+    0x3099, 0x3100,
+    0x3105, 0x3130,
+    0x3131, 0x318F,
+    0x3190, 0x31E6,
+    0x31EF, 0x321F,
+    0x3220, 0x3248,
+    0x3250, 0xA48D,
+    0xA490, 0xA4C7,
+    0xA960, 0xA97D,
+    0xAC00, 0xD7A4,
+    0xF900, 0xFB00,
+    0xFE10, 0xFE1A,
+    0xFE30, 0xFE53,
+    0xFE54, 0xFE67,
+    0xFE68, 0xFE6C,
+    0xFF01, 0xFF61,
+    0xFFE0, 0xFFE7,
+    0x16FE0, 0x16FE5,
+    0x16FF0, 0x16FF2,
+    0x17000, 0x187F8,
+    0x18800, 0x18CD6,
+    0x18CFF, 0x18D09,
+    0x1AFF0, 0x1AFF4,
+    0x1AFF5, 0x1AFFC,
+    0x1AFFD, 0x1AFFF,
+    0x1B000, 0x1B123,
+    0x1B132, 0x1B133,
+    0x1B150, 0x1B153,
+    0x1B155, 0x1B156,
+    0x1B164, 0x1B168,
+    0x1B170, 0x1B2FC,
+    0x1D300, 0x1D357,
+    0x1D360, 0x1D377,
+    0x1F004, 0x1F005,
+    0x1F0CF, 0x1F0D0,
+    0x1F18E, 0x1F18F,
+    0x1F191, 0x1F19B,
+    0x1F1E6, 0x1F203,
+    0x1F210, 0x1F23C,
+    0x1F240, 0x1F249,
+    0x1F250, 0x1F252,
+    0x1F260, 0x1F266,
+    0x1F300, 0x1F321,
+    0x1F32D, 0x1F336,
+    0x1F337, 0x1F37D,
+    0x1F37E, 0x1F394,
+    0x1F3A0, 0x1F3CB,
+    0x1F3CF, 0x1F3D4,
+    0x1F3E0, 0x1F3F1,
+    0x1F3F4, 0x1F3F5,
+    0x1F3F8, 0x1F43F,
+    0x1F440, 0x1F441,
+    0x1F442, 0x1F4FD,
+    0x1F4FF, 0x1F53E,
+    0x1F54B, 0x1F54F,
+    0x1F550, 0x1F568,
+    0x1F57A, 0x1F57B,
+    0x1F595, 0x1F597,
+    0x1F5A4, 0x1F5A5,
+    0x1F5FB, 0x1F650,
+    0x1F680, 0x1F6C6,
+    0x1F6CC, 0x1F6CD,
+    0x1F6D0, 0x1F6D3,
+    0x1F6D5, 0x1F6D8,
+    0x1F6DC, 0x1F6E0,
+    0x1F6EB, 0x1F6ED,
+    0x1F6F4, 0x1F6FD,
+    0x1F7E0, 0x1F7EC,
+    0x1F7F0, 0x1F7F1,
+    0x1F90C, 0x1F93B,
+    0x1F93C, 0x1F946,
+    0x1F947, 0x1FA00,
+    0x1FA70, 0x1FA7D,
+    0x1FA80, 0x1FA8A,
+    0x1FA8F, 0x1FAC7,
+    0x1FACE, 0x1FADD,
+    0x1FADF, 0x1FAEA,
+    0x1FAF0, 0x1FAF9,
+    0x20000, 0x2FFFE,
+    0x30000, 0x3FFFE,
+  ];
 
   /// <summary>
   /// Gets the terminal display width of a plain text string (no ANSI codes).

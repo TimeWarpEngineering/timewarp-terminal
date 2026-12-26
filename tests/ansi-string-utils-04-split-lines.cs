@@ -29,6 +29,14 @@ namespace TimeWarp.Terminal.Tests.Core.AnsiStringUtilsSplitLines
     [ModuleInitializer]
     internal static void Register() => RegisterTests<AnsiStringUtilsSplitLinesTests>();
 
+    public static async Task Should_expand_each_tab_to_four_spaces_across_styled_lines()
+    {
+      AnsiStringUtils.SplitLines($"{Red}a\tb\r\n\t\tc{Reset}")
+        .ShouldBe([$"{Red}a    b{Reset}", $"{Red}        c{Reset}"]);
+
+      await Task.CompletedTask;
+    }
+
     public static async Task Should_return_one_empty_line_for_null_or_empty_text()
     {
       AnsiStringUtils.SplitLines(null).ShouldBe([""]);

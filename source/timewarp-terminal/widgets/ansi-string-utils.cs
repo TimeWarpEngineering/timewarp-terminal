@@ -7,9 +7,9 @@ namespace TimeWarp.Terminal;
 #endregion
 
 #region Design
-// AnsiRegex covers the full ANSI escape surface, not just SGR: CSI with any final byte (so cursor
+// AnsiRegex recognizes ESC-prefixed CSI with any valid final byte (so cursor
 // movement, erase, and private modes are invisible to measurement), any OSC command terminated by
-// BEL or ST (terminator optional so truncated sequences still strip), and two-byte ESC sequences
+// BEL or ESC \ (terminator optional so truncated sequences still strip), and two-byte ESC sequences
 // with final byte 0x40-0x5F excluding '[' and ']' which open CSI/OSC. [GeneratedRegex] keeps the
 // library AOT-compatible (IsAotCompatible).
 // WrapText tokenizes on breakable whitespace in visible text. U+00A0, U+2007 and U+202F never
@@ -54,10 +54,10 @@ public static partial class AnsiStringUtils
   private static partial Regex AnsiRegex();
 
   /// <summary>
-  /// Removes all ANSI escape codes from a string.
+  /// Removes supported CSI, OSC and two-byte ESC sequences from a string.
   /// </summary>
   /// <param name="text">The text potentially containing ANSI escape codes.</param>
-  /// <returns>The text with all ANSI escape codes removed.</returns>
+  /// <returns>The text with supported escape sequences removed.</returns>
   /// <example>
   /// <code>
   /// string styled = "\x1b[31mError\x1b[0m";
