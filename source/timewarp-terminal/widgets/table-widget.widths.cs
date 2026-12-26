@@ -58,12 +58,37 @@ public sealed partial class Table
     return visible;
   }
 
-  /// <summary>
-  /// Measures the table's natural row width: every visible column at its natural width plus the border,
-  /// padding, and separator overhead. The single measurement shared with Layout.
-  /// </summary>
-  /// <returns>The natural width in terminal columns, or 0 when the table has no visible columns.</returns>
-  internal int MeasureNaturalWidth() => NaturalRowWidth(SelectVisibleColumns());
+  /// <inheritdoc/>
+  public int MinWidth
+  {
+    get
+    {
+      List<VisibleColumn> visible = SelectVisibleColumns();
+      if (visible.Count == 0)
+      {
+        return 1;
+      }
+
+      int kept = Math.Max(1, visible.Count(visibleColumn => ColumnsList[visibleColumn.Index].ColumnDrop == ColumnDrop.None));
+      return ColumnOverhead(kept) + kept;
+    }
+  }
+
+  /// <inheritdoc/>
+  public int NaturalWidth => Math.Max(1, NaturalRowWidth(SelectVisibleColumns()));
+
+  /// <inheritdoc/>
+  public string[] RenderExact(int width)
+  {
+    ArgumentOutOfRangeException.ThrowIfLessThan(width, MinWidth);
+    string[] lines = Render(width);
+    for (int i = 0; i < lines.Length; i++)
+    {
+      lines[i] = AnsiStringUtils.PadRightVisible(lines[i], width);
+    }
+
+    return lines;
+  }
 
   // Each cell counts its widest explicit line. Only visible headers contribute.
   private List<VisibleColumn> SelectVisibleColumns(int? terminalWidth = null)

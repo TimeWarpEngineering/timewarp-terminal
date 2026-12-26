@@ -42,7 +42,7 @@ namespace TimeWarp.Terminal;
 ///     .Padding(2, 1));
 /// </code>
 /// </example>
-public sealed record Panel
+public sealed record Panel : IWidget
 {
   internal Panel() { }
   /// <summary>
@@ -94,21 +94,42 @@ public sealed record Panel
   /// </summary>
   public bool WordWrap { get; init; } = true;
 
+  /// <inheritdoc/>
+  public int MinWidth => (Border == BorderStyle.None ? 0 : 2) + (2 * Math.Max(0, PaddingHorizontal)) + 1;
+
+  /// <inheritdoc/>
+  public int NaturalWidth
+  {
+    get
+    {
+      if (Width is int preferred)
+      {
+        return Math.Max(MinWidth, preferred);
+      }
+
+      int content = AnsiStringUtils.SplitLines(Content).Max(AnsiStringUtils.GetVisibleLength);
+      int header = AnsiStringUtils.GetVisibleLength(AnsiStringUtils.SingleLine(Header ?? ""));
+      int body = MinWidth - 1 + Math.Max(1, content);
+      return header == 0 ? body : Math.Max(body, header + (Border == BorderStyle.None ? MinWidth - 1 : 6));
+    }
+  }
+
   /// <summary>
   /// Renders the panel to an array of strings (one per line).
   /// </summary>
   /// <param name="terminalWidth">The terminal width to use if <see cref="Width"/> is not set.</param>
   /// <returns>The rendered panel lines.</returns>
-  public string[] Render(int terminalWidth = 80)
+  public string[] Render(int terminalWidth = 80) => RenderExact(Math.Max(MinWidth, Width ?? terminalWidth));
+
+  /// <inheritdoc/>
+  public string[] RenderExact(int width)
   {
+    ArgumentOutOfRangeException.ThrowIfLessThan(width, MinWidth);
     bool hasBorder = Border != BorderStyle.None;
     int borderWidth = hasBorder ? 2 : 0;
-    int width = Width ?? terminalWidth;
     int paddingHorizontal = Math.Max(0, PaddingHorizontal);
     int paddingVertical = Math.Max(0, PaddingVertical);
 
-    // Floor at borders + horizontal padding + at least 1 content column
-    width = Math.Max(width, borderWidth + (2 * paddingHorizontal) + 1);
     int contentAreaWidth = width - borderWidth - (2 * paddingHorizontal);
     string padding = new(' ', paddingHorizontal);
     BorderGlyphs borderGlyphs = BorderGlyphs.For(Border);
