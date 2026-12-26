@@ -104,7 +104,7 @@ public static class AnsiHyperlinks
 /// <summary>
 /// Fluent extension methods for creating OSC 8 hyperlinks in terminal output.
 /// OSC 8 hyperlinks are supported by Windows Terminal, iTerm2, VS Code terminal,
-/// Hyper, Konsole, and GNOME Terminal 3.26+.
+/// Hyper, Ghostty, Konsole, and GNOME Terminal 3.26+.
 /// </summary>
 /// <example>
 /// <code>

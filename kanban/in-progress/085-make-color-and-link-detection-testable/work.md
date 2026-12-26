@@ -14,6 +14,7 @@
 - Check that each place still looks as described before changing it. The review read snapshot eb0ee81da.
 - Change only what this card names. Stop before a release.
 - Round 1 M1 requested adding Ghostty to the supported terminals in ITerminal.SupportsHyperlinks.
+- Round 2 M2 requested adding Ghostty after Hyper in Terminal.SupportsHyperlinks, AnsiHyperlinkExtensions and the hyperlink sample.
 
 ## Review
 
@@ -29,6 +30,7 @@
 TimeWarpTerminal evaluates interactivity, color and OSC 8 support from redirect flags and an environment lookup. It recognizes Ghostty and keeps the existing terminal and color rules. A 19-row table replaces checks that depended on the test runner's console and changed process-wide variables.
 
 Round 1 M1 resolved. The public ITerminal.SupportsHyperlinks remarks now list Ghostty alongside the other recognized terminals.
+Round 2 M2 resolved. Terminal.SupportsHyperlinks, AnsiHyperlinkExtensions and the hyperlink sample now list Ghostty consistently with ITerminal.SupportsHyperlinks.
 
 ### How to validate
 
@@ -38,3 +40,6 @@ Round 1 M1 resolved. The public ITerminal.SupportsHyperlinks remarks now list Gh
 - `ganda repo audit --fix` passed 47 checks with zero failures and one advisory for unmatched paths in an existing comparison document and .editorconfig.
 - Round 1 fix — `./bin/dev build` passed with zero warnings and errors. Confirmed Ghostty appears in the generated TimeWarp.Terminal.xml remarks for ITerminal.SupportsHyperlinks. No tests changed or were named by M1, so the earlier test result stands.
 - Round 1 fix — `ganda repo audit --fix` passed 47 checks with zero failures and the same written-paths warning for two unmatched paths.
+- Round 2 fix — `./bin/dev build` passed with zero warnings and errors. All three generated XML lists include Ghostty. M2 named no test file and this pass changed none.
+- Smoke — `dotnet run --file samples/hyperlink-widget.cs` with redirected stdout printed Ghostty between Hyper and Konsole as expected.
+- Round 2 fix — `ganda repo audit --fix` passed 47 checks with zero failures and the existing written-paths warning for two unmatched paths.
