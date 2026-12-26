@@ -9,7 +9,7 @@ namespace TimeWarp.Terminal;
 /// <summary>
 /// Fluent builder for composing <see cref="Layout"/> trees from panels, tables, rules, and text.
 /// </summary>
-public sealed class LayoutBuilder : IBuilder<Layout>
+public sealed class LayoutBuilder
 {
   private FlexDirection FlexDirection = FlexDirection.Column;
   private int GapValue;

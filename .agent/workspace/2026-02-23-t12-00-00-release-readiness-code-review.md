@@ -33,7 +33,7 @@ Focused review of the primary library surface (`IConsole`, `ITerminal`, `Termina
 ### Release Readiness Gaps / Risks
 1. **Project version and dependencies still marked beta**
    - The package version is `1.0.0-beta.7` (`source/Directory.Build.props`).
-   - Several internal dependencies are beta versions (`TimeWarp.Builder`, `TimeWarp.Nuru`, `TimeWarp.Amuru`, etc.) in `Directory.Packages.props`.
+   - Several internal dependencies are beta versions (`TimeWarp.Nuru`, `TimeWarp.Amuru`, etc.) in `Directory.Packages.props`.
    - This signals instability to consumers and will likely block “official” perception unless explicitly justified.
 
 2. **Limited target framework compatibility**

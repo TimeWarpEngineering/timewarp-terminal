@@ -256,7 +256,7 @@ public sealed class Panel
 ///     .Build();
 /// </code>
 /// </example>
-public sealed class PanelBuilder : IBuilder<Panel>
+public sealed class PanelBuilder
 {
   private readonly Panel Panel = new();
 

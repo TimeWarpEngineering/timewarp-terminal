@@ -109,7 +109,7 @@ public sealed class Rule
 ///     .Build();
 /// </code>
 /// </example>
-public sealed class RuleBuilder : IBuilder<Rule>
+public sealed class RuleBuilder
 {
   private readonly Rule Rule = new();
 

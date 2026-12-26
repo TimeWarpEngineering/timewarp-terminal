@@ -4,15 +4,13 @@ A framework-agnostic, testable console and output layer for any .NET CLI or cons
 
 TimeWarp.Terminal writes the text, widgets, and layouts a program prints. Plain `Main` passes `IConsole` or `ITerminal` in. System.CommandLine, Spectre.Console.Cli, Cocona, Nuru, and any other host can pass the same interfaces. The library does not require a CLI framework. It does not run an event loop, and it does not depend on a reactive framework. Tests capture output with `TestTerminal`, `TestConsole`, and an async-scoped `TestTerminalContext`. Both packages are marked `IsAotCompatible` and run the trim and AOT analyzers.
 
-The only library dependency of the `TimeWarp.Terminal` package is [`TimeWarp.Builder`](https://www.nuget.org/packages/TimeWarp.Builder).
-
 ## What you get
 
 - **Console-compatible `IConsole` and `ITerminal`.** The static `Terminal` class covers the usual `Console` calls. `TimeWarpTerminal` is the production terminal. `TimeWarpConsole` is the production console.
 - **Parallel-safe test capture.** Give each test its own `TestTerminal` or `TestConsole`. `TestTerminalContext.Use` stores that instance in an async-local scope, so parallel tests do not share or mutate the process-global terminal. One `TestTerminal` serves a single test flow. Its members are not thread-safe.
 - **Static widgets.** Panels, tables, and rules. OSC 8 hyperlinks. Unicode display width for emoji and wide characters. Widgets render once. They do not redraw in place.
 - **Optional flexbox layout.** [`TimeWarp.Terminal.Layout`](https://www.nuget.org/packages/TimeWarp.Terminal.Layout) composes those widgets into rows and columns. It is a separate package, and it is not a dependency of `TimeWarp.Terminal`. Layout output is one-shot scrolling text, not an interactive TUI.
-- **A small dependency set.** The only library dependency of `TimeWarp.Terminal` is [`TimeWarp.Builder`](https://www.nuget.org/packages/TimeWarp.Builder).
+- **A small dependency set.** The only library dependency of `TimeWarp.Terminal` is [`TimeWarp.Flexbox`](https://www.nuget.org/packages/TimeWarp.Flexbox).
 
 ## When to use something else
 
