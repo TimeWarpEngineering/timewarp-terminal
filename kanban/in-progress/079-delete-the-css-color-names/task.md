@@ -6,7 +6,7 @@ The repository review found the problems below. This task fixes them together.
 
 ## Checklist
 
-- [ ] **RR-ansi-text-08:** Cut the named-color list to what is used; it is also inaccurate.
+- [x] **RR-ansi-text-08:** Cut the named-color list to what is used; it is also inaccurate.
 
 ## What to do
 
