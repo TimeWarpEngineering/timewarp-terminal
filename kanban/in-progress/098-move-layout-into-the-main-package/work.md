@@ -15,6 +15,11 @@
 
 - Implementing task 098 in the claimed worktree on 2026-12-27.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T20:36:14Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 5cbbf4f7-8808-4c59-9f66-dac353eda57c, max-turns 120, artifacts verdict.json — 2026-12-26T20:38:29Z
+
+## Review
+
+- Round 1: Done
 
 ## Notes
 
@@ -27,6 +32,14 @@
 TimeWarp.Terminal now includes Flexbox layouts alongside the widgets that already use Flexbox. The namespace and rendering logic stay the same. Consumers should remove the separate Layout package reference and replace `TerminalLayout.WriteLayout` with `Terminal.WriteLayout`. The solution, CI checks, coverage filter, documentation and dashboard sample now use the single package.
 
 After the release, Steven should mark `TimeWarp.Terminal.Layout` deprecated on nuget.org and point users to `TimeWarp.Terminal`.
+
+### Review disposition
+
+- Round 1, effort 2, roster `general`, reviewed commit `006817fbef30529e4df454fde8a3fab5169b4653`.
+- Outcome: accepted-exceptions. Bugs 0, suggestions 0, nits 2. Open 0, fixed 0, wontfix 2.
+- M1 (nit, wontfix): `releasing.md` no longer says that a project that must not ship sets `IsPackable=false`. The next bullet still says the packable set comes from `IsPackable`, and one project remains under `source/`.
+- M2 (nit, wontfix): the record covers the 13 test files the change edits, not the full suite. The change moves code without altering rendering, a search found no type name collisions, and the CI workflow runs the full suite on the pull request.
+- Files: `review/review-framework.md` and `review/round-1/`.
 
 ### How to validate
 
