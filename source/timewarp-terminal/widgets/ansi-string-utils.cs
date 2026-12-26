@@ -33,6 +33,9 @@ namespace TimeWarp.Terminal;
 /// </summary>
 public static partial class AnsiStringUtils
 {
+  // Measure and render widget labels with the same single-line text.
+  internal static string SingleLine(string text) => text.ReplaceLineEndings(" ");
+
   /// <summary>
   /// OSC 8 sequence that terminates the active hyperlink.
   /// </summary>

@@ -202,8 +202,53 @@ namespace TimeWarp.Terminal.Tests.Core.PanelWidget
 
       // Assert
       lines.Length.ShouldBe(2);
-      lines[0].ShouldBe("Line 1");
-      lines[1].ShouldBe("Line 2");
+      lines[0].ShouldBe(" Line 1".PadRight(40));
+      lines[1].ShouldBe(" Line 2".PadRight(40));
+
+      await Task.CompletedTask;
+    }
+
+    public static async Task Should_wrap_borderless_content_below_a_single_padded_header()
+    {
+      Panel panel = new PanelBuilder()
+        .Border(BorderStyle.None)
+        .BorderColor(AnsiColors.Cyan)
+        .Width(8)
+        .Padding(2, 1)
+        .Header("A\r\nBcd")
+        .Content("one two")
+        .Build();
+
+      string[] lines = panel.Render(40);
+
+      lines.Length.ShouldBe(5);
+      lines[0].ShouldBe("  A Bc  ");
+      lines[1].ShouldBe("        ");
+      lines[2].ShouldBe("  one   ");
+      lines[3].ShouldBe("  two   ");
+      lines[4].ShouldBe("        ");
+
+      await Task.CompletedTask;
+    }
+
+    public static async Task Should_truncate_borderless_content_and_keep_one_content_column()
+    {
+      Panel panel = new PanelBuilder().Border(BorderStyle.None).WordWrap(false).Content("abcdef").Build();
+
+      panel.Render(5).Single().ShouldBe(" abc ");
+      panel.Render(0).Single().ShouldBe(" a ");
+      panel.Content = null;
+      panel.Render(5).Single().ShouldBe("     ");
+
+      await Task.CompletedTask;
+    }
+
+    public static async Task Should_measure_and_render_a_single_line_header()
+    {
+      Panel panel = new PanelBuilder().Header("A\r\nB\rC\nD").Build();
+
+      panel.Render(13)[0].ShouldBe("╭─ A B C D ─╮");
+      panel.Render(12)[0].ShouldBe("╭──────────╮");
 
       await Task.CompletedTask;
     }
@@ -316,8 +361,8 @@ namespace TimeWarp.Terminal.Tests.Core.PanelWidget
 
       // Assert
       lines.Length.ShouldBe(2);
-      lines[0].ShouldBe("Line1");
-      lines[1].ShouldBe("Line2");
+      lines[0].ShouldBe(" Line1".PadRight(40));
+      lines[1].ShouldBe(" Line2".PadRight(40));
 
       await Task.CompletedTask;
     }

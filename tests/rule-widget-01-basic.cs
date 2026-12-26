@@ -35,6 +35,16 @@ namespace TimeWarp.Terminal.Tests.Core.RuleWidget
       await Task.CompletedTask;
     }
 
+    public static async Task Should_flatten_title_before_centering_or_falling_back_to_title_only()
+    {
+      Rule rule = new RuleBuilder().Title("A\r\nB\rC\nD\u2028E").Build();
+
+      rule.Render(13).ShouldBe("─ A B C D E ─");
+      rule.Render(12).ShouldBe("A B C D E");
+
+      await Task.CompletedTask;
+    }
+
     public static async Task Should_render_rule_with_centered_title()
     {
       // Arrange
