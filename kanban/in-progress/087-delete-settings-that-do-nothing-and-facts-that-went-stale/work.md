@@ -30,7 +30,7 @@ Delete settings that do nothing and facts that went stale.
 ## Review
 
 - Round 1: Blocked — open M1, M2
-
+- Round 2: Done
 ## Notes
 
 The current package pins had advanced since the review. The pinned DevCli uses generated JSON metadata. IConsole provides WriteLineAsync to ITerminal. Only the dev CLI uses Nuru and its own props already enable interceptors.
@@ -54,3 +54,4 @@ Enabled IDE1006 at warning level and renamed eight local constants in the layout
 ### Review
 
 - Round 1, effort 1, roster `general`, reviewed commit 7f86fc7509dcc98cb4c2dcc319b5ce31d45e5b3d: 2 open bugs (M1, M2), 0 fixed, 0 wontfix. The fix pass addressed M1 with the constant renames and M2 with separate build, test and sample results. Full-suite coverage awaits CI. Findings are in `review/round-1/`.
+- Round 2, effort 1, roster `general`, reviewed commit 088939e3e4b1571e8b9fdb1b64f0ac85701b95d8: 0 open, 2 bugs fixed (M1, M2), 0 wontfix, no new findings. Disposition: clean. The full `./bin/dev test` run is still left to CI. Findings are in `review/round-2/`.
