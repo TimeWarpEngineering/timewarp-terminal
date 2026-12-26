@@ -23,11 +23,16 @@
 
 - Implementation of task 096 on 2026-12-27.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T22:27:17Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 27d9bd36-0149-45bd-ab0f-1b6b4fea406e, max-turns 120, artifacts verdict.json — 2026-12-26T22:28:47Z
 
 ## Spec corrections
 
 - “Two of the width-solver steps do nothing.” Task 065's disposition revises this to one. The current solver already runs one unpinned pass per attempt. Its spare-cell correction already respects Grow and caps.
 - “Delete both, and `AddSpareCells` with RR-widgets-01.” Keep the live corrections. Before changing production behavior I made positive excess throw at entry to `TrimToContainer` and ran `dotnet run --file tests/rendering-01-width-range.cs`. The seed-68 sweep in `Should_fit_columns_and_measure_only_visible_content` reached the guard with 11 excess cells. I removed the probe and kept the fallback.
+
+## Review
+
+- Round 1: Done
 
 ## Notes
 
@@ -70,3 +75,10 @@ Smoke by running the layout, table and terminal widget files below, including th
 - `dotnet run --file tests/terminal-static-05-widgets.cs` passed (16).
 - `dotnet run --file tests/terminal-static-06-color.cs` passed (14).
 - `ganda repo audit --fix` passed with 47 checks passing, zero failures and one advisory for the existing unmatched `[_Imports.cs]` pattern at `.editorconfig:11`.
+
+### Review disposition
+
+- Round 1, effort 2, roster `general`, on commit d442553: 0 findings (bug 0, suggestion 0, nit 0).
+- Disposition: `clean`. No exceptions or escalations.
+- The restatement matches the task. Both spec corrections agree with the RR-widgets-08 entry in task 065's `disposition.md`.
+- Files: `review/review-framework.md` and `review/round-1/`.
