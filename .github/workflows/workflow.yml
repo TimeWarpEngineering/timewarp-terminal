@@ -4,27 +4,9 @@ on:
   push:
     branches:
       - master
-    # A kanban-only merge must not rebuild and upload packages, so push keeps
-    # this allowlist. Pull requests do not use it (see pull_request below).
-    # Allowlist, not paths-ignore. A push that matches nothing gets no run at
-    # all. That is deliberate: a skipped-but-successful run would still look
-    # tested to `dev release` and to release-mode locate-run. No run lets
-    # `dev release` walk back to the newest green workflow.yml run.
-    # readme.md and assets/logo.png are packed into the nupkgs, so they build.
-    # Use `dir/**` or exact file names.
-    paths:
-      - 'source/**'
-      - 'tests/**'
-      - 'samples/**'
-      - 'tools/**'
-      - 'msbuild/**'
-      - '.config/dotnet-tools.json'
-      - '.github/workflows/**'
-      - 'Directory.Build.props'
-      - 'Directory.Packages.props'
-      - 'global.json'
-      - 'readme.md'
-      - 'assets/logo.png'
+    # dev release walks back only across kanban-only commits. Every other
+    # master push needs a CI run and packages at that commit, even for docs.
+    paths-ignore: ['kanban/**']
   pull_request:
     # No paths filter: every pull request reports CI, so ganda pr merge sees a
     # check. dev workflow calls PullRequestBuildClassifier (TimeWarp.Nuru.DevCli)
@@ -71,28 +53,24 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      # write: keep-last-two prune deletes older Packages-* artifacts.
-      actions: write
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
 
       - name: Run CI Pipeline
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: dotnet run --file tools/dev-cli/dev.cs -- workflow
 
       - name: coverage
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: coverage
           path: artifacts/coverage
@@ -104,9 +82,8 @@ jobs:
         # upload. The bytes are this job's Release build. GeneratePackageOnBuild
         # is Release-only, and the workflow hash gate refuses the run if the
         # sample or test steps repack those nupkgs or snupkgs.
-        id: upload-packages
         if: success() && github.ref == 'refs/heads/master' && github.event_name == 'push'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Packages-${{ github.run_number }}
           path: |
@@ -115,8 +92,14 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  prune:
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
       - name: Keep last two Packages artifacts
-        if: success() && steps.upload-packages.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
           EXPECTED_ARTIFACT: Packages-${{ github.run_number }}
@@ -182,12 +165,12 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0  # Full history required for the release gate's tag-pin / ancestor checks
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
 
@@ -200,7 +183,7 @@ jobs:
       - name: NuGet login (OIDC Trusted Publishing)
         if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'release' && inputs.confirm == 'release') || (github.event_name == 'workflow_dispatch' && inputs.mode == 'probe')
         id: nuget-login
-        uses: nuget/login@v1
+        uses: nuget/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
         with:
           user: TimeWarp.Enterprises
 
@@ -216,7 +199,7 @@ jobs:
       - name: Mint rebuild dispatch token
         if: (github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'release' && inputs.confirm == 'release')) && vars.REBUILD_APP_ID != ''
         id: rebuild-token
-        uses: actions/create-github-app-token@v2
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
         with:
           app-id: ${{ vars.REBUILD_APP_ID }}
           private-key: ${{ secrets.REBUILD_APP_PRIVATE_KEY }}

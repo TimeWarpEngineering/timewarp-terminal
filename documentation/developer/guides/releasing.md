@@ -48,12 +48,10 @@ and only for a push to `master`, the job uploads `Packages-{run_number}` with
 are then deleted, keeping the two newest. Pull requests do not upload. Nothing
 is published yet.
 
-The `push` trigger is an allowlist (`source/**`, `tests/**`, `samples/**`,
-`tools/**`, `msbuild/**`, the workflow file, `Directory.Build.props`,
-`Directory.Packages.props`, `global.json`). A push that matches nothing gets
-no run. That is required: a successful run with no packages would look tested.
-`dev release` (DevCli 4.0.0-beta.8 and later) walks first-parent history back
-across kanban-only commits to the newest green run.
+The [master push filter](../../../.github/workflows/workflow.yml#L9) matches
+how `dev release` selects a commit. It walks back through first-parent history
+across kanban-only commits. Every other master push needs its own green CI
+run and package artifact, even when only documentation changes.
 
 ### 2. Cut the release with `dev release`
 
@@ -67,7 +65,7 @@ dev release
 `dev release` reads `<Version>` and runs its guards before creating the
 annotated tag `v{Version}` and the GitHub Release. A missing successful
 `workflow.yml` run at the release commit refuses up front. When the tag already
-exists, resume that release with break-glass. Do not cut a second tag.
+exists, see [Break-glass](#break-glass) for retry conditions. Do not cut a second tag.
 
 ### 3. `release: published` promotes the artifact
 
@@ -119,14 +117,16 @@ before NuGet login. When both match, the job runs
 `dev workflow --mode release`. The tag-pin check still requires this checkout
 to be the tagged commit when `v{Version}` already exists.
 
-Use break-glass to resume a release whose `release: published` run did not
-finish (expired artifact, transient `gh` failure, partial NuGet push). Re-run
-it from the tagged commit. Do not cut a second tag.
+Retry from the existing tag after a transient failure. If the artifact has
+expired, rerun the original CI run first. A partial NuGet push can resume
+only while at least one `.nupkg` is missing from the feed. Once NuGet lists
+every package, `check-version` stops the retry even if the last `.snupkg`
+failed to upload. Do not cut a second tag.
 
 ## Trusted publishing
 
 NuGet credentials are not a repository secret. The release job grants
-`id-token: write` and runs `nuget/login@v1` with `user: TimeWarp.Enterprises`
+`id-token: write` and runs `nuget/login` pinned to a commit with `user: TimeWarp.Enterprises`
 on a release event, a confirmed break-glass dispatch, or a probe. The OIDC
 exchange yields a short-lived API key. The trusted-publishing policy (this
 repo, `workflow.yml`, `TimeWarp.Enterprises`) is configured on nuget.org.
