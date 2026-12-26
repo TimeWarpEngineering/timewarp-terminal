@@ -28,11 +28,6 @@ internal static class LayoutCanvas
       height = Math.Max(height, laidOutLeaf.Box.Y + laidOutLeaf.Box.Height);
     }
 
-    if (height <= 0)
-    {
-      return [];
-    }
-
     string[] lines = new string[height];
     for (int y = 0; y < height; y++)
     {
@@ -45,11 +40,11 @@ internal static class LayoutCanvas
   private static string ComposeRow(IReadOnlyList<LaidOutLeaf> leaves, int y, int width)
   {
     List<LaidOutLeaf> covering = [];
-    foreach (LaidOutLeaf leafLaidOutLeaf in leaves)
+    foreach (LaidOutLeaf laidOutLeaf in leaves)
     {
-      if (y >= leafLaidOutLeaf.Box.Y && y < leafLaidOutLeaf.Box.Y + leafLaidOutLeaf.Box.Height)
+      if (y >= laidOutLeaf.Box.Y && y < laidOutLeaf.Box.Y + laidOutLeaf.Box.Height)
       {
-        covering.Add(leafLaidOutLeaf);
+        covering.Add(laidOutLeaf);
       }
     }
 
@@ -58,27 +53,27 @@ internal static class LayoutCanvas
     StringBuilder stringBuilder = new();
     int cursor = 0;
 
-    foreach (LaidOutLeaf other2leafLaidOutLeaf in covering)
+    foreach (LaidOutLeaf laidOutLeaf in covering)
     {
-      if (other2leafLaidOutLeaf.Box.X > cursor)
+      if (laidOutLeaf.Box.X > cursor)
       {
-        _ = stringBuilder.Append(' ', other2leafLaidOutLeaf.Box.X - cursor);
-        cursor = other2leafLaidOutLeaf.Box.X;
+        _ = stringBuilder.Append(' ', laidOutLeaf.Box.X - cursor);
+        cursor = laidOutLeaf.Box.X;
       }
-      else if (other2leafLaidOutLeaf.Box.X < cursor)
+      else if (laidOutLeaf.Box.X < cursor)
       {
         throw new InvalidOperationException(
-          $"Layout leaf at X={other2leafLaidOutLeaf.Box.X} overlaps previous content ending at cursor={cursor}.");
+          $"Layout leaf at X={laidOutLeaf.Box.X} overlaps previous content ending at cursor={cursor}.");
       }
 
-      int lineIndex = y - other2leafLaidOutLeaf.Box.Y;
-      string content = lineIndex < other2leafLaidOutLeaf.Lines.Length
-        ? other2leafLaidOutLeaf.Lines[lineIndex]
+      int lineIndex = y - laidOutLeaf.Box.Y;
+      string content = lineIndex < laidOutLeaf.Lines.Length
+        ? laidOutLeaf.Lines[lineIndex]
         : string.Empty;
 
-      string padded = AnsiStringUtils.PadRightVisible(content, other2leafLaidOutLeaf.Box.Width);
+      string padded = AnsiStringUtils.PadRightVisible(content, laidOutLeaf.Box.Width);
       _ = stringBuilder.Append(padded);
-      cursor += other2leafLaidOutLeaf.Box.Width;
+      cursor += laidOutLeaf.Box.Width;
     }
 
     if (cursor < width)

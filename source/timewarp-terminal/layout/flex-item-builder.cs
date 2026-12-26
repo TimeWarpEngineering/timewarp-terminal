@@ -1,7 +1,7 @@
 namespace TimeWarp.Terminal;
 
 #region Purpose
-// Fluent flex item options applied to a layout leaf or nested container.
+// Fluent flex item options applied to a layout leaf.
 #endregion
 
 /// <summary>
