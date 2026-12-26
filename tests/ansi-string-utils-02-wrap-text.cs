@@ -36,6 +36,32 @@ namespace TimeWarp.Terminal.Tests.Core.AnsiStringUtilsWrap
       await Task.CompletedTask;
     }
 
+    public static async Task Should_drop_only_overflowing_separators()
+    {
+      TimeWarp.Terminal.AnsiStringUtils.WrapText("Hello World ", 5).ShouldBe(["Hello", "World"]);
+      TimeWarp.Terminal.AnsiStringUtils.WrapText("a abc   d", 5).ShouldBe(["a abc", "d"]);
+      TimeWarp.Terminal.AnsiStringUtils.WrapText("abcdef gh", 3).ShouldBe(["abc", "def", "gh"]);
+      TimeWarp.Terminal.AnsiStringUtils.WrapText("a abc d", 4).ShouldBe(["a ", "abc ", "d"]);
+      TimeWarp.Terminal.AnsiStringUtils.WrapText("界界 x", 4).ShouldBe(["界界", "x"]);
+
+      await Task.CompletedTask;
+    }
+
+    public static async Task Should_keep_non_breaking_spaces_in_words()
+    {
+      foreach (char space in new[] { '\u00A0', '\u2007', '\u202F' })
+      {
+        string unit = $"10{space}km";
+        TimeWarp.Terminal.AnsiStringUtils.WrapText($"a {unit} away", 5).ShouldBe(["a ", unit, "away"]);
+        TimeWarp.Terminal.AnsiStringUtils.WrapText($"{unit} away", 4).ShouldBe([$"10{space}k", "m ", "away"]);
+        TimeWarp.Terminal.AnsiStringUtils.WrapText($"abc {space}x", 4).ShouldBe(["abc ", $"{space}x"]);
+        string styled = $"\x1b[31m{space}x\x1b[0m";
+        TimeWarp.Terminal.AnsiStringUtils.WrapText($"abc {styled}", 4).ShouldBe(["abc ", styled]);
+      }
+
+      await Task.CompletedTask;
+    }
+
     public static async Task Should_return_empty_line_for_null_input()
     {
       // Act

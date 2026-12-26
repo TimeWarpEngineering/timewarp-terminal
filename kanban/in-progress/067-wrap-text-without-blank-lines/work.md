@@ -1,0 +1,35 @@
+## Session
+
+- 2026-12-27 · Implement task 067 in the claimed worktree.
+
+## Goal (implementer restatement)
+
+- Wrap text without blank lines.
+- RR-ansi-text-01 — Test whether a word fits without its trailing space, and drop a space that would overflow.
+- Current expectations such as `"Hello "` at width 10 still hold.
+- RR-ansi-text-06 — Never break at a non-breaking space.
+- Use one `IsBreakSpace(char)` helper that excludes U+00A0, U+2007 and U+202F for tokenization and trimming.
+- RR-x-02 — Start the test file that checks rendering over a range of widths, with the rule "wrapping never adds a blank line".
+- Build tables, panels, and layouts from a fixed random seed and check at every width in a range.
+- Add each rule together with the fix it covers.
+- Check that each place still looks as described before changing it.
+- Change only what this card names. Stop before a release.
+
+## Notes
+
+The tokenizer includes a trailing whitespace character in each word. Both trims use the default whitespace set and the grapheme loop can put the separator on its own line. The cited table tests check individual examples and width ranges without a shared blank-line check.
+
+The tokenizer ends each token at its first breakable space, so removing that final separator before wrapping also eliminates both leading trims. A non-breaking space stays in the word even after an ANSI prefix. Oversized words still split by grapheme.
+
+## Results
+
+Wrapping keeps an exact-fit word on its line and drops a separator that would overflow, including after a long word split across lines. Non-breaking, figure and narrow non-breaking spaces stay inside words. A fixed-seed regression test checks for blank content lines across 1,230 table, panel and layout renders.
+
+### How to validate
+
+- Smoke — wrap `Hello World ` at width 5 and `Hello World Test` at width 10.
+- Expect — width 5 gives `Hello` and `World` with no blank lines. Width 10 retains the space after `Hello` and fits `World Test` on the second line.
+- `./bin/dev build` passed with zero warnings and zero errors.
+- `dotnet run --file tests/ansi-string-utils-02-wrap-text.cs` passed all 17 tests.
+- `dotnet run --file tests/rendering-01-width-range.cs` passed the width sweep from 8 to 48 after moving the design comment and using a fixed Park-Miller sequence to resolve TWA0053 and CA5394.
+- `ganda repo audit --fix` passed 47 checks with zero failures and one advisory. The two unmatched paths are in an existing workspace comparison and `.editorconfig` outside task 067.

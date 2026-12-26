@@ -50,7 +50,7 @@ public static partial class AnsiStringUtils
 
     List<string> result = [];
 
-    // Tokenize into words: whitespace in the visible text ends a word, embedded ANSI codes stay attached
+    // Tokenize into words: breakable whitespace in the visible text ends a word, embedded ANSI codes stay attached
     List<string> words = TokenizeWords(ParseTextSegments(text));
 
     // Track active state to carry across lines (SGR and hyperlink are independent channels)
@@ -59,43 +59,41 @@ public static partial class AnsiStringUtils
     StringBuilder currentLineStringBuilder = new();
     int currentLineWidth = 0;
 
-    foreach (string word in words)
+    foreach (string token in words)
     {
-      int wordWidth = GetVisibleLength(word);
-
-      if (wordWidth == 0)
+      int tokenWidth = GetVisibleLength(token);
+      if (currentLineWidth + tokenWidth <= maxWidth)
       {
-        // ANSI-only token (no visible characters) — emit in place, occupies no width
-        AppendWord(currentLineStringBuilder, sgrStateStringBuilder, ref hyperlinkState, word);
+        AppendWord(currentLineStringBuilder, sgrStateStringBuilder, ref hyperlinkState, token);
+        currentLineWidth += tokenWidth;
         continue;
       }
 
-      if (currentLineWidth + wordWidth <= maxWidth)
+      // Only the last character can be a separator. Keep it out of grapheme splitting.
+      bool hasSeparator = IsBreakSpace(token[^1]);
+      string word = hasSeparator ? token[..^1] : token;
+      int wordWidth = hasSeparator ? GetVisibleLength(word) : tokenWidth;
+      if (currentLineWidth > 0 && currentLineWidth + wordWidth > maxWidth)
       {
-        // Word fits on the current line
+        StartNewLine(result, currentLineStringBuilder, sgrStateStringBuilder, hyperlinkState);
+        currentLineWidth = 0;
+      }
+
+      if (wordWidth <= maxWidth)
+      {
         AppendWord(currentLineStringBuilder, sgrStateStringBuilder, ref hyperlinkState, word);
         currentLineWidth += wordWidth;
       }
-      else if (wordWidth <= maxWidth)
-      {
-        // Word fits on a line of its own — start a new line
-        StartNewLine(result, currentLineStringBuilder, sgrStateStringBuilder, hyperlinkState);
-        currentLineWidth = 0;
-
-        string trimmedWord = TrimStartVisible(word);
-        AppendWord(currentLineStringBuilder, sgrStateStringBuilder, ref hyperlinkState, trimmedWord);
-        currentLineWidth = GetVisibleLength(trimmedWord);
-      }
       else
       {
-        // Word is longer than maxWidth — break it by grapheme
-        if (currentLineWidth > 0)
-        {
-          StartNewLine(result, currentLineStringBuilder, sgrStateStringBuilder, hyperlinkState);
-          currentLineWidth = 0;
-        }
-
         BreakLongWord(word, maxWidth, result, currentLineStringBuilder, ref currentLineWidth, sgrStateStringBuilder, ref hyperlinkState);
+      }
+
+      int separatorWidth = tokenWidth - wordWidth;
+      if (hasSeparator && currentLineWidth > 0 && currentLineWidth + separatorWidth <= maxWidth)
+      {
+        _ = currentLineStringBuilder.Append(token[^1]);
+        currentLineWidth += separatorWidth;
       }
     }
 
@@ -241,7 +239,7 @@ public static partial class AnsiStringUtils
   }
 
   /// <summary>
-  /// Splits parsed segments into word tokens. A word ends at each whitespace character in the
+  /// Splits parsed segments into word tokens. A word ends at each breakable whitespace character in the
   /// visible text (the whitespace is kept as the word's last character); ANSI codes never end a
   /// word, so visible characters separated only by ANSI codes stay in one token.
   /// </summary>
@@ -262,7 +260,7 @@ public static partial class AnsiStringUtils
       {
         _ = stringBuilder.Append(c);
 
-        if (char.IsWhiteSpace(c))
+        if (IsBreakSpace(c))
         {
           // End of word (including trailing whitespace)
           words.Add(stringBuilder.ToString());
@@ -358,11 +356,6 @@ public static partial class AnsiStringUtils
       {
         string grapheme = textElementEnumerator.GetTextElement();
 
-        if (grapheme == " " && currentLineWidth == 0)
-        {
-          continue; // Skip leading spaces on new line
-        }
-
         int graphemeWidth = UnicodeWidth.GetTextWidth(grapheme);
 
         if (currentLineWidth + graphemeWidth > maxWidth && currentLineWidth > 0)
@@ -382,38 +375,8 @@ public static partial class AnsiStringUtils
     }
   }
 
-  /// <summary>
-  /// Removes leading whitespace from the visible text of a word while preserving its ANSI codes.
-  /// </summary>
-  private static string TrimStartVisible(string word)
-  {
-    if (!word.Contains('\x1b', StringComparison.Ordinal))
-    {
-      return word.TrimStart();
-    }
-
-    StringBuilder stringBuilder = new(word.Length);
-    bool visibleSeen = false;
-
-    foreach (TextSegment textSegment in ParseTextSegments(word))
-    {
-      if (textSegment.IsAnsiCode)
-      {
-        _ = stringBuilder.Append(textSegment.Text);
-        continue;
-      }
-
-      string visibleText = visibleSeen ? textSegment.Text : textSegment.Text.TrimStart();
-
-      if (visibleText.Length > 0)
-      {
-        visibleSeen = true;
-        _ = stringBuilder.Append(visibleText);
-      }
-    }
-
-    return stringBuilder.ToString();
-  }
+  private static bool IsBreakSpace(char c) =>
+    char.IsWhiteSpace(c) && c is not ('\u00A0' or '\u2007' or '\u202F');
 
   /// <summary>
   /// Updates the active line-carry state from an ANSI code. SGR codes accumulate and an SGR reset
