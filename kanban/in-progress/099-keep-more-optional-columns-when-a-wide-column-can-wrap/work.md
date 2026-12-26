@@ -2,6 +2,8 @@
 
 - Implementation: Codex (2026-12-27)
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T22:52:58Z
+- Reviewer: Grok (grok, model Grok 4.7), review oracle, effort 1, roster general, round 1 (2026-12-27)
+- Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a2b48f-526b-7020-8acc-690cd4f4840e, max-turns 80, artifacts verdict.json — 2026-12-26T22:58:38Z
 
 ## Goal (implementer restatement)
 
@@ -24,3 +26,11 @@ A long value can now wrap without hiding optional columns when a growing text co
 - `./bin/dev build` passed with zero warnings and errors after correcting a TWA0023 variable name.
 - `dotnet run --file tests/table-widget-10-column-roles.cs` passed all 11 tests.
 - `ganda repo audit --fix` passed 47 checks with zero failures. One advisory remains for the existing unmatched `[_Imports.cs]` pattern at `.editorconfig:11`.
+
+### Review disposition
+
+Round 1, effort 1, roster general. Counts: bug 0 open / 0 fixed / 0 wontfix, suggestion 0, nit 0. No findings. Disposition: clean. No wontfix and no escalation. The implementer restatement matches the task. The host renders `review/round-1/` and `review/disposition.md` from the review answer. Framework: `review/review-framework.md`.
+
+## Review
+
+- Round 1: Done
