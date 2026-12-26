@@ -2,6 +2,7 @@
 
 - Implementation: Codex, task 074 (2026-12-27).
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T22:03:00Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session cbc7dd83-c527-4cdc-b27d-c5e1a5b2df90, max-turns 80, artifacts verdict.json — 2026-12-26T22:04:55Z
 
 ## Goal (implementer restatement)
 
@@ -18,6 +19,10 @@
 - In the release job, pin each action to a commit.
 - Check that each place still looks as described before changing it. The review read snapshot eb0ee81da.
 - Change only what this card names. Stop before a release.
+
+## Review
+
+- Round 1: Done
 
 ## Notes
 
@@ -36,3 +41,9 @@ Master pushes now build release artifacts for every change outside kanban, inclu
 - No production or test files changed. No test runfiles apply.
 - Python/PyYAML assertions passed for the push filter, unchanged PR trigger, CI permissions, prune dependency and condition, unchanged pruning script, release pins and guide link. Checked each action's declared inputs against its upstream action.yml via `gh api`.
 - `ganda repo audit --fix` passed (47 passed, 0 failed). The existing `written-paths` advisory for `.editorconfig:11` (`[_Imports.cs]`) is outside task 074.
+
+### Review disposition
+
+- Round 1, effort 1, roster `general`, reviewed at `920af49`. Findings: 0 bug, 0 suggestion, 0 nit.
+- Disposition: clean. Files: `review/review-framework.md`, `review/round-1/`.
+- Follow-up for task 091: when it fixes RR-delivery-01, remove the symbol-only retry limit from the Break-glass section of `releasing.md`.
