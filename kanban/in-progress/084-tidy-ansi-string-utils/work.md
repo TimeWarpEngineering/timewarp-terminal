@@ -11,6 +11,7 @@ Tidy `AnsiStringUtils`.
 
 Task 084 implementer, 2026-12-27. Confirmed all three findings in the claimed source.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T19:24:38Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 3bf5d1cb-12eb-4895-a472-817cb49c7743, max-turns 120, artifacts verdict.json — 2026-12-26T19:26:04Z
 
 ## Results
 
@@ -29,3 +30,7 @@ Expect `ab…ef` with both pairs of letters red and linked, and the ellipsis pla
 - `dotnet run --file tests/table-widget-05-shrink.cs` passed 16 tests.
 - `dotnet run --file tests/table-widget-12-max-lines.cs` passed 8 tests.
 - `ganda repo audit --fix` passed 47 checks with no failures. The written-paths advisory concerns an unchanged comparison document in `.agent/workspace` and `.editorconfig:11`, outside task 084.
+
+## Review
+
+- Round 1: Blocked — open M1, M2
