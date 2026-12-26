@@ -2,6 +2,7 @@
 
 - Implementation under ganda task work 076, 2026-12-27.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T18:42:52Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 53808c50-04e9-4b6f-9122-a61cf859cdf0, max-turns 120, artifacts verdict.json — 2026-12-26T18:45:00Z
 
 ## Goal (implementer restatement)
 
@@ -13,6 +14,10 @@ Measure text as the Design regions say.
 - Check that each place still looks as described before changing it.
 - Change only what this card names. Stop before a release.
 
+## Review
+
+- Round 1: Blocked — open M1, M2
+
 ## Notes
 
 Confirmed the hand-written ranges, zero-width control handling, missing tab expansion and overbroad ANSI Design claim in the claimed tree.
@@ -20,6 +25,11 @@ Confirmed the hand-written ranges, zero-width control handling, missing tab expa
 ## Results
 
 UnicodeWidth now binary-searches 122 intervals generated from Unicode 16 EastAsianWidth and Emoji_Presentation data. Zero-width rules still take precedence. SplitLines expands each tab to four spaces so widget borders align independently of terminal tab stops. The ANSI documentation lists the CSI, OSC and two-byte ESC forms the regex recognizes. Other escape forms can still contribute to measured width.
+
+### Review disposition
+
+- Round 1 (effort 2, roster general) reviewed 9045a2940de9293c635397230f416359217f9529: no bugs. M1 (nit) and M2 (suggestion) are open and need a fix pass. M3 and M4 (nits) are wontfix. No final disposition yet.
+- Records: `review/review-framework.md` and `review/round-1/`.
 
 ### How to validate
 
