@@ -1,5 +1,3 @@
-#region Design
-// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -7,7 +5,7 @@ namespace TimeWarp.Terminal;
 #endregion
 
 #region Design
-// Same public type as terminal-static.cs. CancelKeyPress forwarding stays with the event it serves.
+// Same public type as terminal-static.cs.
 #endregion
 
 public static partial class Terminal
@@ -263,43 +261,6 @@ public static partial class Terminal
   }
 
   /// <summary>
-  /// Occurs when the Ctrl+C key combination is pressed.
-  /// </summary>
-  /// <remarks>
-  /// This event allows graceful handling of Ctrl+C for interactive applications like REPLs.
-  /// Handlers are stored on the facade and forwarded through a single handler on
-  /// <see cref="Instance"/>. Add and remove do not require the same instance to be current,
-  /// so a subscription made inside a test context can be removed after that context ends.
-  /// The forwarder follows process-global <see cref="Instance"/> assignment; async-local
-  /// <c>TestTerminalContext</c> swaps do not move it.
-  /// </remarks>
-  public static event ConsoleCancelEventHandler? CancelKeyPress
-  {
-    add
-    {
-      lock (Lock)
-      {
-        CancelKeyPressHandlersConsoleCancelEventHandler += value;
-        if (CancelKeyPressBoundTerminal is null)
-        {
-          BindCancelKeyPressForwarder(Instance);
-        }
-      }
-    }
-    remove
-    {
-      lock (Lock)
-      {
-        CancelKeyPressHandlersConsoleCancelEventHandler -= value;
-        if (CancelKeyPressHandlersConsoleCancelEventHandler is null)
-        {
-          UnbindCancelKeyPressForwarder();
-        }
-      }
-    }
-  }
-
-  /// <summary>
   /// Gets or sets the title to display in the console title bar.
   /// </summary>
   /// <value>The string to display in the title bar of the console.</value>
@@ -370,7 +331,7 @@ public static partial class Terminal
   /// </value>
   /// <remarks>
   /// Supported terminals include Windows Terminal, iTerm2, VS Code terminal,
-  /// Hyper, Konsole, and GNOME Terminal 3.26+.
+  /// Hyper, Ghostty, Konsole, and GNOME Terminal 3.26+.
   /// </remarks>
   public static bool SupportsHyperlinks => Instance.SupportsHyperlinks;
 
@@ -393,53 +354,4 @@ public static partial class Terminal
   /// </summary>
   /// <returns>A tuple containing the column (Left) and row (Top) position of the cursor.</returns>
   public static (int Left, int Top) GetCursorPosition() => Instance.GetCursorPosition();
-
-  private static void OnCancelKeyPress(object? sender, ConsoleCancelEventArgs consoleCancelEventArgs)
-  {
-    ConsoleCancelEventHandler? consoleCancelEventHandler;
-    lock (Lock)
-    {
-      consoleCancelEventHandler = CancelKeyPressHandlersConsoleCancelEventHandler;
-    }
-
-    consoleCancelEventHandler?.Invoke(sender, consoleCancelEventArgs);
-  }
-
-  private static void SyncCancelKeyPressForwarder(ITerminal processGlobalTerminal)
-  {
-    lock (Lock)
-    {
-      if (CancelKeyPressHandlersConsoleCancelEventHandler is null)
-      {
-        return;
-      }
-
-      BindCancelKeyPressForwarder(processGlobalTerminal);
-    }
-  }
-
-  private static void BindCancelKeyPressForwarder(ITerminal terminal)
-  {
-    if (ReferenceEquals(CancelKeyPressBoundTerminal, terminal))
-    {
-      return;
-    }
-
-    UnbindCancelKeyPressForwarder();
-    terminal.CancelKeyPress += CancelKeyPressForwarderConsoleCancelEventHandler;
-    CancelKeyPressBoundTerminal = terminal;
-  }
-
-  private static void UnbindCancelKeyPressForwarder()
-  {
-    if (CancelKeyPressBoundTerminal is null)
-    {
-      return;
-    }
-
-    CancelKeyPressBoundTerminal.CancelKeyPress -= CancelKeyPressForwarderConsoleCancelEventHandler;
-    CancelKeyPressBoundTerminal = null;
-  }
-
 }
-#endregion

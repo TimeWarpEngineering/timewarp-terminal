@@ -1,5 +1,3 @@
-#region Design
-// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -139,14 +137,14 @@ public sealed partial class TimeWarpTerminal
   {
     get
     {
-      const int fallback = 80;
+      const int Fallback = 80;
       try
       {
-        return OrDefault(Console.WindowWidth, fallback);
+        return OrDefault(Console.WindowWidth, Fallback);
       }
       catch (IOException)
       {
-        return fallback;
+        return Fallback;
       }
     }
   }
@@ -156,14 +154,14 @@ public sealed partial class TimeWarpTerminal
   {
     get
     {
-      const int fallback = 24;
+      const int Fallback = 24;
       try
       {
-        return OrDefault(Console.WindowHeight, fallback);
+        return OrDefault(Console.WindowHeight, Fallback);
       }
       catch (IOException)
       {
-        return fallback;
+        return Fallback;
       }
     }
   }
@@ -203,4 +201,3 @@ public sealed partial class TimeWarpTerminal
   }
 
 }
-#endregion

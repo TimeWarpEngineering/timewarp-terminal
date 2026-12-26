@@ -1,5 +1,3 @@
-#region Design
-// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -10,7 +8,7 @@ namespace TimeWarp.Terminal;
 // WriteTable fits WindowWidth when output is a terminal, so a line is never wider than
 // the window. Redirected output has no window: RenderNatural keeps every column at its
 // content width. The 80-column WindowWidth fallback is not a width for that case.
-// Passing int.MaxValue through Render would let Grow and Expand stretch without a window.
+// Passing int.MaxValue through Render would let Grow stretch without a window.
 #endregion
 
 /// <summary>
@@ -23,7 +21,7 @@ namespace TimeWarp.Terminal;
 /// width (<see cref="Table.RenderNatural"/>): each column at its content width, capped by
 /// <see cref="TableColumn.MaxWidth"/>, with no shrink, no window truncation, no
 /// <see cref="TableColumn.DropPriority"/> removal, and no extra width from
-/// <see cref="TableColumn.Grow"/> or <see cref="Table.Expand"/>.
+/// <see cref="TableColumn.Grow"/>.
 /// </remarks>
 /// <example>
 /// <code>
@@ -185,4 +183,3 @@ public static class TerminalTableExtensions
     return table.Render(terminal.WindowWidth);
   }
 }
-#endregion

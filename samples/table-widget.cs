@@ -6,10 +6,8 @@
 #endregion
 
 #region Design
-// Example 13 shows Grow with flex-grow semantics: fixed columns size to their
-// content first, then the Grow column fills whatever terminal width remains.
-// When the fixed columns leave no room, the Grow column gets zero width and the
-// fixed columns shrink proportionally instead.
+// Example 13 uses column roles. At narrow widths the table drops Owner first,
+// then wraps the text while keeping the ID intact as long as space permits.
 #endregion
 
 using TimeWarp.Terminal;
@@ -111,15 +109,14 @@ timeWarpTerminal
   .WriteLine();
 
 timeWarpTerminal
-  .WriteLine("8. Expanded Table (fills terminal width)")
+  .WriteLine("8. Growing Column (fills terminal width)")
   .WriteLine("-----------------------------------------")
   .WriteTable(tableBuilder => tableBuilder
     .AddColumn("Name")
-    .AddColumn("Description")
+    .AddColumn(new TableColumn("Description") { Grow = true })
     .AddRow("table", "Renders columnar data")
     .AddRow("panel", "Renders bordered boxes")
     .AddRow("rule", "Renders horizontal dividers")
-    .Expand()
     .Border(BorderStyle.Rounded))
   .WriteLine();
 
@@ -181,39 +178,16 @@ timeWarpTerminal
   .WriteLine();
 
 timeWarpTerminal
-  .WriteLine("13. Grow Column (flex-grow semantics)")
-  .WriteLine("--------------------------------------");
-
-TableColumn[] statusColumns =
-[
-  new("ID"),
-  new("Status"),
-  new TableColumn("Description") { Grow = true }
-];
-
-timeWarpTerminal
-  .WriteLine("Fixed columns narrow — Description gets all remaining width:")
+  .WriteLine("13. Column roles")
+  .WriteLine("----------------")
+  .WriteLine("Narrow the terminal and rerun to see Owner drop and Description wrap.")
   .WriteTable(tableBuilder => tableBuilder
-    .AddColumns(statusColumns)
-    .AddRow("1", "OK".Green(), "Short")
-    .AddRow("2", "OK".Green(), "A bit longer")
-    .AddRow("3", "OK".Green(), "Even longer than that")
+    .AddKeyColumn("ID")
+    .AddContentColumn("Status")
+    .AddTextColumn("Description")
+    .AddOptionalColumn("Owner", ColumnDrop.First)
+    .AddRow("10001", "In review".Yellow(), "Check the deployment plan for the next release", "Sam")
+    .AddRow("10002", "Done".Green(), "Update the installation guide", "Alex")
     .Border(BorderStyle.Rounded))
   .WriteLine()
-  .WriteLine("Fixed columns wide — less space left, Description is squeezed:")
-  .WriteTable(tableBuilder => tableBuilder
-    .AddColumns(statusColumns)
-    .AddRow("10001", "Waiting For Review".Yellow(), "Short desc")
-    .AddRow("99999", "Deployment Failed".Red(), "Another short desc")
-    .AddRow("42042", "In Progress".Cyan(), "And one more")
-    .Border(BorderStyle.Rounded))
-  .WriteLine()
-  .WriteLine("Fixed columns exceed terminal — Grow column gets zero, fixed columns shrink:")
-  .WriteTable(tableBuilder => tableBuilder
-    .AddColumns(statusColumns)
-    .AddRow("feature/Cramer-2025-12-22-very-long-branch-name", "Waiting For Peer Review And Approval From The Full Teams".Yellow(), "irrelevant")
-    .AddRow("feature/another-extremely-long-branch-name-here", "Deployment Failed And Needs Immediate Attention Right Now".Red(), "irrelevant")
-    .Border(BorderStyle.Rounded))
-  .WriteLine()
-  .WriteLine("Note: ID and Status are fixed (size to content). Description is Grow (fills the rest).")
   .WriteLine("Demo complete!");

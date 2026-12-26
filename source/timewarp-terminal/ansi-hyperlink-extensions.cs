@@ -1,5 +1,3 @@
-#region Design
-// Member documentation stays attached to its member inside this region.
 // CA1822: Analyzer bug - doesn't recognize C# 14 extension block receiver 'text' as instance data
 #pragma warning disable CA1822
 // CA1054: OSC 8 hyperlinks use raw URL strings by design for ergonomic fluent API
@@ -12,9 +10,7 @@ namespace TimeWarp.Terminal;
 #endregion
 
 #region Design
-// CreateLink takes (url, displayText) — the parameter order was aligned with Terminal.WriteLink
-// and the ITerminal WriteLink/WriteLinkLine extensions for 1.0 so the same two strings read in
-// the same order everywhere; displayText is optional and defaults to the sanitized URL.
+// CreateLink takes (url, displayText), matching WriteLink and WriteLinkLine.
 // URLs are sanitized (C0, DEL, and C1 U+0080–U+009F percent-encoded) before embedding so an
 // attacker-influenced URL cannot terminate the OSC 8 sequence (ESC/BEL or C1 ST) or inject
 // escape sequences. Explicit caller displayText is left unmodified (styled-link carve-out);
@@ -104,7 +100,7 @@ public static class AnsiHyperlinks
 /// <summary>
 /// Fluent extension methods for creating OSC 8 hyperlinks in terminal output.
 /// OSC 8 hyperlinks are supported by Windows Terminal, iTerm2, VS Code terminal,
-/// Hyper, Konsole, and GNOME Terminal 3.26+.
+/// Hyper, Ghostty, Konsole, and GNOME Terminal 3.26+.
 /// </summary>
 /// <example>
 /// <code>
@@ -144,4 +140,3 @@ public static class AnsiHyperlinkExtensions
     public string Link(string url) => AnsiHyperlinks.CreateLink(url, text);
   }
 }
-#endregion

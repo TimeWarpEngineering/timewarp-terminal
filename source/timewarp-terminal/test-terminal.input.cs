@@ -1,5 +1,3 @@
-#region Design
-// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -170,24 +168,25 @@ public sealed partial class TestTerminal
     => Output.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
 
   /// <summary>
+  /// Gets the error lines as an array.
+  /// </summary>
+  /// <returns>An array of error lines.</returns>
+  public string[] GetErrorLines()
+    => ErrorOutput.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+
+  /// <summary>
   /// Gets the number of keys currently in the queue.
   /// </summary>
   public int KeysInQueue => KeyQueue.Count;
 
   /// <summary>
-  /// Disposes the resources used by this instance and clears the test context if this is the current terminal.
+  /// Disposes the resources used by this instance.
   /// </summary>
   public void Dispose()
   {
     if (Disposed)
     {
       return;
-    }
-
-    // Clear context if this is the current terminal (restores previous Terminal.Instance)
-    if (TestTerminalContext.Current == this)
-    {
-      TestTerminalContext.ClearCurrent();
     }
 
     StringReader.Dispose();
@@ -255,4 +254,3 @@ public sealed partial class TestTerminal
   };
 
 }
-#endregion

@@ -11,7 +11,7 @@ Plain `Main` passes `IConsole` or `ITerminal` in. System.CommandLine, Spectre.Co
 <!-- why: task 066 retired the builder dependency (2026-12-27) -->
 
 **Repository:** https://github.com/TimeWarpEngineering/timewarp-terminal
-**Package:** `TimeWarp.Terminal` (widgets). Companion: `TimeWarp.Terminal.Layout` (flexbox composition).
+**Package:** `TimeWarp.Terminal` (widgets and flexbox layouts).
 
 For detailed API documentation, fetch the README from the repository.
 
@@ -22,10 +22,10 @@ For detailed API documentation, fetch the README from the repository.
 | Basic testable I/O | `IConsole` |
 | Rich output (colors, widgets, hyperlinks) | `ITerminal` |
 | Quick utility script, easy Console migration | `Terminal` static class |
-| Unit testing | `TestTerminal` or `TestConsole` |
+| Unit testing | `TestTerminal` | <!-- why: task 077 removes the console double (2026-12-27) -->
 | Measure terminal display width | `UnicodeWidth` |
 | Strip/measure ANSI strings | `AnsiStringUtils` |
-| Side-by-side panels / dashboard rows | Companion package `TimeWarp.Terminal.Layout` — `WriteLayout` |
+| Side-by-side panels / dashboard rows | `WriteLayout` |
 
 ## Installation
 
@@ -109,13 +109,11 @@ terminal.WriteRule(rule => rule
   .Color(AnsiColors.Cyan));
 ```
 
-### Layout (companion package)
+### Layout
 
-`TimeWarp.Terminal.Layout` composes existing widgets into flexbox rows/columns. It is **not** a dependency of `TimeWarp.Terminal`. Types live in the `TimeWarp.Terminal` namespace (`WriteLayout`, `LayoutBuilder`, `Layout`).
+<!-- why: task 098 folds layout into the main package. -->
 
-```bash
-dotnet add package TimeWarp.Terminal.Layout
-```
+`TimeWarp.Terminal` includes `LayoutBuilder` and `Layout`. Use `WriteLayout` for side-by-side panels, status bars, and dashboards.
 
 ```csharp
 using TimeWarp.Terminal;
@@ -133,7 +131,7 @@ terminal.WriteLayout(layout => layout
   .Row(r => r.Item(i => i.Grow(1), logTable)));
 ```
 
-Static facade: `TerminalLayout.WriteLayout(...)`. Sizing uses `WindowWidth`. Color overloads gate on `SupportsColor`. Items never collapse to width 0.
+Static facade: `Terminal.WriteLayout(...)`. Sizing uses `WindowWidth`. Color overloads gate on `SupportsColor`. Items never collapse to width 0.
 
 ### Hyperlinks
 
@@ -180,11 +178,10 @@ Embedded ANSI from string extensions like `.Green()` is the caller's responsibil
 
 ### Format Culture
 
-Format overloads (`Terminal.Write("{0:N2}", value)` etc.) use the current culture,
-matching `System.Console`. Set `Terminal.FormatProvider = CultureInfo.InvariantCulture`
-for deterministic output; `null` (default) resolves `CurrentCulture` per call.
-Inside `TestTerminalContext.Use`, that assignment is async-local (parallel-safe);
-outside a context it is process-global.
+Use `Terminal.Write($"{value:N2}")` for the current culture. For invariant output,
+use `Terminal.Write(FormattableString.Invariant($"{value:N2}"))`.
+
+<!-- why: task 100 removed composite formatting on 2026-12-27 -->
 
 ### Unicode Width
 
@@ -220,12 +217,14 @@ Assert.Contains("error message", terminal.ErrorOutput);
 
 ### Static Terminal Testing
 
-Use `TestTerminalContext.Use` — it is async-context isolated (safe for parallel tests,
-never mutates the global) and restores automatically on dispose:
+`Terminal.Use` accepts any `ITerminal` and redirects static calls in the current
+async flow. Disposing the scope restores the previous terminal.
+Give each parallel test its own `TestTerminal` to keep captured output separate.
+<!-- why: task 083 review M1 identified stale guidance for the compatibility wrapper -->
 
 ```csharp
 using TestTerminal terminal = new();
-using IDisposable scope = TestTerminalContext.Use(terminal);
+using IDisposable scope = Terminal.Use(terminal);
 
 Terminal.WriteLine("test");
 Assert.Contains("test", terminal.Output);
@@ -259,7 +258,8 @@ Widget constructors are internal. Always use builders.
 
 **PanelBuilder:** `.Header()`, `.Content(string?)`, `.Border()`, `.BorderColor()`, `.Padding()`, `.PaddingHorizontal()`, `.PaddingVertical()`, `.Width()`, `.WordWrap()`, `.Build()`
 
-**TableBuilder:** `.AddColumn(name)`, `.AddColumn(name, alignment)`, `.AddColumn(TableColumn)`, `.AddColumns(params string[])`, `.AddColumns(params TableColumn[])`, `.AddRow(params)`, `.Border()`, `.BorderColor()`, `.HideHeaders()`, `.ShowRowSeparators()`, `.Expand()`, `.Build()`
+<!-- why: task 080 removed Expand and HeaderColor (2026-12-27) -->
+**TableBuilder:** `.AddColumn(name)`, `.AddColumn(name, alignment)`, `.AddColumn(TableColumn)`, `.AddColumns(params string[])`, `.AddColumns(params TableColumn[])`, `.AddRow(params)`, `.Border()`, `.BorderColor()`, `.HideHeaders()`, `.ShowRowSeparators()`, `.Build()`
 
 **RuleBuilder:** `.Title()`, `.Style()`, `.Color()`, `.Width()`, `.Build()`
 
@@ -293,7 +293,6 @@ terminal.WritePanel(panel);
 | `MinWidth` | `int?` | `null` | Column won't shrink below this width; the layout floor is `max(2, MinWidth)` |
 | `MaxWidth` | `int?` | `null` | Content exceeding this is truncated with ellipsis |
 | `TruncateMode` | `TruncateMode` | `End` | Where to place ellipsis when truncating |
-| `HeaderColor` | `string?` | `null` | ANSI color code for header text |
 | `Grow` | `bool` | `false` | When true, column expands to fill remaining terminal width after fixed columns are allocated. Multiple grow columns share remaining space evenly. |
 
 ### TruncateMode (Ellipsis Placement)
@@ -364,17 +363,17 @@ terminal.WriteTable(t => t
   .AddRow("1", "This is a long description that would normally be truncated heavily"));
 ```
 
-### Table Expand/Grow Behavior
+### Table Shrink/Grow Behavior
 
 - **Shrink** (always on): Proportionally reduces column widths to fit terminal. Wider columns shrink more aggressively. Respects `MinWidth` per column.
-- **Expand**: Distributes extra terminal width evenly across all columns.
-- **Grow** (column-level): When `Grow = true` on a column, it expands to fill remaining terminal width after fixed columns are allocated. Multiple grow columns share remaining space evenly. Takes precedence over Expand.
+- **Grow** (column-level): When `Grow = true` on a column, it expands to fill remaining terminal width after fixed columns are allocated. Multiple grow columns share remaining space evenly.
 
 **BorderStyle:** `Rounded`, `Square`, `Doubled`, `Heavy`, `None`
 
 **Alignment:** `Left`, `Right`, `Center`
 
 ## AnsiStringUtils
+<!-- why: task 084 review M1 requested a public truncation example -->
 
 Static utility class for ANSI-aware string operations. Handles CSI sequences and OSC 8 hyperlinks.
 
@@ -385,6 +384,8 @@ AnsiStringUtils.GetVisibleLength("📍 Location");             // 11 (uses Unico
 AnsiStringUtils.PadRightVisible("\x1b[32mHi\x1b[0m", 10);   // pads to 10 visible chars
 AnsiStringUtils.PadLeftVisible("\x1b[32mHi\x1b[0m", 10);    // left-pads to 10
 AnsiStringUtils.CenterVisible("\x1b[32mHi\x1b[0m", 10);     // centers to 10
+// Start, Middle and End preserve styling and keep the ellipsis plain.
+AnsiStringUtils.TruncateWithEllipsis("/home/steve/projects/terminal".Green(), 20, TruncateMode.Middle);
 AnsiStringUtils.WrapText("long text...", 40);                 // word-wrap, grapheme-aware
 ```
 
@@ -392,6 +393,6 @@ AnsiStringUtils.WrapText("long text...", 40);                 // word-wrap, grap
 
 1. **Don't use `new Table()`, `new Panel()`, `new Rule()`** - Constructors are internal. Use builders or `Action<XxxBuilder>` extension methods.
 2. **Don't mix Console and Terminal** - Pick one, stick with it
-3. **Prefer `TestTerminalContext.Use` over swapping `Terminal.Instance`** - the scope is parallel-safe and restores automatically; direct swaps require manual restore and are serial-only
+3. **Prefer `Terminal.Use` over swapping `Terminal.Instance`** for parallel tests. Direct assignment changes the process-wide terminal and requires manual restoration.
 4. **`ConsoleColor` overloads and `WriteLink` self-gate** on `SupportsColor`/`SupportsHyperlinks` — but embedded ANSI from string extensions (`.Green()`, `BorderColor`) does not; check `SupportsColor` yourself before emitting those
 5. **Use `UnicodeWidth.GetTextWidth()` not `.Length`** for terminal column calculations — `.Length` counts UTF-16 code units, not display columns

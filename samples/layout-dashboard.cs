@@ -1,5 +1,5 @@
 #!/usr/bin/env -S dotnet --
-#:project $(SourceDirectory)timewarp-terminal-layout/timewarp-terminal-layout.csproj
+#:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
 #region Purpose
 // Demonstrates flexbox-composed terminal layouts with rows and grow tables.
@@ -26,8 +26,8 @@ timeWarpTerminal.WriteLayout(layoutBuilder => layoutBuilder
       .Content("Build: OK\nTests: 12 passed")
       .BorderColor(AnsiColors.Green))
     .Item(flexItemBuilder => flexItemBuilder.Grow(1), panelBuilder => panelBuilder
-      .Header("Version".Cyan())
-      .Content("TimeWarp.Terminal.Layout\n2.0.0-beta.1")
+      .Header("Package".Cyan())
+      .Content("TimeWarp.Terminal")
       .BorderColor(AnsiColors.Cyan)))
   .Row(rowLayoutBuilder => rowLayoutBuilder
     .Item(flexItemBuilder => flexItemBuilder.Grow(1), tableBuilder => tableBuilder

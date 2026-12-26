@@ -34,7 +34,7 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetNaturalWidth
 
     public static async Task Should_render_natural_width_without_shrink_drop_or_grow()
     {
-      // Arrange — Shrink, no-shrink, DropPriority, Grow, and Expand are all set.
+      // Arrange — Shrink, no-shrink, DropPriority, and Grow are all set.
       Table table = WideTable();
 
       // Act
@@ -90,13 +90,12 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetNaturalWidth
       await Task.CompletedTask;
     }
 
-    public static async Task Should_ignore_min_width_grow_and_expand_at_natural_width()
+    public static async Task Should_ignore_min_width_and_grow_at_natural_width()
     {
       // Arrange — the same flags fill a terminal and add nothing when there is no window.
       Table table = new TableBuilder()
         .AddColumn(new TableColumn("N") { MinWidth = 20, Grow = true })
         .AddRow("N")
-        .Expand()
         .Build();
 
       // Act
@@ -170,8 +169,7 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetNaturalWidth
         .AddColumn(new TableColumn("Drop") { DropPriority = 1 })
         .AddColumn(new TableColumn("G") { Grow = true })
         .AddColumn(new TableColumn("Wide"))
-        .AddRow(ShrinkCell, HoldCell, DropCell, "G", WideCell)
-        .Expand();
+        .AddRow(ShrinkCell, HoldCell, DropCell, "G", WideCell);
     }
 
     private static Table WideTable()

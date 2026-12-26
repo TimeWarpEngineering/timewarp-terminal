@@ -67,13 +67,10 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetStyling
       await Task.CompletedTask;
     }
 
-    public static async Task Should_render_header_with_column_header_color()
+    public static async Task Should_render_styled_header_text()
     {
       // Arrange
-      TableColumn tableColumn = new("Important")
-      {
-        HeaderColor = AnsiColors.Yellow
-      };
+      TableColumn tableColumn = new($"{AnsiColors.Yellow}Important{AnsiColors.Reset}");
       Table table = new TableBuilder()
         .AddColumn(tableColumn)
         .AddRow("Value")

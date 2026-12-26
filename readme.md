@@ -1,16 +1,15 @@
 # TimeWarp.Terminal
 
-A framework-agnostic, testable console and output layer for any .NET CLI or console app. Version 2.0.0-beta.1 targets `net11.0`. The last release that targets `net10.0` is 1.0.2.
+A framework-agnostic, testable console and output layer for any .NET CLI or console app. 2.x targets `net11.0`. The last release that targets `net10.0` is 1.0.2.
 
-TimeWarp.Terminal writes the text, widgets, and layouts a program prints. Plain `Main` passes `IConsole` or `ITerminal` in. System.CommandLine, Spectre.Console.Cli, Cocona, Nuru, and any other host can pass the same interfaces. The library does not require a CLI framework. It does not run an event loop, and it does not depend on a reactive framework. Tests capture output with `TestTerminal`, `TestConsole`, and an async-scoped `TestTerminalContext`. Both packages are marked `IsAotCompatible` and run the trim and AOT analyzers.
+TimeWarp.Terminal writes the text, widgets, and layouts a program prints. Plain `Main` passes `IConsole` or `ITerminal` in. System.CommandLine, Spectre.Console.Cli, Cocona, Nuru, and any other host can pass the same interfaces. The library does not require a CLI framework. It does not run an event loop, and it does not depend on a reactive framework. Tests capture output with `TestTerminal` and `Terminal.Use`. The package is marked `IsAotCompatible` and runs the trim and AOT analyzers.
 
 ## What you get
 
-- **Console-compatible `IConsole` and `ITerminal`.** The static `Terminal` class covers the usual `Console` calls. `TimeWarpTerminal` is the production terminal. `TimeWarpConsole` is the production console.
-- **Parallel-safe test capture.** Give each test its own `TestTerminal` or `TestConsole`. `TestTerminalContext.Use` stores that instance in an async-local scope, so parallel tests do not share or mutate the process-global terminal. One `TestTerminal` serves a single test flow. Its members are not thread-safe.
+- **`IConsole` and `ITerminal`.** The static `Terminal` class covers the usual `Console` calls. `TimeWarpTerminal` implements both interfaces.
+- **Parallel-safe test capture.** Give each test its own `TestTerminal`. `Terminal.Use` stores that instance in an async-local scope, so parallel tests do not share or mutate the process-global terminal. One `TestTerminal` serves a single test flow. Its members are not thread-safe.
 - **Static widgets.** Panels, tables, and rules. OSC 8 hyperlinks. Unicode display width for emoji and wide characters. Widgets render once. They do not redraw in place.
-- **Optional flexbox layout.** [`TimeWarp.Terminal.Layout`](https://www.nuget.org/packages/TimeWarp.Terminal.Layout) composes those widgets into rows and columns. It is a separate package, and it is not a dependency of `TimeWarp.Terminal`. Layout output is one-shot scrolling text, not an interactive TUI.
-- **A small dependency set.** The only library dependency of `TimeWarp.Terminal` is [`TimeWarp.Flexbox`](https://www.nuget.org/packages/TimeWarp.Flexbox).
+- **Flexbox layout.** Compose widgets into rows and columns. Layouts print once and scroll with the rest of the output.
 
 ## When to use something else
 
@@ -33,7 +32,7 @@ dotnet add package TimeWarp.Terminal
 ```csharp
 using TimeWarp.Terminal;
 
-// Use the static Terminal class (Console-compatible API)
+// Use the static Terminal class
 Terminal.WriteLine("Hello, World!".Green());
 Terminal.WriteLine("Warning!".Yellow().Bold());
 
@@ -77,7 +76,7 @@ static class Greeting
 }
 ```
 
-Give the test its own `TestTerminal` and pass that same instance. `OutputContains` is on `TestTerminal` and `TestConsole`. `ShouldBeTrue()` is [Shouldly](https://github.com/shouldly/shouldly). `Assert.Contains("Hello, World", terminal.Output)` checks the same string.
+Give the test its own `TestTerminal` and pass that same instance. `OutputContains` is on `TestTerminal`. `ShouldBeTrue()` is [Shouldly](https://github.com/shouldly/shouldly). `Assert.Contains("Hello, World", terminal.Output)` checks the same string.
 
 ```csharp
 using Shouldly;
@@ -107,16 +106,16 @@ static class Greeting
 }
 ```
 
-Code that calls the static `Terminal` class, instead of a passed-in instance, uses `TestTerminalContext` below. `TestConsole` is the double when the code only needs `IConsole` and you do not want the richer `ITerminal` surface.
+Code that calls the static `Terminal` class, instead of a passed-in instance, uses `Terminal.Use` below. You can also pass `TestTerminal` to code that only needs `IConsole`.
 
 ## Static Terminal API
 
-The `Terminal` static class provides a Console-compatible API for easy migration:
+The static `Terminal` class covers common `Console` operations. Use interpolated strings to format values before writing them.
 
 ```csharp
 using static TimeWarp.Terminal.Terminal;
 
-// Direct replacement for Console methods
+// Input and output
 WriteLine("Hello, World!");
 WriteErrorLine("Error occurred!");
 string? input = ReadLine();
@@ -134,11 +133,11 @@ var (left, top) = GetCursorPosition();
 
 ### Testing with Static Terminal
 
-Use `TestTerminalContext` to redirect the static `Terminal` class in tests:
+Use `Terminal.Use` to redirect the static `Terminal` class in tests:
 
 ```csharp
 using TestTerminal terminal = new();
-using IDisposable scope = TestTerminalContext.Use(terminal);
+using IDisposable scope = Terminal.Use(terminal);
 
 Terminal.WriteLine("Hello");
 terminal.OutputContains("Hello").ShouldBeTrue();
@@ -234,29 +233,23 @@ public interface ITerminal : IConsole
 | Class | Description |
 |-------|-------------|
 | `TimeWarpTerminal` | Production `ITerminal` with full terminal capabilities |
-| `TimeWarpConsole` | Production `IConsole` wrapping `System.Console` |
 | `TestTerminal` | Test implementation with captured output and scripted input |
-| `TestConsole` | Simpler test implementation for basic I/O testing |
 
-### Testing Example
+### Scripted input
 
 ```csharp
-using TestTerminal terminal = new();
+using TimeWarp.Terminal;
 
-// Queue input for ReadLine
-terminal = new TestTerminal("line1\nline2");
+using TestTerminal terminal = new("line1\nline2");
 
-// Queue keys for ReadKey
+// ReadLine consumes the constructor input.
+string? first = terminal.ReadLine();  // "line1"
+string? second = terminal.ReadLine(); // "line2"
+
+// ReadKey consumes queued keystrokes.
 terminal.QueueKey(ConsoleKey.Enter);
 terminal.QueueKeys("hello");
 terminal.QueueLine("complete line");
-
-// Run code that uses ITerminal
-myCommand.Execute(terminal);
-
-// Verify output
-Assert.Contains("expected text", terminal.Output);
-Assert.Contains("error message", terminal.ErrorOutput);
 ```
 
 ## Widgets
@@ -311,8 +304,7 @@ terminal.WriteTable(t => t
     .AddColumn(new TableColumn("Path") { TruncateMode = TruncateMode.Start })
     .AddRow("GuardClauses", "12M", "/home/user/packages/guard")
     .Border(BorderStyle.Rounded)
-    .BorderColor(AnsiColors.Cyan)
-    .Expand());  // on a terminal, fit the window; redirected output keeps natural width
+    .BorderColor(AnsiColors.Cyan));  // on a terminal, fit the window; redirected output keeps natural width
 
 terminal.WriteTable(table);
 ```
@@ -329,7 +321,7 @@ terminal.WriteTable(table);
 
 **WordWrap / MaxLines:** `WordWrap = true` wraps data cells at word boundaries inside the column width instead of truncating. The row grows to its tallest cell, and shorter cells stay at the top. Headers stay on one line. `MaxLines` (null by default, at least 1) caps a cell's lines; the last kept line ends with a plain `…`. Explicit `\n` or `\r\n` in a cell always starts a new line, wrapped or not. Colors and hyperlinks close at each line end, so they never reach padding or borders. `ShowRowSeparators` draws a rule between rows, not between the lines of one row.
 
-**Width:** `WriteTable` fits `WindowWidth` when standard output is a terminal, so no line is wider than the window. When output is redirected, it renders at the natural width (`Table.RenderNatural()`): each column is its content width, capped by `MaxWidth`. Columns are not shrunk, truncated to a window, or removed by `DropPriority`, and `MinWidth`, `Grow`, and `Expand` add no width. `Table.Render(int)` still fits the width the caller passes. Panels, rules, and layouts still render at `WindowWidth`.
+**Width:** `WriteTable` fits `WindowWidth` when standard output is a terminal, so no line is wider than the window. When output is redirected, it renders at the natural width (`Table.RenderNatural()`): each column is its content width, capped by `MaxWidth`. Columns are not shrunk, truncated to a window, or removed by `DropPriority`, and `MinWidth` and `Grow` add no width. `Table.Render(int)` still fits the width the caller passes. Panels, rules, and layouts still render at `WindowWidth`.
 
 ```csharp
 .AddColumn(new TableColumn("Package") { Shrink = false })
@@ -380,13 +372,9 @@ terminal.WriteRule(rule => rule
 
 **Line Styles:** `Thin`, `Doubled`, `Heavy`
 
-## Layout (companion package)
+## Layout
 
-Flexbox-composed layouts for side-by-side panels, status-bar rows, and dashboards. This is a **companion package** — it is not pulled in by `TimeWarp.Terminal`.
-
-```bash
-dotnet add package TimeWarp.Terminal.Layout
-```
+`TimeWarp.Terminal` includes `LayoutBuilder` and `Layout`. Use `WriteLayout` for side-by-side panels, status bars, and dashboards.
 
 ```csharp
 using TimeWarp.Terminal;

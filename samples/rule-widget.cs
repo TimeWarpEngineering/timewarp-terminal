@@ -5,10 +5,6 @@
 // Demonstrates the Rule widget for horizontal divider lines with centered titles.
 #endregion
 
-#region Design
-// GitHub issue: https://github.com/TimeWarpEngineering/timewarp-terminal/issues/89
-#endregion
-
 using TimeWarp.Terminal;
 
 TimeWarpTerminal timeWarpTerminal = TimeWarpTerminal.Default;

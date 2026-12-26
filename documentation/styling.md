@@ -104,17 +104,21 @@ Utilities for working with ANSI-styled strings.
 // Get visible length (excludes ANSI codes)
 int length = AnsiStringUtils.GetVisibleLength("Hello".Red()); // 5
 
-// Strip all ANSI codes
+// Strip supported CSI, OSC and two-byte ESC sequences
 string plain = AnsiStringUtils.StripAnsiCodes("\x1b[31mError\x1b[0m"); // "Error"
 
 // Pad accounting for ANSI codes
 string padded = AnsiStringUtils.PadRightVisible("Hi".Red(), 10);
 string centered = AnsiStringUtils.CenterVisible("Title".Bold(), 40);
 
+// Start, Middle and End preserve styling and keep the ellipsis plain.
+string shortened = AnsiStringUtils.TruncateWithEllipsis("/home/steve/projects/terminal".Green(), 20, TruncateMode.Middle);
+
 // Wrap text preserving ANSI codes
 IReadOnlyList<string> lines = AnsiStringUtils.WrapText(longStyledText, maxWidth: 80);
 
-// Split on \n, \r\n, or \r; styling is closed at each line end and replayed on the next line
+// Split on \n, \r\n, or \r. Each tab becomes four spaces.
+// Styling is closed at each line end and replayed on the next line.
 IReadOnlyList<string> split = AnsiStringUtils.SplitLines(multiLineStyledText);
 
 // Split on line breaks, then wrap each line (what Table, Panel, and Layout use)
