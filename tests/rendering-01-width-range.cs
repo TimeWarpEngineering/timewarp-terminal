@@ -85,6 +85,61 @@ namespace TimeWarp.Terminal.Tests.Rendering
       await Task.CompletedTask;
     }
 
+    public static async Task Should_render_nested_widgets_at_every_width()
+    {
+      long seed = 95;
+      foreach (FlexDirection flexDirection in Enum.GetValues<FlexDirection>())
+      {
+        foreach (Align align in Enum.GetValues<Align>())
+        {
+          foreach (Justify justify in Enum.GetValues<Justify>())
+          {
+            string text = new('x', 3 + Next(ref seed, 18));
+            Panel panel = new PanelBuilder().Content(text).Build();
+            Table table = new TableBuilder().AddTextColumn("C").AddRow(text).Build();
+            Layout layout = new LayoutBuilder()
+              .Direction(flexDirection)
+              .AlignItems(align)
+              .JustifyContent(justify)
+              .Gap(Next(ref seed, 3))
+              .Item(panel)
+              .Item(table)
+              .Row(layoutBuilder => layoutBuilder
+                .Item(flexItemBuilder => flexItemBuilder.Shrink(0), text)
+                .Item(flexItemBuilder => flexItemBuilder.Shrink(0), text))
+              .Item(flexItemBuilder => flexItemBuilder.Width(20), text)
+              .Build();
+
+            for (int width = 1; width <= 48; width++)
+            {
+              layout.Render(width).Length.ShouldBeGreaterThan(0, $"{flexDirection}, {align}, {justify}, width {width}");
+            }
+          }
+        }
+      }
+
+      await Task.CompletedTask;
+    }
+
+    public static async Task Should_keep_narrow_siblings_aligned_when_a_column_overflows()
+    {
+      foreach (Align align in new[] { Align.Center, Align.FlexEnd })
+      {
+        Layout layout = new LayoutBuilder()
+          .AlignItems(align)
+          .Item(flexItemBuilder => flexItemBuilder.Width(20), "wide")
+          .Item("ok")
+          .Build();
+
+        IReadOnlyList<LayoutBox> boxes = layout.CalculateBoxes(10);
+        boxes[0].X.ShouldBe(0);
+        boxes[1].X.ShouldBe(align == Align.Center ? 4 : 8);
+        layout.Render(10)[0].TrimEnd().ShouldBe("wide");
+      }
+
+      await Task.CompletedTask;
+    }
+
     public static async Task Should_shift_all_lines_of_an_overflowing_row_together()
     {
       Layout layout = new LayoutBuilder()

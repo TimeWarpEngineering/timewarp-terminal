@@ -13,6 +13,8 @@ namespace TimeWarp.Terminal;
 // cross axis for columns, where only unstretched children need an explicit width.
 // Shift each overflowing flex line to start at the left edge, retaining order and
 // gaps even when widgets have different heights. Excess cells extend to the right.
+// In columns clamp each child independently at the left edge so narrower siblings
+// keep their alignment.
 // Positions from Yoga are parent-relative and are accumulated to root-relative boxes.
 #endregion
 
@@ -153,7 +155,7 @@ internal static class LayoutEngine
         continue;
       }
 
-      childWidth = Math.Max(minWidth, fixedWidth ?? childWidth);
+      childWidth = Math.Max(minWidth, fixedWidth ?? layoutChild.Flex.Basis ?? childWidth);
       ApplyItemFlex(childNode, layoutChild.Flex, minWidth, fixedWidth, childWidth, isRow, layoutContainer.AlignItems);
       naturalWidth = isRow
         ? naturalWidth + (index == 0 ? 0 : layoutContainer.Gap) + childWidth
@@ -334,7 +336,8 @@ internal static class LayoutEngine
         }
       }
 
-      int childX = absX - lineStart + ToCell(childNode.Layout.GetPosition(PhysicalEdge.Left));
+      int left = ToCell(childNode.Layout.GetPosition(PhysicalEdge.Left));
+      int childX = absX + Math.Max(0, left - lineStart);
       int childY = absY + ToCell(childNode.Layout.GetPosition(PhysicalEdge.Top));
       CollectAbsoluteLeavesCore(childNode, nodeToLeaf, rendered, heights, childX, childY, result);
     }

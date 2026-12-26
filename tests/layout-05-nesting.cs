@@ -51,6 +51,29 @@ namespace TimeWarp.Terminal.Tests.FlexLayout.Nesting
       await Task.CompletedTask;
     }
 
+    public static async Task Should_respect_basis_in_nested_rows_and_unstretched_columns()
+    {
+      Layout rowLayout = new LayoutBuilder()
+        .Direction(FlexDirection.Row)
+        .Row(layoutBuilder => layoutBuilder.Item(flexItemBuilder => flexItemBuilder.Basis(20), "abc"))
+        .Item("!")
+        .Build();
+
+      IReadOnlyList<LayoutBox> boxes = rowLayout.CalculateBoxes(40);
+      boxes[0].Width.ShouldBe(20);
+      boxes[1].X.ShouldBe(20);
+
+      Layout columnLayout = new LayoutBuilder()
+        .AlignItems(Align.FlexStart)
+        .Item(flexItemBuilder => flexItemBuilder.Basis(10), "abc")
+        .Build();
+
+      columnLayout.CalculateBoxes(40)[0].Width.ShouldBe(10);
+      columnLayout.CalculateBoxes(6)[0].Width.ShouldBe(6);
+
+      await Task.CompletedTask;
+    }
+
     public static async Task Should_compose_column_of_rows()
     {
       Panel statusPanel = new PanelBuilder().Header("Status").Content("OK").Build();
