@@ -313,31 +313,27 @@ terminal.WriteTable(table);
 
 **TruncateMode:** `End` (default), `Start`, `Middle`
 
-**Grow:** `false` (default). `true` shares the remaining cells evenly from the column's floor (the larger of the default minimum and `MinWidth`). Extra cells go to the columns on the left. With `Shrink` left at `true`, a growing column stays at that floor while other columns shrink, and it narrows below the floor only when those floors do not fit. `Grow` together with `Shrink = false` keeps the basis at the floor and sets the minimum to the larger of the floor and the natural width, so the column keeps its natural width while a shrinkable neighbor is still above its floor. The even split is unchanged when that natural width fits inside the share.
-
-**Shrink:** `true` (default). `false` keeps the column at its natural width, capped by `MaxWidth`, while a shrinkable column can still narrow to its floor. When the row is still too wide, shrinkable columns stay at their floors and the no-shrink columns shrink down to one cell. When the floors alone do not fit, the no-shrink columns stay at one cell and the shrinkable columns narrow below their floors. None goes below one cell. When one cell per remaining column does not fit, or the border and padding alone are wider than the terminal, the table renders no lines.
-
-**DropPriority:** `null` (default) is never dropped. When the table is wider than the terminal, columns with a priority are removed whole before anything is truncated: the highest value goes first, and equal values remove the rightmost column. Dropping stops while one column remains, and that column shrinks to the terminal. A dropped column is absent from that render and returns when the terminal is wide enough. `Columns` and `Rows` keep every column and cell.
+**ColumnRole** controls how a column uses width. Plain `AddColumn("Name")` uses `Content`. Text columns share spare cells evenly from their floors, with extra cells going to the left. Keys keep their natural width up to `MaxWidth` until other columns reach their floors. Keys then narrow to one cell before text and content narrow below their floors. If the borders, padding and one cell per column cannot fit, the table renders no lines.
 
 **WordWrap / MaxLines:** `WordWrap = true` wraps data cells at word boundaries inside the column width instead of truncating. The row grows to its tallest cell, and shorter cells stay at the top. Headers stay on one line. `MaxLines` (null by default, at least 1) caps a cell's lines; the last kept line ends with a plain `…`. Explicit `\n` or `\r\n` in a cell always starts a new line, wrapped or not. Colors and hyperlinks close at each line end, so they never reach padding or borders. `ShowRowSeparators` draws a rule between rows, not between the lines of one row.
 
-**Width:** `WriteTable` fits `WindowWidth` when standard output is a terminal, so no line is wider than the window. When output is redirected, it renders at the natural width (`Table.RenderNatural()`): each column is its content width, capped by `MaxWidth`. Columns are not shrunk, truncated to a window, or removed by `DropPriority`, and `MinWidth` and `Grow` add no width. `Table.Render(int)` still fits the width the caller passes. Panels, rules, and layouts still render at `WindowWidth`.
+**Width:** `WriteTable` fits `WindowWidth` when standard output is a terminal, so no line is wider than the window. When output is redirected, it renders at the natural width (`Table.RenderNatural()`): each column is its content width, capped by `MaxWidth`. Columns are not shrunk, truncated to a window, or dropped. Neither `MinWidth` nor the text role adds width. `Table.Render(int)` still fits the width the caller passes. Panels, rules, and layouts still render at `WindowWidth`.
 
 ```csharp
-.AddColumn(new TableColumn("Package") { Shrink = false })
-.AddColumn(new TableColumn("Path") { DropPriority = 1, TruncateMode = TruncateMode.Start })
+.AddColumn(new TableColumn("Package") { ColumnRole = ColumnRole.Key })
+.AddColumn(new TableColumn("Path") { ColumnDrop = ColumnDrop.First, TruncateMode = TruncateMode.Start })
 ```
 
-**Column roles:** `TableBuilder` has one method per common column role, so call sites do not set `Shrink`, `Grow`, and `DropPriority` by hand. Each takes the header plus optional `alignment`, `minWidth`, `maxWidth`, `truncateMode`, `wordWrap`, and `maxLines`, and throws when the header is null or empty. `AddTextColumn` and `AddContentColumn` wrap by default; pass `wordWrap: false` for one truncated line (a path with `TruncateMode.Start`).
+The builder accepts a nonempty header and optional alignment, maximum width, truncation mode, wrapping and line limit. All methods except `AddKeyColumn` also accept `minWidth`.
 
-| Method | Sets | Use for |
-|--------|------|---------|
-| `AddKeyColumn` | `Shrink = false` | Identifiers that must stay whole: `Repo`, `Id`, `#`, `Package`, `Version` |
-| `AddTextColumn` | `Grow = true`, `WordWrap = true` | The primary free-text column (`Title`, `Task`, `Message`). It takes spare width and wraps onto more lines when narrow. |
-| `AddContentColumn` | `Grow = false`, `Shrink = true`, `WordWrap = true` | A second free-text column. It keeps its content width without claiming spare width, so two growing columns do not split the spare width and clip the longer cell. |
-| `AddOptionalColumn` | `DropPriority = (int)drop` | A column that is removed whole at its `ColumnDrop` rank before any remaining column shrinks |
+| Builder method | Role | Wraps by default | Use |
+|---|---|---|---|
+| `AddKeyColumn` | Key | No | Identifiers such as a package name or version |
+| `AddTextColumn` | Text | Yes | A title or message that fills spare width |
+| `AddContentColumn` | Content | Yes | A second description that only needs its content width |
+| `AddOptionalColumn` | Content | No | A column that can disappear when space is tight |
 
-**ColumnDrop:** `First` (400) is removed first, then `Next` (300), then `Later` (200), then `Last` (100). Equal ranks remove the rightmost column. `None` (0) is the default value and not a rank: `AddOptionalColumn` leaves `DropPriority` null, so the column is never removed.
+`ColumnDrop` sets the order for removing whole columns before any column shrinks. The order is `First`, `Next`, `Later`, then `Last`. Ties drop rightmost first. The default `None` keeps a column visible. Dropping always leaves at least one column and affects only the current render.
 
 ```csharp
 terminal.WriteTable(t => t

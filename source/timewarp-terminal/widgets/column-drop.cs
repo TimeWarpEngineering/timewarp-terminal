@@ -1,20 +1,14 @@
 namespace TimeWarp.Terminal;
 
 #region Purpose
-// Named drop ranks for optional table columns, so call sites do not pass raw DropPriority integers.
+// Named drop ranks for optional table columns.
 #endregion
 
 #region Design
-// Values map to TableColumn.DropPriority, where a higher value is removed first.
-// Gaps of 100 leave room for a caller that needs a raw priority between two ranks.
-// None is the zero value (CA1008) and default(ColumnDrop). It is not a rank: AddOptionalColumn
-// leaves DropPriority null for it, so an unset value never makes a column droppable.
+// Higher ranks drop first. None keeps the column even when space is tight.
 #endregion
 
-/// <summary>
-/// Named ranks for <see cref="TableBuilder.AddOptionalColumn"/>. Each value is the
-/// <see cref="TableColumn.DropPriority"/> the column receives.
-/// </summary>
+/// <summary>Order in which optional table columns disappear.</summary>
 /// <remarks>
 /// When a table is wider than the terminal, optional columns are removed whole in the order
 /// <see cref="First"/>, <see cref="Next"/>, <see cref="Later"/>, then <see cref="Last"/>,
@@ -23,8 +17,7 @@ namespace TimeWarp.Terminal;
 public enum ColumnDrop
 {
   /// <summary>
-  /// Not a drop rank. <see cref="TableBuilder.AddOptionalColumn"/> leaves
-  /// <see cref="TableColumn.DropPriority"/> <see langword="null"/>, so the column is never removed.
+  /// Keep this column at every width.
   /// </summary>
   None = 0,
 

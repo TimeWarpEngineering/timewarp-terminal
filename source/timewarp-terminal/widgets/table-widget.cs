@@ -8,7 +8,7 @@ namespace TimeWarp.Terminal;
 // AnsiStringUtils.TruncateWithEllipsis preserves cell styling and keeps the ellipsis plain.
 // AlignCell pads the remaining column when a wide grapheme cannot fit at the cut.
 // Width measurement lives in table-widget.widths.cs. Row rendering lives in table-widget.layout.cs.
-// A column with DropPriority is omitted from a render that cannot fit its natural width.
+// An optional column is omitted from a render that cannot fit its natural width.
 // Columns and Rows stay intact.
 // RenderNatural sizes every column to its content width, capped by MaxWidth. It does not
 // shrink, drop, or grow, and MinWidth does not widen a column. Render(int) still
@@ -173,8 +173,8 @@ public sealed partial class Table
   /// Each column is its content width, capped by <see cref="TableColumn.MaxWidth"/>.
   /// Content wider than that cap wraps when <see cref="TableColumn.WordWrap"/> is set and is
   /// truncated otherwise. Columns are not shrunk, truncated
-  /// to a window, or removed by <see cref="TableColumn.DropPriority"/>.
-  /// <see cref="TableColumn.MinWidth"/> and <see cref="TableColumn.Grow"/>
+  /// to a window, or removed by <see cref="TableColumn.ColumnDrop"/>.
+  /// <see cref="TableColumn.MinWidth"/> and <see cref="ColumnRole.Text"/>
   /// add no width. <see cref="Render(int)"/> still fits an explicit width.
   /// </remarks>
   public string[] RenderNatural()

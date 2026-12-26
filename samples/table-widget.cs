@@ -113,7 +113,7 @@ timeWarpTerminal
   .WriteLine("-----------------------------------------")
   .WriteTable(tableBuilder => tableBuilder
     .AddColumn("Name")
-    .AddColumn(new TableColumn("Description") { Grow = true })
+    .AddColumn(new TableColumn("Description") { ColumnRole = ColumnRole.Text })
     .AddRow("table", "Renders columnar data")
     .AddRow("panel", "Renders bordered boxes")
     .AddRow("rule", "Renders horizontal dividers")

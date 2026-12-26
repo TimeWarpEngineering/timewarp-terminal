@@ -63,17 +63,14 @@ public sealed class TableBuilder
   }
 
   /// <summary>
-  /// Adds a key column that always keeps its content width.
+  /// Adds a key column that keeps its width until other columns reach their floors.
   /// </summary>
   /// <remarks>
-  /// Sets <see cref="TableColumn.Shrink"/> to <see langword="false"/>. <see cref="TableColumn.Grow"/>
-  /// stays <see langword="false"/> and <see cref="TableColumn.DropPriority"/> stays <see langword="null"/>.
   /// Use it for identifiers such as <c>Repo</c>, <c>Id</c>, <c>#</c>, <c>Package</c>, or <c>Version</c>.
   /// Cells stay on one line by default; a wrapped neighbor makes the row taller and the key stays at the top.
   /// </remarks>
   /// <param name="header">The column header text.</param>
   /// <param name="alignment">The column alignment.</param>
-  /// <param name="minWidth">The minimum column width, or <see langword="null"/> for the default.</param>
   /// <param name="maxWidth">The maximum column width, or <see langword="null"/> to fit content.</param>
   /// <param name="truncateMode">Where the ellipsis goes when content is truncated.</param>
   /// <param name="wordWrap">Whether data cells wrap to the column width instead of truncating. Sets <see cref="TableColumn.WordWrap"/>.</param>
@@ -85,23 +82,19 @@ public sealed class TableBuilder
   public TableBuilder AddKeyColumn(
     string header,
     Alignment alignment = Alignment.Left,
-    int? minWidth = null,
     int? maxWidth = null,
     TruncateMode truncateMode = TruncateMode.End,
     bool wordWrap = false,
     int? maxLines = null)
   {
-    TableColumn tableColumn = CreateColumn(header, alignment, minWidth, maxWidth, truncateMode, wordWrap, maxLines);
-    tableColumn.Shrink = false;
-    return AddColumn(tableColumn);
+    return AddColumn(CreateColumn(header, ColumnRole.Key, ColumnDrop.None, alignment,
+      null, maxWidth, truncateMode, wordWrap, maxLines));
   }
 
   /// <summary>
   /// Adds the primary free-text column, which grows into spare width and wraps onto more lines when narrow.
   /// </summary>
   /// <remarks>
-  /// Sets <see cref="TableColumn.Grow"/> to <see langword="true"/>. <see cref="TableColumn.Shrink"/>
-  /// stays <see langword="true"/> and <see cref="TableColumn.DropPriority"/> stays <see langword="null"/>.
   /// Use it for one column such as <c>Title</c>, <c>Task</c>, or <c>Message</c>. For a second
   /// free-text column, use <see cref="AddContentColumn"/>. Cells wrap by default
   /// (<see cref="TableColumn.WordWrap"/> is <see langword="true"/>); pass <c>wordWrap: false</c> for
@@ -127,17 +120,14 @@ public sealed class TableBuilder
     bool wordWrap = true,
     int? maxLines = null)
   {
-    TableColumn tableColumn = CreateColumn(header, alignment, minWidth, maxWidth, truncateMode, wordWrap, maxLines);
-    tableColumn.Grow = true;
-    return AddColumn(tableColumn);
+    return AddColumn(CreateColumn(header, ColumnRole.Text, ColumnDrop.None, alignment,
+      minWidth, maxWidth, truncateMode, wordWrap, maxLines));
   }
 
   /// <summary>
   /// Adds a free-text column that keeps its content width without claiming spare width.
   /// </summary>
   /// <remarks>
-  /// Sets <see cref="TableColumn.Grow"/> to <see langword="false"/> and <see cref="TableColumn.Shrink"/>
-  /// to <see langword="true"/>. <see cref="TableColumn.DropPriority"/> stays <see langword="null"/>.
   /// The column wraps only when the terminal is narrower than its content. Use it for a second
   /// free-text column beside <see cref="AddTextColumn"/>, so two growing columns do not split the
   /// spare width evenly and clip the longer cell. Cells wrap by default; pass <c>wordWrap: false</c>
@@ -163,18 +153,15 @@ public sealed class TableBuilder
     bool wordWrap = true,
     int? maxLines = null)
   {
-    TableColumn tableColumn = CreateColumn(header, alignment, minWidth, maxWidth, truncateMode, wordWrap, maxLines);
-    tableColumn.Grow = false;
-    tableColumn.Shrink = true;
-    return AddColumn(tableColumn);
+    return AddColumn(CreateColumn(header, ColumnRole.Content, ColumnDrop.None, alignment,
+      minWidth, maxWidth, truncateMode, wordWrap, maxLines));
   }
 
   /// <summary>
   /// Adds an optional column that is removed whole at its <see cref="ColumnDrop"/> rank when the table is too wide.
   /// </summary>
   /// <remarks>
-  /// Sets <see cref="TableColumn.DropPriority"/> to <c>(int)<paramref name="drop"/></c>, or leaves it
-  /// <see langword="null"/> for <see cref="ColumnDrop.None"/> so the column is never removed. Optional columns
+  /// <see cref="ColumnDrop.None"/> keeps the column. Other optional columns
   /// are removed in the order <see cref="ColumnDrop.First"/>, <see cref="ColumnDrop.Next"/>,
   /// <see cref="ColumnDrop.Later"/>, then <see cref="ColumnDrop.Last"/>, before any remaining column shrinks.
   /// Redirected output from <see cref="TerminalTableExtensions"/> renders at natural width and drops nothing.
@@ -201,13 +188,14 @@ public sealed class TableBuilder
     bool wordWrap = false,
     int? maxLines = null)
   {
-    TableColumn tableColumn = CreateColumn(header, alignment, minWidth, maxWidth, truncateMode, wordWrap, maxLines);
-    tableColumn.DropPriority = drop == ColumnDrop.None ? null : (int)drop;
-    return AddColumn(tableColumn);
+    return AddColumn(CreateColumn(header, ColumnRole.Content, drop, alignment,
+      minWidth, maxWidth, truncateMode, wordWrap, maxLines));
   }
 
   private static TableColumn CreateColumn(
     string header,
+    ColumnRole columnRole,
+    ColumnDrop columnDrop,
     Alignment alignment,
     int? minWidth,
     int? maxWidth,
@@ -219,6 +207,8 @@ public sealed class TableBuilder
 
     return new TableColumn(header, alignment)
     {
+      ColumnRole = columnRole,
+      ColumnDrop = columnDrop,
       MinWidth = minWidth,
       MaxWidth = maxWidth,
       TruncateMode = truncateMode,
