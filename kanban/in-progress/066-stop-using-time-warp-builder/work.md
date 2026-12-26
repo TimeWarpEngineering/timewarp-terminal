@@ -18,7 +18,7 @@
 ## Review
 
 - Round 1: Blocked — open M1, M2
-
+- Round 2: Done
 ## Notes
 
 - Searched all C# files for both interface names before editing. Only the four class declarations matched. No parameter, field, constraint, cast, pattern or other consumer used either interface.
@@ -100,7 +100,9 @@ Removed the retiring TimeWarp.Builder dependency from Terminal and Layout. Layou
 ### Review
 
 - Round 1, effort 1, roster `general`, reviewed at `c86fb9b`: 2 open (1 suggestion, 1 nit), 0 fixed, 0 wontfix. No bug found in the source change.
-- M1 (suggestion, open): the recorded test run predates the package pins this branch ships, and covers 28 of 54 test files.
-- M2 (nit, open): `documentation/dependents.md` lost the timewarp-builder row while that repo still references `TimeWarp.Terminal`.
+- M1 (suggestion, fixed in round 2): the recorded test run predated the package pins this branch ships, and covered 28 of 54 test files.
+- M2 (nit, fixed in round 2): `documentation/dependents.md` lost the timewarp-builder row while that repo still references `TimeWarp.Terminal`.
 - The fix pass validated all test files and samples on the final pins (M1) and restored timewarp-builder after timewarp-jaribu in Known Dependents (M2). Builder task 031 owns its eventual removal.
+- Round 2, effort 1, roster `general`, reviewed at `a62ae53`: 0 open, 2 fixed (1 suggestion, 1 nit), 0 wontfix. No new finding.
+- Disposition: clean after 2 rounds. Records: `review/review-framework.md`, `review/round-1/merged.md`, `review/round-2/merged.md`.
 - The restatement matches the task; no misread. The reviewer ran no build, test or audit.
