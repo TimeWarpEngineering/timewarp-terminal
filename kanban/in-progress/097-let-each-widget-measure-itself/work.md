@@ -29,7 +29,7 @@
 
 - Round 1: Blocked — open M1, M2
 - Fix pass 2 — Updated the Design regions in Layout and IWidget (M1) and ran the requested regression files plus the width sweep (M2).
-
+- Round 2: Done
 ## Notes
 
 - Layout already ships in TimeWarp.Terminal. TypeStemIdentifierAttribute is internal and only the test assembly has friend access. Removed the false public-contract reasons from internal layout members. The remaining annotations protect public named arguments.
@@ -41,6 +41,12 @@
 ## Results
 
 Panels, tables, rules, and text now report their own sizes through IWidget and render at the width flexbox assigns. This keeps adjacent items aligned when a preferred width shrinks, reserves enough space for visible table columns, and preserves emoji with a variation selector. The readme explains when a row can extend past the terminal edge.
+
+### Review disposition
+
+- Clean after 2 rounds. Round 1 ran at effort 2 and round 2 at effort 1, both with the general reviewer.
+- Final counts: 2 suggestions fixed (M1, M2), 0 open, 0 wontfix. No bugs or nits were raised.
+- Records: `review/review-framework.md`, `review/round-1/`, `review/round-2/`.
 
 ### How to validate
 
