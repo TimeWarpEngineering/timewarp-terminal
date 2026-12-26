@@ -2,6 +2,8 @@
 
 - Implementation under ganda task work 076, 2026-12-27.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T18:42:52Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 53808c50-04e9-4b6f-9122-a61cf859cdf0, max-turns 120, artifacts verdict.json — 2026-12-26T18:45:00Z
+- Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T18:47:42Z
 
 ## Goal (implementer restatement)
 
@@ -13,6 +15,10 @@ Measure text as the Design regions say.
 - Check that each place still looks as described before changing it.
 - Change only what this card names. Stop before a release.
 
+## Review
+
+- Round 1: Blocked — open M1, M2
+
 ## Notes
 
 Confirmed the hand-written ranges, zero-width control handling, missing tab expansion and overbroad ANSI Design claim in the claimed tree.
@@ -21,12 +27,26 @@ Confirmed the hand-written ranges, zero-width control handling, missing tab expa
 
 UnicodeWidth now binary-searches 122 intervals generated from Unicode 16 EastAsianWidth and Emoji_Presentation data. Zero-width rules still take precedence. SplitLines expands each tab to four spaces so widget borders align independently of terminal tab stops. The ANSI documentation lists the CSI, OSC and two-byte ESC forms the regex recognizes. Other escape forms can still contribute to measured width.
 
+### Review disposition
+
+- Round 1 (effort 2, roster general) reviewed 9045a2940de9293c635397230f416359217f9529: no bugs. The reviewer requested fixes for M1 and M2. M3 and M4 (nits) are wontfix. No final disposition yet.
+- Fix pass 2 addressed M1 by documenting supported escape sequences and four spaces per tab in the styling guide and correcting the StripAnsiCodes return description. For M2, all 98 tests across the 11 named files passed, including emoji width and wrapping in tables, layouts and panels.
+- Records: `review/review-framework.md` and `review/round-1/`.
+
 ### How to validate
 
 - Smoke with `python3 tools/generate-unicode-width.py` and the test commands below. Expect an unchanged table, one cell for U+1F6E0 alone and two with VS16, four spaces per tab across styled lines, and equal panel border and content widths.
 - An independent set comparison against both Unicode files matched all 182,745 code points in the generated intervals before zero-width overrides.
 - `./bin/dev build` passed with zero warnings and errors.
-- `dotnet run --file tests/unicode-width-01-basic.cs` passed 22 tests.
+- `dotnet run --file tests/ansi-string-utils-02-wrap-text.cs` passed 17 tests.
+- `dotnet run --file tests/ansi-string-utils-03-emoji-width.cs` passed 7 tests.
 - `dotnet run --file tests/ansi-string-utils-04-split-lines.cs` passed 7 tests.
+- `dotnet run --file tests/layout-04-wrap.cs` passed 1 test.
+- `dotnet run --file tests/layout-06-emoji-ansi.cs` passed 1 test.
+- `dotnet run --file tests/layout-10-widgets.cs` passed 1 test.
 - `dotnet run --file tests/panel-widget-01-basic.cs` passed 20 tests.
+- `dotnet run --file tests/panel-widget-03-word-wrap.cs` passed 10 tests.
+- `dotnet run --file tests/table-widget-06-emoji.cs` passed 3 tests.
+- `dotnet run --file tests/table-widget-11-word-wrap.cs` passed 9 tests.
+- `dotnet run --file tests/unicode-width-01-basic.cs` passed 22 tests.
 - `ganda repo audit --fix` passed 47 checks with zero failures. The written-paths advisory concerns the existing Spectre.Console comparison and .editorconfig, both outside this change.
