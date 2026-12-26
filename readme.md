@@ -303,7 +303,7 @@ terminal.WriteTable(t => t
     .AddRow("052", "Add column role presets", "Moved from ganda", "steve", "/kanban/in-progress"));
 ```
 
-`WriteTable` fits the terminal window and uses natural width for redirected output. See the XML comments on [Table.Render and Table.RenderNatural](source/timewarp-terminal/widgets/table-widget.cs) for the width rules, [ColumnDrop](source/timewarp-terminal/widgets/column-drop.cs) for drop order, and [TableColumn](source/timewarp-terminal/widgets/table-column.cs) for wrapping, line limits and truncation.
+`WriteTable` fits the terminal window and uses natural width for redirected output. See the XML comments on [Table.Render and Table.RenderNatural](https://github.com/TimeWarpEngineering/timewarp-terminal/blob/master/source/timewarp-terminal/widgets/table-widget.cs) for the width rules, [ColumnDrop](https://github.com/TimeWarpEngineering/timewarp-terminal/blob/master/source/timewarp-terminal/widgets/column-drop.cs) for drop order, and [TableColumn](https://github.com/TimeWarpEngineering/timewarp-terminal/blob/master/source/timewarp-terminal/widgets/table-column.cs) for wrapping, line limits and truncation.
 
 ### Rule
 

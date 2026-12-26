@@ -256,8 +256,8 @@ Widget constructors are internal. Always use builders.
 
 **PanelBuilder:** `.Header()`, `.Content(string?)`, `.Border()`, `.BorderColor()`, `.Padding()`, `.PaddingHorizontal()`, `.PaddingVertical()`, `.Width()`, `.WordWrap()`, `.Build()`
 
-**TableBuilder:** Choose a column preset from the [README’s column-role table and example](https://github.com/TimeWarpEngineering/timewarp-terminal/blob/master/readme.md#table). The same section links to the XML comments for exact width rules.
-<!-- why: task 089 keeps the table examples and role guide in the readme (2026-12-27) -->
+**TableBuilder:** `.AddColumns()`, `.AddRow()`, `.Border()`, `.BorderColor()`, `.HideHeaders()`, `.ShowRowSeparators()`, `.Build()`. Choose a column preset from the [README’s column-role table and example](https://github.com/TimeWarpEngineering/timewarp-terminal/blob/master/readme.md#table). The same section links to the XML comments for exact width rules.
+<!-- why: task 089 review M2 requested the non-width builder methods alongside the README link -->
 
 **RuleBuilder:** `.Title()`, `.Style()`, `.Color()`, `.Width()`, `.Build()`
 

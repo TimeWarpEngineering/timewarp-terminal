@@ -23,12 +23,12 @@ Task 081 already introduced roles in the skill. Its builder list still omits the
 
 ## Results
 
-The terminal skill now points to the README’s column-role table and single example. The XML comments on Table and TableColumn explain natural sizing, optional columns, spare cells and the order in which columns shrink. Rendering behavior is unchanged.
+The terminal skill lists the table builder methods for rows, borders and headers and points to the README’s column-role table and single example. The packaged README uses absolute GitHub links to the source. The XML comments on Table and TableColumn explain natural sizing, optional columns, spare cells and the order in which columns shrink. Rendering behavior is unchanged.
 
 ### Review disposition
 
 - Round 1, effort 2, roster `general`, reviewed at e18957d02b2d0f3a58dc4e8e5ee877052f0bc2be.
-- Two open suggestions (M1 readme links in the package, M2 table builder methods dropped from the skill). No bugs or nits. A fix pass is needed, so there is no final disposition yet.
+- Two open suggestions (M1 readme links in the package, M2 table builder methods dropped from the skill). No bugs or nits. The fix pass addressed both suggestions pending review.
 - Files: `review/review-framework.md`, `review/round-1/merged.md`.
 
 ### How to validate
@@ -53,3 +53,10 @@ The terminal skill now points to the README’s column-role table and single exa
 - `dotnet run --file tests/table-widget-12-max-lines.cs` passed (8 tests).
 - `dotnet run --file tests/terminal-static-05-widgets.cs` passed (16 tests).
 - `ganda repo audit --fix` passed 47 checks with zero failures. The existing `[_Imports.cs]` pattern in `.editorconfig` line 11 triggered one advisory about unmatched paths.
+
+#### Round 1 fixes
+
+- Smoke — Inspect `readme.md` inside the built NuGet package and compare the skill’s method list with `table-builder.cs`.
+- Expect — All three absolute GitHub links resolve to source paths on `origin/master` (M1). All seven methods appear alongside the existing preset guide link (M2). Both checks passed.
+- `./bin/dev build` passed with zero warnings and errors. This pass changed only Markdown and neither finding named a test file.
+- `ganda repo audit --fix` passed 47 checks with zero failures and the existing `[_Imports.cs]` advisory at `.editorconfig:11`.
