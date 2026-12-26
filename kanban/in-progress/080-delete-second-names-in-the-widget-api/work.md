@@ -59,6 +59,14 @@ Removed the three builder aliases, table-wide expansion, and the separate column
 - `./bin/dev verify-samples` verified all six samples, including `samples/table-widget.cs`.
 - `ganda repo audit --fix` passed 47 checks with no failures. The written-paths advisory flags two untouched files, the 2025 Spectre comparison and .editorconfig.
 
+### Review disposition
+
+- Disposition: clean. Two rounds, one general reviewer.
+- Final counts: 0 open, 1 fixed (M1, suggestion), 0 wontfix.
+- M1 asked for recorded runs of the width solver, layout and sample checks. Fix pass 2 recorded them. The product code did not change after round 1.
+- Files: `review/review-framework.md`, `review/round-1/merged.md`, `review/round-2/merged.md`.
+
 ## Review
 
 - Round 1: Blocked — open M1
+- Round 2: Done
