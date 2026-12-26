@@ -52,6 +52,15 @@ public interface ITerminal : IConsole
   /// <returns>This terminal instance for fluent chaining.</returns>
   new ITerminal WriteErrorLine(string? message = null);
 
+  /// <inheritdoc />
+  IConsole IConsole.Write(string message) => Write(message);
+
+  /// <inheritdoc />
+  IConsole IConsole.WriteLine(string? message) => WriteLine(message);
+
+  /// <inheritdoc />
+  IConsole IConsole.WriteErrorLine(string? message) => WriteErrorLine(message);
+
   /// <summary>
   /// Obtains the next character or function key pressed by the user.
   /// The pressed key is displayed in the console window.

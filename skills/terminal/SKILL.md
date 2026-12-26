@@ -22,7 +22,7 @@ For detailed API documentation, fetch the README from the repository.
 | Basic testable I/O | `IConsole` |
 | Rich output (colors, widgets, hyperlinks) | `ITerminal` |
 | Quick utility script, easy Console migration | `Terminal` static class |
-| Unit testing | `TestTerminal` or `TestConsole` |
+| Unit testing | `TestTerminal` | <!-- why: task 077 removes the console double (2026-12-27) -->
 | Measure terminal display width | `UnicodeWidth` |
 | Strip/measure ANSI strings | `AnsiStringUtils` |
 | Side-by-side panels / dashboard rows | Companion package `TimeWarp.Terminal.Layout` — `WriteLayout` |

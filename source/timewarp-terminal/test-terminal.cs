@@ -19,7 +19,7 @@ namespace TimeWarp.Terminal;
 // control character (char)(key - ConsoleKey.A + 1); QueueKeys and constructor-input ReadKey synthesis
 // set the shift flag for uppercase letters.
 // Clear() writes "[CLEAR]" marker so tests can verify it was called without losing captured output.
-// ClearOutput discards captured stdout/stderr (same helper as TestConsole.ClearOutput).
+// ClearOutput discards captured stdout/stderr.
 // Key-queue helpers and the capture tee live in test-terminal.input.cs (same type).
 // IsInteractive defaults to false; SupportsColor defaults to true for color verification.
 // IDisposable cleans up StringReader and StringWriter resources, plus only the constructor-created
@@ -212,17 +212,11 @@ public sealed partial class TestTerminal : ITerminal, IDisposable
   }
 
   /// <inheritdoc />
-  IConsole IConsole.Write(string message) => Write(message);
-
-  /// <inheritdoc />
   public ITerminal WriteLine(string? message = null)
   {
     WriteTo(Out, OutputStringWriter, message ?? string.Empty, newLine: true);
     return this;
   }
-
-  /// <inheritdoc />
-  IConsole IConsole.WriteLine(string? message) => WriteLine(message);
 
   /// <inheritdoc />
   public async Task WriteLineAsync(string? message = null)
@@ -234,9 +228,6 @@ public sealed partial class TestTerminal : ITerminal, IDisposable
     WriteTo(Error, ErrorStringWriter, message ?? string.Empty, newLine: true);
     return this;
   }
-
-  /// <inheritdoc />
-  IConsole IConsole.WriteErrorLine(string? message) => WriteErrorLine(message);
 
   /// <inheritdoc />
   public async Task WriteErrorLineAsync(string? message = null)
@@ -422,9 +413,7 @@ public sealed partial class TestTerminal : ITerminal, IDisposable
   /// Does not erase captured output: output history is preserved so tests can assert on everything
   /// written before the clear. Instead, the marker line <c>[CLEAR]</c> is appended to the captured
   /// output to record that <see cref="Clear"/> was called. Use <see cref="ClearOutput"/> to actually
-  /// discard captured output. <see cref="TestConsole"/> has no <see cref="ITerminal.Clear"/>;
-  /// its <c>Clear</c>/<see cref="TestConsole.ClearOutput"/> helpers discard capture and do not
-  /// write a marker.
+  /// discard captured output.
   /// </remarks>
   public void Clear()
     => OutputStringWriter.WriteLine("[CLEAR]");

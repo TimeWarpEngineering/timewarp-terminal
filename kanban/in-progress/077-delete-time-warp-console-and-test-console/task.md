@@ -6,9 +6,9 @@ The repository review found the problems below. This task fixes them together.
 
 ## Checklist
 
-- [ ] **RR-core-io-05:** Delete TimeWarpConsole and TestConsole, which have no consumer.
-- [ ] **RR-core-io-09:** ITerminal supplies the IConsole write bridges.
-- [ ] **RR-core-io-15:** Documentation drift: AGENTS.md names the wrong files.
+- [x] **RR-core-io-05:** Delete TimeWarpConsole and TestConsole, which have no consumer.
+- [x] **RR-core-io-09:** ITerminal supplies the IConsole write bridges.
+- [x] **RR-core-io-15:** Documentation drift: AGENTS.md names the wrong files.
 
 ## What to do
 

@@ -22,114 +22,12 @@ namespace TimeWarp.Terminal.Tests.Core.RichInput
     [ModuleInitializer]
     internal static void Register() => RegisterTests<ConsoleReadBasicTests>();
 
-    public static async Task Should_return_single_character_from_queue()
-    {
-      // Arrange
-      using TestConsole testConsole = new();
-      testConsole.QueueCharacters("A");
-
-      // Act
-      int result = testConsole.Read();
-
-      // Assert
-      result.ShouldBe('A');
-
-      await Task.CompletedTask;
-    }
-
-    public static async Task Should_return_negative_one_when_queue_empty()
-    {
-      // Arrange
-      using TestConsole testConsole = new();
-
-      // Act
-      int result = testConsole.Read();
-
-      // Assert
-      result.ShouldBe(-1);
-
-      await Task.CompletedTask;
-    }
-
-    public static async Task Should_return_characters_in_fifo_order()
-    {
-      // Arrange
-      using TestConsole testConsole = new();
-      testConsole.QueueCharacters("ABC");
-
-      // Act & Assert
-      testConsole.Read().ShouldBe('A');
-      testConsole.Read().ShouldBe('B');
-      testConsole.Read().ShouldBe('C');
-      testConsole.Read().ShouldBe(-1);
-
-      await Task.CompletedTask;
-    }
-
     public static async Task Should_declare_readkey_on_iterminal_not_iconsole()
     {
       // ReadKey is interactive-terminal functionality; it moved from IConsole to
       // ITerminal for 1.0 so stream-oriented consoles are not forced to throw.
       typeof(IConsole).GetMethod("ReadKey", Type.EmptyTypes).ShouldBeNull();
       typeof(ITerminal).GetMethod("ReadKey", Type.EmptyTypes).ShouldNotBeNull();
-
-      await Task.CompletedTask;
-    }
-
-    public static async Task Should_access_read_via_iconsole_interface()
-    {
-      // Arrange
-      using TestConsole testConsole = new();
-      IConsole iconsole = testConsole;
-      testConsole.QueueCharacters("X");
-
-      // Act
-      int result = iconsole.Read();
-
-      // Assert
-      result.ShouldBe('X');
-
-      await Task.CompletedTask;
-    }
-
-    public static async Task Should_read_constructor_input_when_character_queue_empty()
-    {
-      // Arrange
-      using TestConsole testConsole = new("abc");
-
-      // Act & Assert
-      testConsole.Read().ShouldBe('a');
-      testConsole.Read().ShouldBe('b');
-      testConsole.Read().ShouldBe('c');
-      testConsole.Read().ShouldBe(-1);
-
-      await Task.CompletedTask;
-    }
-
-    public static async Task Should_interleave_read_with_readline_on_constructor_input()
-    {
-      // Arrange
-      using TestConsole testConsole = new("abc\ndef");
-
-      // Act & Assert
-      testConsole.Read().ShouldBe('a');
-      testConsole.ReadLine().ShouldBe("bc");
-      testConsole.ReadLine().ShouldBe("def");
-      testConsole.Read().ShouldBe(-1);
-
-      await Task.CompletedTask;
-    }
-
-    public static async Task Should_prefer_character_queue_over_constructor_input_on_read()
-    {
-      // Arrange
-      using TestConsole testConsole = new("y");
-      testConsole.QueueCharacters("x");
-
-      // Act & Assert
-      testConsole.Read().ShouldBe('x');
-      testConsole.Read().ShouldBe('y');
-      testConsole.Read().ShouldBe(-1);
 
       await Task.CompletedTask;
     }

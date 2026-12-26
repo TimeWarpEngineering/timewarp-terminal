@@ -9,7 +9,6 @@ namespace TimeWarp.Terminal;
 
 #region Design
 // Singleton pattern with public static Default property for convenient access.
-// Explicit interface implementations (IConsole.Write) hide base interface methods from public API.
 // IOExceptions silently swallowed because redirected output is a valid runtime scenario.
 // Hyperlink detection uses environment variable heuristics for major terminal emulators.
 // Color support respects the NO_COLOR spec (non-empty value disables color) and TERM=dumb.
@@ -43,17 +42,11 @@ public sealed partial class TimeWarpTerminal : ITerminal
   }
 
   /// <inheritdoc />
-  IConsole IConsole.Write(string message) => Write(message);
-
-  /// <inheritdoc />
   public ITerminal WriteLine(string? message = null)
   {
     Console.WriteLine(message ?? string.Empty);
     return this;
   }
-
-  /// <inheritdoc />
-  IConsole IConsole.WriteLine(string? message) => WriteLine(message);
 
   /// <inheritdoc />
   public Task WriteLineAsync(string? message = null)
@@ -65,9 +58,6 @@ public sealed partial class TimeWarpTerminal : ITerminal
     Console.Error.WriteLine(message ?? string.Empty);
     return this;
   }
-
-  /// <inheritdoc />
-  IConsole IConsole.WriteErrorLine(string? message) => WriteErrorLine(message);
 
   /// <inheritdoc />
   public Task WriteErrorLineAsync(string? message = null)

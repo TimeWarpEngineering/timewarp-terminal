@@ -12,7 +12,7 @@ Repos that depend on `TimeWarp.Terminal`. When making breaking changes, create a
 
 | Repository | Dependency Type | Notes |
 |------------|----------------|-------|
-| [timewarp-nuru](https://github.com/TimeWarpEngineering/timewarp-nuru) | NuGet | Uses `IConsole`, `ITerminal`, `TimeWarpConsole`, `TestTerminal` |
+| [timewarp-nuru](https://github.com/TimeWarpEngineering/timewarp-nuru) | NuGet | Uses `IConsole`, `ITerminal`, `TestTerminal` |
 | [timewarp-jaribu](https://github.com/TimeWarpEngineering/timewarp-jaribu) | NuGet | Uses `WriteTable` for test results rendering |
 | [timewarp-builder](https://github.com/TimeWarpEngineering/timewarp-builder) | NuGet | |
 | [timewarp-ganda](https://github.com/TimeWarpEngineering/timewarp-ganda) | NuGet | |

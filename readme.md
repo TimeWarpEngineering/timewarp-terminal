@@ -2,12 +2,12 @@
 
 A framework-agnostic, testable console and output layer for any .NET CLI or console app. Version 2.0.0-beta.1 targets `net11.0`. The last release that targets `net10.0` is 1.0.2.
 
-TimeWarp.Terminal writes the text, widgets, and layouts a program prints. Plain `Main` passes `IConsole` or `ITerminal` in. System.CommandLine, Spectre.Console.Cli, Cocona, Nuru, and any other host can pass the same interfaces. The library does not require a CLI framework. It does not run an event loop, and it does not depend on a reactive framework. Tests capture output with `TestTerminal`, `TestConsole`, and an async-scoped `TestTerminalContext`. Both packages are marked `IsAotCompatible` and run the trim and AOT analyzers.
+TimeWarp.Terminal writes the text, widgets, and layouts a program prints. Plain `Main` passes `IConsole` or `ITerminal` in. System.CommandLine, Spectre.Console.Cli, Cocona, Nuru, and any other host can pass the same interfaces. The library does not require a CLI framework. It does not run an event loop, and it does not depend on a reactive framework. Tests capture output with `TestTerminal` and an async-scoped `TestTerminalContext`. Both packages are marked `IsAotCompatible` and run the trim and AOT analyzers.
 
 ## What you get
 
-- **Console-compatible `IConsole` and `ITerminal`.** The static `Terminal` class covers the usual `Console` calls. `TimeWarpTerminal` is the production terminal. `TimeWarpConsole` is the production console.
-- **Parallel-safe test capture.** Give each test its own `TestTerminal` or `TestConsole`. `TestTerminalContext.Use` stores that instance in an async-local scope, so parallel tests do not share or mutate the process-global terminal. One `TestTerminal` serves a single test flow. Its members are not thread-safe.
+- **Console-compatible `IConsole` and `ITerminal`.** The static `Terminal` class covers the usual `Console` calls. `TimeWarpTerminal` implements both interfaces.
+- **Parallel-safe test capture.** Give each test its own `TestTerminal`. `TestTerminalContext.Use` stores that instance in an async-local scope, so parallel tests do not share or mutate the process-global terminal. One `TestTerminal` serves a single test flow. Its members are not thread-safe.
 - **Static widgets.** Panels, tables, and rules. OSC 8 hyperlinks. Unicode display width for emoji and wide characters. Widgets render once. They do not redraw in place.
 - **Optional flexbox layout.** [`TimeWarp.Terminal.Layout`](https://www.nuget.org/packages/TimeWarp.Terminal.Layout) composes those widgets into rows and columns. It is a separate package, and it is not a dependency of `TimeWarp.Terminal`. Layout output is one-shot scrolling text, not an interactive TUI.
 - **A small dependency set.** The only library dependency of `TimeWarp.Terminal` is [`TimeWarp.Flexbox`](https://www.nuget.org/packages/TimeWarp.Flexbox).
@@ -77,7 +77,7 @@ static class Greeting
 }
 ```
 
-Give the test its own `TestTerminal` and pass that same instance. `OutputContains` is on `TestTerminal` and `TestConsole`. `ShouldBeTrue()` is [Shouldly](https://github.com/shouldly/shouldly). `Assert.Contains("Hello, World", terminal.Output)` checks the same string.
+Give the test its own `TestTerminal` and pass that same instance. `OutputContains` is on `TestTerminal`. `ShouldBeTrue()` is [Shouldly](https://github.com/shouldly/shouldly). `Assert.Contains("Hello, World", terminal.Output)` checks the same string.
 
 ```csharp
 using Shouldly;
@@ -107,7 +107,7 @@ static class Greeting
 }
 ```
 
-Code that calls the static `Terminal` class, instead of a passed-in instance, uses `TestTerminalContext` below. `TestConsole` is the double when the code only needs `IConsole` and you do not want the richer `ITerminal` surface.
+Code that calls the static `Terminal` class, instead of a passed-in instance, uses `TestTerminalContext` below. You can also pass `TestTerminal` to code that only needs `IConsole`.
 
 ## Static Terminal API
 
@@ -234,9 +234,7 @@ public interface ITerminal : IConsole
 | Class | Description |
 |-------|-------------|
 | `TimeWarpTerminal` | Production `ITerminal` with full terminal capabilities |
-| `TimeWarpConsole` | Production `IConsole` wrapping `System.Console` |
 | `TestTerminal` | Test implementation with captured output and scripted input |
-| `TestConsole` | Simpler test implementation for basic I/O testing |
 
 ### Testing Example
 
