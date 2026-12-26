@@ -19,7 +19,7 @@
 ## Review
 
 - Round 1: Blocked — open M1, M2
-
+- Round 2: Done
 ## Notes
 
 The endpoint still enumerated and launched 55 top-level files individually. All had the standalone guard. The first combined compile exposed a duplicate color class and an ANSI utility namespace that hid the production type. Renaming those test identifiers preserved the assertions. The test style settings keep both existing severities and enforce the syntax required by the standalone entry points.
@@ -43,4 +43,7 @@ The test command now launches one Jaribu program for all 55 files, including run
 
 ### Review
 
-- Round 1, effort 1, roster `general`, reviewed at c487333. Open: 1 bug (M1), 1 suggestion (M2). No disposition yet; a fix pass is needed. Details are in `review/round-1/`.
+- Round 1, effort 1, roster `general`, reviewed at c487333. Raised 1 bug (M1) and 1 suggestion (M2), which went to a fix pass. Details are in `review/round-1/`.
+- Round 2, effort 1, roster `general`, reviewed at 1bad681. M1 and M2 are fixed and there are no new findings. Final counts: 0 open, 2 fixed, 0 wontfix. Details are in `review/round-2/`.
+- Disposition: `clean`.
+- The recorded runs predate integration with master. The branch merges with origin/master c127056 without conflicts, but the combined runner has not run on that merged tree. The pull request's CI is the first run that can cover it.
