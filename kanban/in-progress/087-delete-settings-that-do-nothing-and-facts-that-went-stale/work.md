@@ -2,6 +2,7 @@
 
 - Implementation: 01a2b3e2-5355-73e3-88bd-317f526b0a3b (2026-12-27)
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T19:50:05Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 7d594d47-f043-4657-9659-073d7f38cb0e, max-turns 80, artifacts verdict.json — 2026-12-26T19:51:50Z
 
 ## Goal (implementer restatement)
 
@@ -22,6 +23,10 @@ Delete settings that do nothing and facts that went stale.
 - Remove the stale list of DevCli commands from tools/dev-cli/telemetry.md.
 - Check each place against the current tree. Change only what this card names. Stop before a release.
 
+## Review
+
+- Round 1: Blocked — open M1, M2
+
 ## Notes
 
 The current package pins had advanced since the review. The pinned DevCli uses generated JSON metadata. IConsole provides WriteLineAsync to ITerminal. Only the dev CLI uses Nuru and its own props already enable interceptors.
@@ -37,3 +42,7 @@ Enabled IDE1006 at warning level and kept the naming rules after a clean build. 
 - Smoke — Run `./bin/dev --capabilities`. Expect audit, doctor, benchmark list and benchmark run alongside the repository commands. Passed. No test files changed and no test references TestCommand. The endpoint change is comment-only.
 - Smoke — Run `dotnet msbuild source/timewarp-terminal/timewarp-terminal.csproj -p:Configuration=Release -getProperty:ContinuousIntegrationBuild` for all true/false combinations of CI and GITHUB_ACTIONS and repeat with Debug. Expect true only in Release with at least one flag true, otherwise unset. All eight cases passed.
 - Smoke — Run `ganda repo audit --fix`. Expect no blocking failures and no restoration of removed settings. Passed with 47 checks passing, zero failures and one nonblocking written-paths advisory on unchanged lines in the archived Spectre.Console comparison and the .editorconfig _Imports.cs selector. Both fall outside this card.
+
+### Review
+
+- Round 1, effort 1, roster `general`, reviewed commit 7f86fc7509dcc98cb4c2dcc319b5ce31d45e5b3d: 2 open bugs (M1, M2), 0 fixed, 0 wontfix. No disposition yet; a fix pass is needed. Findings are in `review/round-1/`.
