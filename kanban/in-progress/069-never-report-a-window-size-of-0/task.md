@@ -6,7 +6,7 @@ The repository review found the problems below. This task fixes them together.
 
 ## Checklist
 
-- [ ] **RR-core-io-02:** WindowWidth can be 0 where the contract promises 80.
+- [x] **RR-core-io-02:** WindowWidth can be 0 where the contract promises 80.
 
 ## What to do
 
