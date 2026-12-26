@@ -31,10 +31,7 @@ public static partial class Terminal
   /// <see cref="Table.RenderNatural"/> when <see cref="IConsole.IsOutputRedirected"/> is true.
   /// </remarks>
   public static void WriteTable(Action<TableBuilder> configure)
-  {
-    ArgumentNullException.ThrowIfNull(configure);
-    _ = Instance.WriteTable(configure);
-  }
+    => Instance.WriteTable(configure);
 
   /// <summary>
   /// Writes a pre-configured <see cref="Table"/> to the terminal.
@@ -55,10 +52,7 @@ public static partial class Terminal
   /// <see cref="Table.RenderNatural"/> when <see cref="IConsole.IsOutputRedirected"/> is true.
   /// </remarks>
   public static void WriteTable(Table table)
-  {
-    ArgumentNullException.ThrowIfNull(table);
-    _ = Instance.WriteTable(table);
-  }
+    => Instance.WriteTable(table);
 
   /// <summary>
   /// Writes a table configured via a builder action to the terminal with optional colors.
@@ -79,10 +73,7 @@ public static partial class Terminal
   /// <see cref="Table.RenderNatural"/> when <see cref="IConsole.IsOutputRedirected"/> is true.
   /// </remarks>
   public static void WriteTable(Action<TableBuilder> configure, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? foregroundColor = null, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? backgroundColor = null)
-  {
-    ArgumentNullException.ThrowIfNull(configure);
-    _ = Instance.WriteTable(configure, foregroundColor, backgroundColor);
-  }
+    => Instance.WriteTable(configure, foregroundColor, backgroundColor);
 
   /// <summary>
   /// Writes a pre-configured <see cref="Table"/> to the terminal with optional colors.
@@ -109,10 +100,7 @@ public static partial class Terminal
   /// <see cref="Table.RenderNatural"/> when <see cref="IConsole.IsOutputRedirected"/> is true.
   /// </remarks>
   public static void WriteTable(Table table, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? foregroundColor = null, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? backgroundColor = null)
-  {
-    ArgumentNullException.ThrowIfNull(table);
-    _ = Instance.WriteTable(table, foregroundColor, backgroundColor);
-  }
+    => Instance.WriteTable(table, foregroundColor, backgroundColor);
 
   /// <summary>
   /// Writes a panel configured via a builder action to the terminal.
@@ -127,19 +115,7 @@ public static partial class Terminal
   /// </code>
   /// </example>
   public static void WritePanel(Action<PanelBuilder> configure)
-  {
-    ArgumentNullException.ThrowIfNull(configure);
-
-    PanelBuilder panelBuilder = new();
-    configure(panelBuilder);
-
-    Panel panel = panelBuilder.Build();
-    string[] lines = panel.Render(WindowWidth);
-    foreach (string line in lines)
-    {
-      _ = Instance.WriteLine(line);
-    }
-  }
+    => Instance.WritePanel(configure);
 
   /// <summary>
   /// Writes a panel configured via a builder action to the terminal with optional colors.
@@ -156,15 +132,7 @@ public static partial class Terminal
   /// </code>
   /// </example>
   public static void WritePanel(Action<PanelBuilder> configure, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? foregroundColor = null, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? backgroundColor = null)
-  {
-    ArgumentNullException.ThrowIfNull(configure);
-
-    PanelBuilder panelBuilder = new();
-    configure(panelBuilder);
-
-    Panel panel = panelBuilder.Build();
-    WritePanel(panel, foregroundColor, backgroundColor);
-  }
+    => Instance.WritePanel(configure, foregroundColor, backgroundColor);
 
   /// <summary>
   /// Writes a panel with content and optional header to the terminal with optional colors.
@@ -182,10 +150,7 @@ public static partial class Terminal
   /// </code>
   /// </example>
   public static void WritePanel(string content, string? header = null, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? foregroundColor = null, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? backgroundColor = null)
-  {
-    Panel panel = new() { Content = content, Header = header };
-    WritePanel(panel, foregroundColor, backgroundColor);
-  }
+    => Instance.WritePanel(new Panel { Content = content, Header = header }, foregroundColor, backgroundColor);
 
   /// <summary>
   /// Writes a pre-configured <see cref="Panel"/> to the terminal with optional colors.
@@ -209,20 +174,7 @@ public static partial class Terminal
   /// content) so the requested colors are not cancelled mid-line.
   /// </remarks>
   public static void WritePanel(Panel panel, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? foregroundColor = null, [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleColor? backgroundColor = null)
-  {
-    ArgumentNullException.ThrowIfNull(panel);
-
-    bool useColor = (foregroundColor.HasValue || backgroundColor.HasValue) && Instance.SupportsColor;
-    string colorPrefix = useColor
-      ? (foregroundColor.HasValue ? AnsiColors.GetForeground(foregroundColor.Value) : "") +
-        (backgroundColor.HasValue ? AnsiColors.GetBackground(backgroundColor.Value) : "")
-      : "";
-    string[] lines = panel.Render(WindowWidth);
-    foreach (string line in lines)
-    {
-      _ = Instance.WriteLine(useColor ? line.WithStyle(colorPrefix) : line);
-    }
-  }
+    => Instance.WritePanel(panel, foregroundColor, backgroundColor);
 
   /// <summary>
   /// Writes a horizontal rule to the terminal.
@@ -235,11 +187,7 @@ public static partial class Terminal
   /// </code>
   /// </example>
   public static void WriteRule(string? title = null)
-  {
-    Rule rule = new() { Title = title };
-    string rendered = rule.Render(WindowWidth);
-    _ = Instance.WriteLine(rendered);
-  }
+    => Instance.WriteRule(new Rule { Title = title });
 
   /// <summary>
   /// Writes a horizontal rule configured via a builder action to the terminal.
@@ -254,16 +202,7 @@ public static partial class Terminal
   /// </code>
   /// </example>
   public static void WriteRule(Action<RuleBuilder> configure)
-  {
-    ArgumentNullException.ThrowIfNull(configure);
-
-    RuleBuilder ruleBuilder = new();
-    configure(ruleBuilder);
-
-    Rule rule = ruleBuilder.Build();
-    string rendered = rule.Render(WindowWidth);
-    _ = Instance.WriteLine(rendered);
-  }
+    => Instance.WriteRule(configure);
 
   /// <summary>
   /// Writes a clickable hyperlink to the terminal using OSC 8 sequences.
@@ -284,20 +223,7 @@ public static partial class Terminal
 #pragma warning disable CA1054
   public static void WriteLink(string url, string text)
 #pragma warning restore CA1054
-  {
-    ArgumentNullException.ThrowIfNull(url);
-    ArgumentNullException.ThrowIfNull(text);
-
-    ITerminal terminal = Instance;
-    if (!terminal.SupportsHyperlinks)
-    {
-      _ = terminal.Write(text);
-      return;
-    }
-
-    string link = AnsiHyperlinks.CreateLink(url, text);
-    _ = terminal.Write(link);
-  }
+    => Instance.WriteLink(url, text ?? throw new ArgumentNullException(nameof(text)));
 
   /// <summary>
   /// Writes a clickable hyperlink to the terminal using OSC 8 sequences,
@@ -319,20 +245,7 @@ public static partial class Terminal
 #pragma warning disable CA1054
   public static void WriteLinkLine(string url, string text)
 #pragma warning restore CA1054
-  {
-    ArgumentNullException.ThrowIfNull(url);
-    ArgumentNullException.ThrowIfNull(text);
-
-    ITerminal terminal = Instance;
-    if (!terminal.SupportsHyperlinks)
-    {
-      _ = terminal.WriteLine(text);
-      return;
-    }
-
-    string link = AnsiHyperlinks.CreateLink(url, text);
-    _ = terminal.WriteLine(link);
-  }
+    => Instance.WriteLinkLine(url, text ?? throw new ArgumentNullException(nameof(text)));
 
   /// <summary>
   /// Builds and writes a layout using the current <see cref="Instance"/>.

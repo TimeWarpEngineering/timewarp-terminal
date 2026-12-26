@@ -16,16 +16,7 @@ public static class TerminalLayoutExtensions
   /// <param name="configure">Configures the layout builder.</param>
   /// <returns>The terminal instance for fluent chaining.</returns>
   public static ITerminal WriteLayout(this ITerminal terminal, Action<LayoutBuilder> configure)
-  {
-    ArgumentNullException.ThrowIfNull(terminal);
-    ArgumentNullException.ThrowIfNull(configure);
-
-    LayoutBuilder layoutBuilder = new();
-    configure(layoutBuilder);
-    Layout layout = layoutBuilder.Build();
-    WriteLines(terminal, layout.Render(terminal.WindowWidth));
-    return terminal;
-  }
+    => terminal.WriteLayout(configure, null, null);
 
   /// <summary>
   /// Builds and writes a layout with optional foreground/background colors when the terminal supports color.
@@ -47,33 +38,6 @@ public static class TerminalLayoutExtensions
     LayoutBuilder layoutBuilder = new();
     configure(layoutBuilder);
     Layout layout = layoutBuilder.Build();
-    WriteLinesWithColor(terminal, layout.Render(terminal.WindowWidth), foregroundColor, backgroundColor);
-    return terminal;
-  }
-
-  private static void WriteLines(ITerminal terminal, string[] lines)
-  {
-    foreach (string line in lines)
-    {
-      _ = terminal.WriteLine(line);
-    }
-  }
-
-  private static void WriteLinesWithColor(
-    ITerminal terminal,
-    string[] lines,
-    ConsoleColor? foregroundConsoleColor,
-    ConsoleColor? backgroundConsoleColor)
-  {
-    bool useColor = (foregroundConsoleColor.HasValue || backgroundConsoleColor.HasValue) && terminal.SupportsColor;
-    string colorPrefix = useColor
-      ? (foregroundConsoleColor.HasValue ? AnsiColors.GetForeground(foregroundConsoleColor.Value) : "") +
-        (backgroundConsoleColor.HasValue ? AnsiColors.GetBackground(backgroundConsoleColor.Value) : "")
-      : "";
-
-    foreach (string line in lines)
-    {
-      _ = terminal.WriteLine(useColor ? line.WithStyle(colorPrefix) : line);
-    }
+    return WidgetLineWriter.WriteLines(terminal, layout.Render(terminal.WindowWidth), foregroundColor, backgroundColor);
   }
 }
