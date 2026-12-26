@@ -5,8 +5,8 @@ namespace TimeWarp.Terminal;
 #endregion
 
 #region Design
-// Tables already use Flexbox, so including Layout adds no dependency. Keeping
-// both in this assembly lets layouts reuse internal widget measurements.
+// Tables already use Flexbox, so including Layout adds no dependency. Layout
+// measures widgets through IWidget so each widget owns its sizing rules.
 #endregion
 
 /// <summary>

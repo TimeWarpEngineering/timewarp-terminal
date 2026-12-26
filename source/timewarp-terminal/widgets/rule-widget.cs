@@ -23,7 +23,7 @@ namespace TimeWarp.Terminal;
 ///     .Color(AnsiColors.Cyan));
 /// </code>
 /// </example>
-public sealed record Rule
+public sealed record Rule : IWidget
 {
   internal Rule() { }
   /// <summary>
@@ -51,14 +51,29 @@ public sealed record Rule
   /// </summary>
   public int? Width { get; init; }
 
+  /// <inheritdoc/>
+  public int MinWidth => string.IsNullOrEmpty(Title) ? 1 : AnsiStringUtils.GetVisibleLength(AnsiStringUtils.SingleLine(Title)) + 4;
+
+  /// <inheritdoc/>
+  public int NaturalWidth => Math.Max(MinWidth, Width ?? 0);
+
+  /// <inheritdoc/>
+  public string[] RenderExact(int width)
+  {
+    ArgumentOutOfRangeException.ThrowIfLessThan(width, MinWidth);
+    return [RenderLine(width)];
+  }
+
   /// <summary>
   /// Renders the rule to a string.
   /// </summary>
   /// <param name="terminalWidth">The terminal width to use if <see cref="Width"/> is not set.</param>
   /// <returns>The rendered rule string.</returns>
   public string Render(int terminalWidth = 80)
+    => RenderLine(Math.Max(0, Width ?? terminalWidth));
+
+  private string RenderLine(int width)
   {
-    int width = Math.Max(0, Width ?? terminalWidth);
     char lineChar = LineChars.GetHorizontal(Style);
     bool hasColor = !string.IsNullOrEmpty(Color);
 

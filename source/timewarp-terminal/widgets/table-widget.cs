@@ -29,7 +29,7 @@ namespace TimeWarp.Terminal;
 ///     .AddRow("GuardClauses", "3.2k", "Guard clause library"));
 /// </code>
 /// </example>
-public sealed partial class Table
+public sealed partial class Table : IWidget
 {
   internal Table() { }
 

@@ -349,6 +349,8 @@ terminal.WriteLayout(layout => layout
   .Row(r => r.Item(i => i.Grow(1), logTable)));
 ```
 
+Layout uses each `IWidget` to measure its minimum and natural widths, then calls `RenderExact` at the width assigned by flexbox. A panel keeps its borders, horizontal padding, and one content cell (five cells with the default settings). A table keeps one cell per required visible column plus borders, padding, and separators. If all visible columns can drop, one stays. Text needs room for its widest grapheme. When the minimum widths and gaps exceed the available space, the row extends to the right.
+
 ## Colors, styles, and hyperlinks
 
 ANSI color and style extensions (`"Error!".Red().Bold()`), `ConsoleColor` overloads (`Terminal.WriteLine("Error!", ConsoleColor.Red)`), OSC 8 hyperlinks (`terminal.WriteLink(url, text)`), and `AnsiStringUtils` (visible length, ANSI stripping, padding, wrapping) are covered in [documentation/styling.md](https://github.com/TimeWarpEngineering/timewarp-terminal/blob/master/documentation/styling.md).

@@ -20,27 +20,26 @@ namespace TimeWarp.Terminal;
 
 internal sealed class LaidOutLeaf
 {
-  [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")]
-  public required LayoutBox Box { get; init; }
+  public required LayoutBox LayoutBox { get; init; }
   public required string[] Lines { get; init; }
 }
 
 internal static class LayoutEngine
 {
-  public static IReadOnlyList<LaidOutLeaf> Calculate([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] LayoutContainer root, int width)
+  public static IReadOnlyList<LaidOutLeaf> Calculate(LayoutContainer rootLayoutContainer, int width)
   {
-    ArgumentNullException.ThrowIfNull(root);
+    ArgumentNullException.ThrowIfNull(rootLayoutContainer);
     width = Math.Max(1, width);
 
     Config config = new() { PointScaleFactor = 1.0f };
 
-    Dictionary<LayoutLeaf, Node> pass1Nodes = [];
-    Node pass1RootNode = BuildPass1(root, config, pass1Nodes, out _);
+    Dictionary<LayoutChild, Node> pass1Nodes = [];
+    Node pass1RootNode = BuildPass1(rootLayoutContainer, config, pass1Nodes, out _);
     pass1RootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(width));
     pass1RootNode.CalculateLayout(width, float.NaN, Direction.LTR);
 
     Dictionary<Node, MeasuredLeaf> nodeToLeaf = [];
-    Node pass2RootNode = BuildPass2(root, config, pass1Nodes, nodeToLeaf);
+    Node pass2RootNode = BuildPass2(rootLayoutContainer, config, pass1Nodes, nodeToLeaf);
     pass2RootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(width));
     pass2RootNode.CalculateLayout(width, float.NaN, Direction.LTR);
 
@@ -49,13 +48,13 @@ internal static class LayoutEngine
     return result;
   }
 
-  public static IReadOnlyList<LayoutBox> CalculateBoxes([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] LayoutContainer root, int width)
+  public static IReadOnlyList<LayoutBox> CalculateBoxes(LayoutContainer rootLayoutContainer, int width)
   {
-    IReadOnlyList<LaidOutLeaf> leaves = Calculate(root, width);
+    IReadOnlyList<LaidOutLeaf> leaves = Calculate(rootLayoutContainer, width);
     List<LayoutBox> boxes = [with(leaves.Count)];
     foreach (LaidOutLeaf laidOutLeaf in leaves)
     {
-      boxes.Add(laidOutLeaf.Box);
+      boxes.Add(laidOutLeaf.LayoutBox);
     }
 
     return boxes;
@@ -66,12 +65,12 @@ internal static class LayoutEngine
   private static Node BuildPass1(
     LayoutContainer layoutContainer,
     Config config,
-    Dictionary<LayoutLeaf, Node> leafNodes,
+    Dictionary<LayoutChild, Node> leafNodes,
     out int naturalWidth)
   {
     Node node = new(config);
     ApplyContainerStyle(node, layoutContainer);
-    bool isRow = layoutContainer.Direction is FlexDirection.Row or FlexDirection.RowReverse;
+    bool isRow = layoutContainer.FlexDirection is FlexDirection.Row or FlexDirection.RowReverse;
     naturalWidth = 0;
 
     int index = 0;
@@ -81,25 +80,25 @@ internal static class LayoutEngine
       int childWidth;
       int minWidth = 0;
       int? fixedWidth = null;
-      if (layoutChild.Leaf is not null)
+      if (layoutChild.Widget is IWidget widget)
       {
         childNode = new(config);
-        minWidth = WidgetMeasure.ResolveMinWidth(layoutChild.Leaf, layoutChild.Flex);
-        fixedWidth = WidgetMeasure.ResolveFixedWidth(layoutChild.Leaf, layoutChild.Flex);
-        childWidth = WidgetMeasure.GetNaturalWidth(layoutChild.Leaf);
-        leafNodes[layoutChild.Leaf] = childNode;
+        minWidth = Math.Max(widget.MinWidth, layoutChild.FlexItemOptions.MinWidth ?? 1);
+        fixedWidth = layoutChild.FlexItemOptions.Width ?? widget.Width;
+        childWidth = widget.NaturalWidth;
+        leafNodes[layoutChild] = childNode;
       }
-      else if (layoutChild.Nested is not null)
+      else if (layoutChild.LayoutContainer is not null)
       {
-        childNode = BuildPass1(layoutChild.Nested, config, leafNodes, out childWidth);
+        childNode = BuildPass1(layoutChild.LayoutContainer, config, leafNodes, out childWidth);
       }
       else
       {
         continue;
       }
 
-      childWidth = Math.Max(minWidth, fixedWidth ?? layoutChild.Flex.Basis ?? childWidth);
-      ApplyItemFlex(childNode, layoutChild.Flex, minWidth, fixedWidth, childWidth, isRow, layoutContainer.AlignItems);
+      childWidth = Math.Max(minWidth, fixedWidth ?? layoutChild.FlexItemOptions.Basis ?? childWidth);
+      ApplyItemFlex(childNode, layoutChild.FlexItemOptions, minWidth, fixedWidth, childWidth, isRow, layoutContainer.Align);
       naturalWidth = isRow
         ? naturalWidth + (index == 0 ? 0 : layoutContainer.Gap) + childWidth
         : Math.Max(naturalWidth, childWidth);
@@ -113,7 +112,7 @@ internal static class LayoutEngine
   private static Node BuildPass2(
     LayoutContainer layoutContainer,
     Config config,
-    Dictionary<LayoutLeaf, Node> pass1Nodes,
+    Dictionary<LayoutChild, Node> pass1Nodes,
     Dictionary<Node, MeasuredLeaf> nodeToLeaf)
   {
     Node node = new(config);
@@ -123,13 +122,13 @@ internal static class LayoutEngine
     foreach (LayoutChild layoutChild in layoutContainer.Children)
     {
       Node childNode;
-      if (layoutChild.Leaf is not null)
+      if (layoutChild.Widget is IWidget widget)
       {
         childNode = new(config);
-        Node widthNode = pass1Nodes[layoutChild.Leaf];
+        Node widthNode = pass1Nodes[layoutChild];
         int leafWidth = Math.Max(1, CellGeometry.ToCell(widthNode.Layout.GetDimension(Dimension.Width)));
-        string[] lines = WidgetMeasure.RenderLeaf(layoutChild.Leaf, leafWidth);
-        int leafHeight = Math.Max(1, layoutChild.Flex.Height ?? lines.Length);
+        string[] lines = widget.RenderExact(leafWidth);
+        int leafHeight = Math.Max(1, layoutChild.FlexItemOptions.Height ?? lines.Length);
         nodeToLeaf[childNode] = new MeasuredLeaf(leafWidth, leafHeight, lines);
         childNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(leafWidth));
         childNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(leafHeight));
@@ -137,9 +136,9 @@ internal static class LayoutEngine
         childNode.Style.FlexGrow = 0;
         childNode.Style.FlexShrink = 0;
       }
-      else if (layoutChild.Nested is not null)
+      else if (layoutChild.LayoutContainer is not null)
       {
-        childNode = BuildPass2(layoutChild.Nested, config, pass1Nodes, nodeToLeaf);
+        childNode = BuildPass2(layoutChild.LayoutContainer, config, pass1Nodes, nodeToLeaf);
         childNode.Style.FlexGrow = 0;
         childNode.Style.FlexShrink = 0;
       }
@@ -157,10 +156,10 @@ internal static class LayoutEngine
 
   private static void ApplyContainerStyle(Node node, LayoutContainer layoutContainer)
   {
-    node.Style.FlexDirection = layoutContainer.Direction;
+    node.Style.FlexDirection = layoutContainer.FlexDirection;
     node.Style.FlexWrap = layoutContainer.Wrap;
-    node.Style.AlignItems = layoutContainer.AlignItems;
-    node.Style.JustifyContent = layoutContainer.JustifyContent;
+    node.Style.AlignItems = layoutContainer.Align;
+    node.Style.JustifyContent = layoutContainer.Justify;
     if (layoutContainer.Gap > 0)
     {
       node.Style.SetGap(Gutter.All, StyleLength.Points(layoutContainer.Gap));
@@ -225,7 +224,7 @@ internal static class LayoutEngine
     {
       result.Add(new LaidOutLeaf
       {
-        Box = new LayoutBox(absX, absY, measuredLeaf.Width, measuredLeaf.Height),
+        LayoutBox = new LayoutBox(absX, absY, measuredLeaf.Width, measuredLeaf.Height),
         Lines = measuredLeaf.Lines
       });
       return;
