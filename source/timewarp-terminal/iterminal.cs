@@ -233,11 +233,12 @@ public interface ITerminal : IConsole
   /// <summary>
   /// Gets or sets the foreground color of the console.
   /// </summary>
-  /// <value>The foreground color. The default is gray.</value>
+  /// <value>The foreground color, or <c>-1</c> when the color is unknown on Unix.</value>
   /// <remarks>
-  /// When the console is redirected or unavailable, the default implementation returns
-  /// <see cref="ConsoleColor.Gray"/> from the getter instead of throwing, and the setter
-  /// silently does nothing.
+  /// On Unix and in <see cref="TestTerminal"/>, the color starts at <c>-1</c> and returns
+  /// to that value after <see cref="ResetColor"/>. If console access throws an
+  /// <see cref="IOException"/>, the default getter returns <see cref="ConsoleColor.Gray"/>
+  /// and the setter ignores the error.
   /// </remarks>
   [TypeStemIdentifier("Matches System.Console.")]
   ConsoleColor ForegroundColor { get; set; }
@@ -245,11 +246,12 @@ public interface ITerminal : IConsole
   /// <summary>
   /// Gets or sets the background color of the console.
   /// </summary>
-  /// <value>The background color. The default is black.</value>
+  /// <value>The background color, or <c>-1</c> when the color is unknown on Unix.</value>
   /// <remarks>
-  /// When the console is redirected or unavailable, the default implementation returns
-  /// <see cref="ConsoleColor.Black"/> from the getter instead of throwing, and the setter
-  /// silently does nothing.
+  /// On Unix and in <see cref="TestTerminal"/>, the color starts at <c>-1</c> and returns
+  /// to that value after <see cref="ResetColor"/>. If console access throws an
+  /// <see cref="IOException"/>, the default getter returns <see cref="ConsoleColor.Black"/>
+  /// and the setter ignores the error.
   /// </remarks>
   [TypeStemIdentifier("Matches System.Console.")]
   ConsoleColor BackgroundColor { get; set; }

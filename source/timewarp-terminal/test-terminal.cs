@@ -8,7 +8,7 @@ namespace TimeWarp.Terminal;
 #region Design
 // Captures output via StringWriter instances for both stdout and stderr.
 // Queues individual ConsoleKeyInfo for ReadKey — simulates real keystroke-by-keystroke REPL input.
-// Read, ReadKey, and KeyAvailable fall back to unread In input when the key queue is empty,
+// Read, ReadLine, ReadKey, and KeyAvailable fall back to unread In input when the key queue is empty,
 // matching System.Console semantics where Read/ReadLine/ReadKey share one input source (constructor
 // input and SetIn).
 // Write*/ReadLine route through Out/Error/In; capture writers are teed so Output/ErrorOutput still
@@ -22,8 +22,7 @@ namespace TimeWarp.Terminal;
 // IsInteractive defaults to false; SupportsColor defaults to true for color verification.
 // IDisposable cleans up StringReader and StringWriter resources, plus only the constructor-created
 // MemoryStreams (tracked in Owned* fields) — consumer-assigned Standard*Stream values are never disposed.
-// SimulateCancelKeyPress throws InvalidOperationException instead of silently no-oping if the
-// non-public ConsoleCancelEventArgs constructor cannot be found or invoked (BCL internals changed).
+// SimulateCancelKeyPress accesses the non-public ConsoleCancelEventArgs constructor directly.
 // Not thread-safe by design (unlike System.Console); single-threaded test flows only.
 #endregion
 
@@ -61,6 +60,8 @@ namespace TimeWarp.Terminal;
 /// </remarks>
 public sealed partial class TestTerminal : ITerminal, IDisposable
 {
+  private const ConsoleColor UnknownConsoleColor = (ConsoleColor)(-1);
+
   private readonly StringReader StringReader;
   private readonly StringWriter OutputStringWriter;
   private readonly StringWriter ErrorStringWriter;
@@ -173,10 +174,6 @@ public sealed partial class TestTerminal : ITerminal, IDisposable
     StandardInputStream = OwnedStandardInputMemoryStream;
     StandardOutputStream = OwnedStandardOutputMemoryStream;
     StandardErrorStream = OwnedStandardErrorMemoryStream;
-
-    // Suppress unused field warnings - these fields will be used when REPL is updated to use ITerminal
-    _ = CursorLeft;
-    _ = CursorTop;
   }
 
   /// <inheritdoc />
@@ -233,7 +230,30 @@ public sealed partial class TestTerminal : ITerminal, IDisposable
 
   /// <inheritdoc />
   public string? ReadLine()
-    => In.ReadLine();
+  {
+    if (KeyQueue.Count == 0)
+    {
+      return In.ReadLine();
+    }
+
+    StringBuilder lineStringBuilder = new();
+    while (KeyQueue.TryDequeue(out ConsoleKeyInfo consoleKeyInfo))
+    {
+      if (consoleKeyInfo.Key == ConsoleKey.Enter)
+      {
+        if (consoleKeyInfo.KeyChar == '\r' && KeyQueue.TryPeek(out ConsoleKeyInfo nextConsoleKeyInfo) && nextConsoleKeyInfo.KeyChar == '\n')
+        {
+          KeyQueue.Dequeue();
+        }
+
+        return lineStringBuilder.ToString();
+      }
+
+      lineStringBuilder.Append(consoleKeyInfo.KeyChar);
+    }
+
+    return lineStringBuilder.Append(In.ReadLine()).ToString();
+  }
 
   /// <inheritdoc />
   public int Read()
@@ -290,9 +310,7 @@ public sealed partial class TestTerminal : ITerminal, IDisposable
     // Add Enter at end of line
     KeyQueue.Enqueue(new ConsoleKeyInfo('\r', ConsoleKey.Enter, false, false, false));
 
-    return KeyQueue.Count > 0
-      ? KeyQueue.Dequeue()
-      : new ConsoleKeyInfo('\0', ConsoleKey.NoName, false, false, false);
+    return KeyQueue.Dequeue();
   }
 
   /// <inheritdoc />
@@ -336,16 +354,16 @@ public sealed partial class TestTerminal : ITerminal, IDisposable
   public bool SupportsHyperlinks { get; set; }
 
   /// <inheritdoc />
-  public ConsoleColor ForegroundColor { get; set; } = ConsoleColor.Gray;
+  public ConsoleColor ForegroundColor { get; set; } = UnknownConsoleColor;
 
   /// <inheritdoc />
-  public ConsoleColor BackgroundColor { get; set; } = ConsoleColor.Black;
+  public ConsoleColor BackgroundColor { get; set; } = UnknownConsoleColor;
 
   /// <inheritdoc />
   public void ResetColor()
   {
-    ForegroundColor = ConsoleColor.Gray;
-    BackgroundColor = ConsoleColor.Black;
+    ForegroundColor = UnknownConsoleColor;
+    BackgroundColor = UnknownConsoleColor;
   }
 
   private ConsoleCancelEventHandler? ConsoleCancelEventHandler;
@@ -361,50 +379,13 @@ public sealed partial class TestTerminal : ITerminal, IDisposable
   /// Simulates a Ctrl+C key press for testing.
   /// </summary>
   /// <param name="specialKey">The special key type (default: CtrlC).</param>
-  /// <remarks>
-  /// Uses reflection to create ConsoleCancelEventArgs since it has no public constructor.
-  /// </remarks>
-  /// <exception cref="InvalidOperationException">
-  /// The non-public <see cref="ConsoleCancelEventArgs"/> constructor could not be found or invoked,
-  /// meaning the BCL internals have changed and this helper cannot construct the event args.
-  /// </exception>
   public void SimulateCancelKeyPress([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ConsoleSpecialKey specialKey = ConsoleSpecialKey.ControlC)
   {
-    if (ConsoleCancelEventHandler is null)
-    {
-      return;
-    }
-
-    // ConsoleCancelEventArgs has no public constructor, so we use reflection
-    System.Reflection.ConstructorInfo? constructorInfo = typeof(ConsoleCancelEventArgs)
-      .GetConstructor(System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance, [typeof(ConsoleSpecialKey)]);
-
-    if (constructorInfo is null)
-    {
-      throw new InvalidOperationException
-      (
-        "The internal ConsoleCancelEventArgs(ConsoleSpecialKey) constructor was not found. " +
-        "The BCL internals have changed and SimulateCancelKeyPress cannot construct ConsoleCancelEventArgs."
-      );
-    }
-
-    ConsoleCancelEventArgs consoleCancelEventArgs;
-    try
-    {
-      consoleCancelEventArgs = (ConsoleCancelEventArgs)constructorInfo.Invoke([specialKey]);
-    }
-    catch (Exception exception) when (exception is System.Reflection.TargetInvocationException or MemberAccessException)
-    {
-      throw new InvalidOperationException
-      (
-        "Invoking the internal ConsoleCancelEventArgs(ConsoleSpecialKey) constructor failed. " +
-        "The BCL internals have changed and SimulateCancelKeyPress cannot construct ConsoleCancelEventArgs.",
-        exception
-      );
-    }
-
-    ConsoleCancelEventHandler.Invoke(this, consoleCancelEventArgs);
+    ConsoleCancelEventHandler?.Invoke(this, CreateCancelEventArgs(specialKey));
   }
+
+  [UnsafeAccessor(UnsafeAccessorKind.Constructor)]
+  private static extern ConsoleCancelEventArgs CreateCancelEventArgs(ConsoleSpecialKey consoleSpecialKey);
 
   /// <inheritdoc />
   /// <remarks>

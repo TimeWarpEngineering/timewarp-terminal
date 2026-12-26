@@ -48,29 +48,29 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalColorState
       await Task.CompletedTask;
     }
 
-    public static async Task Should_default_foreground_color_to_gray()
+    public static async Task Should_default_foreground_color_to_unknown()
     {
       // Arrange & Act
       using TestTerminal testTerminal = new();
 
       // Assert
-      testTerminal.ForegroundColor.ShouldBe(ConsoleColor.Gray);
+      testTerminal.ForegroundColor.ShouldBe((ConsoleColor)(-1));
 
       await Task.CompletedTask;
     }
 
-    public static async Task Should_default_background_color_to_black()
+    public static async Task Should_default_background_color_to_unknown()
     {
       // Arrange & Act
       using TestTerminal testTerminal = new();
 
       // Assert
-      testTerminal.BackgroundColor.ShouldBe(ConsoleColor.Black);
+      testTerminal.BackgroundColor.ShouldBe((ConsoleColor)(-1));
 
       await Task.CompletedTask;
     }
 
-    public static async Task Should_reset_color_reset_foreground_to_gray()
+    public static async Task Should_reset_foreground_to_unknown()
     {
       // Arrange
       using TestTerminal testTerminal = new();
@@ -80,12 +80,12 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalColorState
       testTerminal.ResetColor();
 
       // Assert
-      testTerminal.ForegroundColor.ShouldBe(ConsoleColor.Gray);
+      testTerminal.ForegroundColor.ShouldBe((ConsoleColor)(-1));
 
       await Task.CompletedTask;
     }
 
-    public static async Task Should_reset_color_reset_background_to_black()
+    public static async Task Should_reset_background_to_unknown()
     {
       // Arrange
       using TestTerminal testTerminal = new();
@@ -95,12 +95,12 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalColorState
       testTerminal.ResetColor();
 
       // Assert
-      testTerminal.BackgroundColor.ShouldBe(ConsoleColor.Black);
+      testTerminal.BackgroundColor.ShouldBe((ConsoleColor)(-1));
 
       await Task.CompletedTask;
     }
 
-    public static async Task Should_reset_color_reset_both_colors()
+    public static async Task Should_reset_both_colors()
     {
       // Arrange
       using TestTerminal testTerminal = new();
@@ -111,8 +111,8 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalColorState
       testTerminal.ResetColor();
 
       // Assert
-      testTerminal.ForegroundColor.ShouldBe(ConsoleColor.Gray);
-      testTerminal.BackgroundColor.ShouldBe(ConsoleColor.Black);
+      testTerminal.ForegroundColor.ShouldBe((ConsoleColor)(-1));
+      testTerminal.BackgroundColor.ShouldBe((ConsoleColor)(-1));
 
       await Task.CompletedTask;
     }

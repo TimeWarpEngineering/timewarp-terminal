@@ -6,9 +6,9 @@ The repository review found the problems below. This task fixes them together.
 
 ## Checklist
 
-- [ ] **RR-core-io-03:** TestTerminal.ReadLine skips queued keys (constructed trigger).
-- [ ] **RR-core-io-04:** Color getters return -1 on Unix, not gray and black.
-- [ ] **RR-core-io-14:** Dead code in TestTerminal.
+- [x] **RR-core-io-03:** TestTerminal.ReadLine skips queued keys (constructed trigger).
+- [x] **RR-core-io-04:** Color getters return -1 on Unix, not gray and black.
+- [x] **RR-core-io-14:** Dead code in TestTerminal.
 
 ## What to do
 

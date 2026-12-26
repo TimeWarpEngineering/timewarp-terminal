@@ -220,7 +220,7 @@ public static partial class Terminal
   /// <summary>
   /// Gets or sets the foreground color of the console.
   /// </summary>
-  /// <value>The foreground color. The default is gray.</value>
+  /// <value>The foreground color, or <c>-1</c> when the color is unknown on Unix.</value>
   [TypeStemIdentifier("Matches System.Console.")]
   public static ConsoleColor ForegroundColor
   {
@@ -231,7 +231,7 @@ public static partial class Terminal
   /// <summary>
   /// Gets or sets the background color of the console.
   /// </summary>
-  /// <value>The background color. The default is black.</value>
+  /// <value>The background color, or <c>-1</c> when the color is unknown on Unix.</value>
   [TypeStemIdentifier("Matches System.Console.")]
   public static ConsoleColor BackgroundColor
   {
