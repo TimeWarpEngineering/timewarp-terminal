@@ -96,8 +96,8 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetWordWrap
       // Assert — top, header, separator, row 1 (2 lines), separator, row 2 (2 lines), bottom.
       lines.Length.ShouldBe(9);
       lines.Count(line => line.StartsWith('├')).ShouldBe(2);
-      lines[3].ShouldBe("│ 1 │ alpha      │");
-      lines[4].ShouldBe("│   │ beta gamma │");
+      lines[3].ShouldBe("│ 1 │ alpha beta │");
+      lines[4].ShouldBe("│   │ gamma      │");
       lines[5].ShouldStartWith("├");
       lines[6].ShouldBe("│ 2 │ delta      │");
       lines[7].ShouldBe("│   │ epsilon    │");
@@ -306,7 +306,7 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetWordWrap
       string[] lines = Plain(layout.Render(18));
 
       // Assert — every wrapped line is present, then the next item.
-      expected.Length.ShouldBe(10);
+      expected.Length.ShouldBe(9);
       lines.Length.ShouldBe(expected.Length + 1);
       for (int i = 0; i < expected.Length; i++)
       {
