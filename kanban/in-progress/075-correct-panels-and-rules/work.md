@@ -40,6 +40,18 @@ Borderless panels now honor width, padding, wrapping and truncation through the 
 - `dotnet run --file tests/panel-widget-03-word-wrap.cs` passed 10/10.
 - `ganda repo audit --fix` passed 46 checks with no failures. Advisories concern the live task 070 and pre-existing path references in .agent/workspace and .editorconfig.
 
+#### Round 1 fix pass
+
+- M2 — Both table render paths pass normalized HeaderCells to FormatCell. Removed the redundant replacement there.
+- M3 — Checked layout composition, minimum width, nesting and wrapping across widths.
+- `./bin/dev build` passed with zero warnings and errors.
+- `dotnet run --file tests/table-widget-11-word-wrap.cs` passed 9/9.
+- `dotnet run --file tests/layout-10-widgets.cs` passed 1/1.
+- `dotnet run --file tests/layout-08-min-width.cs` passed 1/1.
+- `dotnet run --file tests/layout-05-nesting.cs` passed 1/1.
+- `dotnet run --file tests/rendering-01-width-range.cs` passed 1/1.
+- `ganda repo audit --fix` passed 47 checks with zero failures and one advisory for existing path references in .agent/workspace and .editorconfig.
+
 ### Review
 
 - Round 1 (effort 2, roster `general`, reviewed 937c812): fix pass needed. The goal restatement matches the task.

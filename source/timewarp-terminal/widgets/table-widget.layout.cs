@@ -239,7 +239,7 @@ public sealed partial class Table
   {
     if (isHeader)
     {
-      string header = cellValue.ReplaceLineEndings(" ");
+      string header = cellValue;
 
       // Apply header color if the column has one
       if (!string.IsNullOrEmpty(tableColumn.HeaderColor))
