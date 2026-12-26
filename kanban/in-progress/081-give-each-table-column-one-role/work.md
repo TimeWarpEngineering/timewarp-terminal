@@ -14,6 +14,7 @@
 
 Confirmed both findings in the claimed tree. The key builder stored MinWidth but the width passes used natural width and then one cell.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T22:14:08Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 6af3ae92-66bc-413c-8137-244b4ff80e56, max-turns 120, artifacts verdict.json — 2026-12-26T22:16:15Z
 
 ## Results
 
@@ -33,3 +34,7 @@ Expect — Optional columns disappear by rank, rightmost first on ties. Text sha
 - `dotnet run --file tests/table-widget-09-natural-width.cs` passed 6 tests.
 - `dotnet run --file tests/table-widget-10-column-roles.cs` passed 10 tests.
 - `ganda repo audit --fix` passed 47 checks with zero failures. The existing `written-paths` advisory concerns the unmatched `[_Imports.cs]` section at `.editorconfig:11`.
+
+## Review
+
+- Round 1: Blocked — open M1, M2, M3
