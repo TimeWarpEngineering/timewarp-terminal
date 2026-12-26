@@ -21,6 +21,7 @@ Confirmed the getters pass zero through, the table guard and its four-overload t
 - Conflict: verify found origin/master (32f0a4b0b) conflicting in source/timewarp-terminal/widgets/terminal-table-extensions.cs; implement merges that commit and resolves (try 1 of 2) — 2026-12-26T21:08:31Z
 
 - Resumed at 091d56b. Only review and session records changed since bf430c2. Verified the pushed fix and passing CI on PR #96. No further product edits were needed.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T21:17:10Z
 
 ## Results
 
