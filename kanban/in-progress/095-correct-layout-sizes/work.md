@@ -1,0 +1,29 @@
+## Goal (implementer restatement)
+
+Correct Layout sizes.
+- RR-layout-01. Containers get a natural width, so nested columns keep their text readable.
+- Compute width bottom-up, the sum of the children plus gaps for a row, the widest child for a column.
+- In a row parent, use it as the basis. In a column parent that does not stretch, set it as the width, with a maximum of 100%.
+- RR-layout-02. A row that does not fit is placed from the left instead of throwing.
+- Record the overflow rule in Design and keep the exception for real overlaps.
+- Give nested width its own test.
+- RR-x-02. Add “Render never throws” to the task 067 test file with a fixed random seed over a range of widths.
+- Check each place against the review snapshot. Change only what this card names. Stop before a release.
+
+## Session
+
+Implementing task 095 in the claimed worktree after Layout moved into the main package.
+
+The engine still supplied no natural width for nested containers. The canvas mistook negative starting positions for overlap. Correcting positions once per flex line in the engine keeps CalculateBoxes consistent with Render and preserves alignment across different leaf heights. The canvas keeps its overlap check.
+
+## Results
+
+Layout measures nested rows from their children and gaps and columns from their widest child. Unstretched content can use its natural width up to the available space. End-aligned and reversed rows that overflow start at the left edge and extend to the right, preserving order and spacing.
+
+### How to validate
+
+- Smoke with a nested column containing a row of “Hello” and “world” separated by two cells. Expect a 12-cell column at width 40. At width 6, render an end-aligned “left” beside “right” over “again” with a one-cell gap. Expect “left” at cell zero and both right-hand lines at cell five.
+- `./bin/dev build` passed with zero warnings and errors.
+- `dotnet run --file tests/layout-05-nesting.cs` passed both tests.
+- `dotnet run --file tests/rendering-01-width-range.cs` passed all three tests, including 960 end-aligned and reversed renders at widths 1 through 48.
+- `ganda repo audit --fix` passed 46 checks with zero failures. Advisories cover the active task 094 worktree and the unmatched `_Imports.cs` pattern in .editorconfig.

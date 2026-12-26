@@ -10,6 +10,8 @@
 // Exclude borders and the table header. Every content line must carry text.
 #endregion
 
+using TimeWarp.Flexbox;
+
 #if !JARIBU_MULTI
 return await RunAllTests();
 #endif
@@ -27,8 +29,7 @@ namespace TimeWarp.Terminal.Tests.Rendering
       long seed = 67;
       string NextWord()
       {
-        seed = seed * 48271 % 2147483647;
-        return new string('x', 1 + (int)(seed % 24));
+        return new string('x', 1 + Next(ref seed, 24));
       }
 
       for (int sample = 0; sample < 10; sample++)
@@ -48,6 +49,64 @@ namespace TimeWarp.Terminal.Tests.Rendering
       }
 
       await Task.CompletedTask;
+    }
+
+    public static async Task Should_render_without_throwing_when_rows_overflow()
+    {
+      long seed = 95;
+      for (int sample = 0; sample < 10; sample++)
+      {
+        string first = new('a', 2 + Next(ref seed, 14));
+        string second = new('b', 2 + Next(ref seed, 14));
+        int gap = Next(ref seed, 4);
+        string spaces = new(' ', gap);
+        Layout endLayout = new LayoutBuilder()
+          .Direction(FlexDirection.Row)
+          .JustifyContent(Justify.FlexEnd)
+          .Gap(gap)
+          .Item(flexItemBuilder => flexItemBuilder.Shrink(0), first)
+          .Item(flexItemBuilder => flexItemBuilder.Shrink(0), second)
+          .Build();
+        Layout reverseLayout = new LayoutBuilder()
+          .Direction(FlexDirection.RowReverse)
+          .Gap(gap)
+          .Item(flexItemBuilder => flexItemBuilder.Shrink(0), first)
+          .Item(flexItemBuilder => flexItemBuilder.Shrink(0), second)
+          .Build();
+
+        for (int width = 1; width <= 48; width++)
+        {
+          string label = $"sample {sample}, width {width}";
+          endLayout.Render(width).Single().ShouldBe((first + spaces + second).PadLeft(width), label);
+          reverseLayout.Render(width).Single().ShouldBe((second + spaces + first).PadLeft(width), label);
+        }
+      }
+
+      await Task.CompletedTask;
+    }
+
+    public static async Task Should_shift_all_lines_of_an_overflowing_row_together()
+    {
+      Layout layout = new LayoutBuilder()
+        .Direction(FlexDirection.Row)
+        .JustifyContent(Justify.FlexEnd)
+        .Gap(1)
+        .Item(flexItemBuilder => flexItemBuilder.Shrink(0), "left")
+        .Item(flexItemBuilder => flexItemBuilder.Shrink(0), "right\nagain")
+        .Build();
+
+      string[] lines = layout.Render(6);
+      lines[0].ShouldBe("left right");
+      lines[1].ShouldBe("     again");
+      layout.CalculateBoxes(6)[0].X.ShouldBe(0);
+
+      await Task.CompletedTask;
+    }
+
+    private static int Next(ref long seed, int limit)
+    {
+      seed = seed * 48271 % 2147483647;
+      return (int)(seed % limit);
     }
 
     private static void AssertContent(string[] lines, string label)

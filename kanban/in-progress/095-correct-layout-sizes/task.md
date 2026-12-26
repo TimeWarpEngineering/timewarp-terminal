@@ -15,9 +15,9 @@ The repository review found the problems below. This task fixes them together.
 
 ## Checklist
 
-- [ ] **RR-layout-01:** Content collapses to one cell wide in a nested or unstretched column (constructed trigger).
-- [ ] **RR-layout-02:** A narrow terminal makes an end-aligned or reversed row throw (constructed trigger).
-- [ ] **RR-x-02:** No test checks the basic rendering rules over a range of widths.
+- [x] **RR-layout-01:** Content collapses to one cell wide in a nested or unstretched column (constructed trigger).
+- [x] **RR-layout-02:** A narrow terminal makes an end-aligned or reversed row throw (constructed trigger).
+- [x] **RR-x-02:** No test checks the basic rendering rules over a range of widths.
 
 ## What to do
 
