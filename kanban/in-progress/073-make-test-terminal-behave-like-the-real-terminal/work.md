@@ -16,6 +16,8 @@ The obsolete Dispose comment was already absent. Removed the redundant cursor re
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T21:53:05Z
 - Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session c38702f5-744c-417d-9c19-cab4936c2af3, max-turns 120, artifacts verdict.json — 2026-12-26T21:55:12Z
 
+CI fix for PR #101 (run 52014373482). The production source check includes XML comments. Remove both test type references from the ITerminal color remarks while preserving the Unix unknown value and reset behavior.
+
 ## Results
 
 TestTerminal.ReadLine now consumes queued keys through Enter and completes a partial line from the input reader. Both colors start and reset to -1, matching the documented Unix unknown state. The cleanup removes redundant reads, an unreachable fallback and reflection from cancellation simulation.
@@ -37,6 +39,12 @@ TestTerminal.ReadLine now consumes queued keys through Enter and completes a par
 - `dotnet run --file tests/terminal-static-08-color.cs` passed 13 tests.
 - `dotnet run --file tests/cancel-key-press-02-terminal.cs` passed 4 tests.
 - `ganda repo audit --fix` passed 46 checks with zero failures and two warnings. Output flagged an unmatched written path and noted the separate live task 072.
+
+#### PR 101 CI fix
+
+- `./bin/dev build` passed with zero warnings and errors.
+- `dotnet run --file tests/test-terminal-context-01-integration.cs` passed all 7 tests, including the production source scan.
+- `ganda repo audit --fix` passed 47 checks with zero failures and one unmatched path warning.
 
 ## Review
 

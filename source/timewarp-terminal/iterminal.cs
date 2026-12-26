@@ -235,7 +235,7 @@ public interface ITerminal : IConsole
   /// </summary>
   /// <value>The foreground color, or <c>-1</c> when the color is unknown on Unix.</value>
   /// <remarks>
-  /// On Unix and in <see cref="TestTerminal"/>, the color starts at <c>-1</c> and returns
+  /// On Unix, the color starts at <c>-1</c> and returns
   /// to that value after <see cref="ResetColor"/>. If console access throws an
   /// <see cref="IOException"/>, the default getter returns <see cref="ConsoleColor.Gray"/>
   /// and the setter ignores the error.
@@ -248,7 +248,7 @@ public interface ITerminal : IConsole
   /// </summary>
   /// <value>The background color, or <c>-1</c> when the color is unknown on Unix.</value>
   /// <remarks>
-  /// On Unix and in <see cref="TestTerminal"/>, the color starts at <c>-1</c> and returns
+  /// On Unix, the color starts at <c>-1</c> and returns
   /// to that value after <see cref="ResetColor"/>. If console access throws an
   /// <see cref="IOException"/>, the default getter returns <see cref="ConsoleColor.Black"/>
   /// and the setter ignores the error.
