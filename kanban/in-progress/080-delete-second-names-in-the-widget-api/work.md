@@ -18,6 +18,7 @@
 - Checked the current builders, width calculation, header formatter, and glyph lookups against the findings. All three aliases still delegated to Build. Both panels and tables used BoxChars.
 - Migrated the width tests and sample to column Grow. Styled headers now carry ANSI color in the header text. The public API removals break callers that used those members.
 - Each named border style retains its original eleven glyphs. An undefined BorderStyle value now throws ArgumentOutOfRangeException instead of producing spaces.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T19:04:32Z
 
 ## Results
 
