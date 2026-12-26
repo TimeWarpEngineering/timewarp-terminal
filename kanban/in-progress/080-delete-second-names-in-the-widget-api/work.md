@@ -19,6 +19,7 @@
 - Migrated the width tests and sample to column Grow. Styled headers now carry ANSI color in the header text. The public API removals break callers that used those members.
 - Each named border style retains its original eleven glyphs. An undefined BorderStyle value now throws ArgumentOutOfRangeException instead of producing spaces.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T19:04:32Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 10918e19-a801-4545-bf84-5e796a301bff, max-turns 120, artifacts verdict.json — 2026-12-26T19:06:35Z
 
 ## Results
 
@@ -37,3 +38,7 @@ Removed the three builder aliases, table-wide expansion, and the separate column
 - `dotnet run --file tests/panel-widget-01-basic.cs` passed all 23 tests.
 - `dotnet run --file tests/rule-widget-01-basic.cs` passed all 11 tests.
 - `ganda repo audit --fix` passed 47 checks with no failures. The written-paths advisory flags two untouched files, the 2025 Spectre comparison and .editorconfig.
+
+## Review
+
+- Round 1: Blocked — open M1
