@@ -83,3 +83,9 @@ Disabled TWA0053 for C# files under `source/` and recorded the single approved o
 - `dotnet run --file tests/test-terminal-context-01-integration.cs` passed (8).
 - `dotnet run --file tests/unicode-width-01-basic.cs` passed (22).
 - `ganda repo audit --fix` passed with 47 checks passed and zero failures. The pre-existing `[_Imports.cs]` pattern at `.editorconfig:11` produced one non-blocking written-paths warning.
+
+#### Verify fix pass
+
+- Restored the one approved TWA0053 entry for `.editorconfig` after the default-branch merge. Expect the baseline to match the single override under `[source/**/*.cs]`.
+- `./bin/dev build` passed with zero warnings and zero errors. The baseline change touched no tests and the finding named none.
+- `ganda repo audit --fix` passed all 47 checks, including analyzer-suppressions, with the same written-paths warning.
