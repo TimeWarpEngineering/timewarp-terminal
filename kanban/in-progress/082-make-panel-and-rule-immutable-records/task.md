@@ -12,7 +12,7 @@ The repository review found the problems below. This task fixes them together.
 
 ## Checklist
 
-- [ ] **RR-widgets-12:** Make widget models immutable and delete the hand-written copies.
+- [x] **RR-widgets-12:** Make widget models immutable and delete the hand-written copies.
 
 ## What to do
 
