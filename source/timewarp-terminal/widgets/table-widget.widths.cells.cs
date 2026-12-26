@@ -3,8 +3,8 @@
 #endregion
 
 #region Design
-// Flexbox shares free space in fractional cells. Spare cells and the extra
-// share of an even split go to the left columns. The split yields when it
+// Flexbox shares free space in fractional cells. Extra cells
+// from an even split go to the left columns. The split yields when it
 // would put a column under its minimum. A row that is still over the terminal
 // loses cells from the widest column and stops at one cell.
 #endregion
@@ -24,26 +24,22 @@ public sealed partial class Table
     return sum;
   }
 
-  // Places leftover cells after Flexbox rounding. Stops at MaxWidth.
-  private static void AddSpareCells(int[] widths, int?[] maximum, int spare)
+  // Multiple caps can leave a Flexbox row short. Share the gap from left to right.
+  private static void DistributeToGrowingColumns(int[] widths, float[] grow, int?[] maximum, int spare)
   {
-    int guard = spare * widths.Length + 1;
-    while (spare > 0 && guard-- > 0)
+    while (spare > 0)
     {
-      bool added = false;
+      int before = spare;
       for (int slot = 0; slot < widths.Length && spare > 0; slot++)
       {
-        if (maximum[slot] is int maxWidth && widths[slot] >= maxWidth)
+        if (grow[slot] > 0f && (maximum[slot] is not int cap || widths[slot] < cap))
         {
-          continue;
+          widths[slot]++;
+          spare--;
         }
-
-        widths[slot]++;
-        spare--;
-        added = true;
       }
 
-      if (!added)
+      if (spare == before)
       {
         break;
       }
