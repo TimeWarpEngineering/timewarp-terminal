@@ -41,7 +41,11 @@ The dev CLI now finds the Git root from subdirectories and fails when the sample
 - Round 1, effort 1, roster `general`, reviewed 37fad70. The code matches the task and the goal restatement; no misread.
 - Round 1 findings. M1 (suggestion) `documentation/developer/guides/releasing.md:36` still lists the deleted Clean step. M2 (nit) the `verify-samples` description says "compilation", but the command runs each sample.
 - Fixed M1 by removing clean from the guide and M2 by describing the actual sample run in the route help. See `review/round-1/`.
+- Round 2, effort 1, roster `general`, reviewed the fix delta at dc82db7. M1 and M2 are fixed; no new findings.
+- Final counts: bug 0; suggestion 1 fixed; nit 1 fixed; 0 open, 0 wontfix.
+- Disposition: `clean`. See `review/review-framework.md` and `review/round-2/`.
 
 ## Review
 
 - Round 1: Blocked — open M1, M2
+- Round 2: Done
