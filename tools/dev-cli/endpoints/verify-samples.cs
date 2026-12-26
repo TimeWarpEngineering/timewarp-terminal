@@ -8,7 +8,7 @@
 
 namespace DevCli;
 
-[NuruRoute("verify-samples", Description = "Verify sample compilation")]
+[NuruRoute("verify-samples", Description = "Run all C# samples and fail if none are found or any exits non-zero")]
 public sealed class VerifySamplesCommand : ICommand<Unit>
 {
   public sealed class Handler : IRequestHandler<VerifySamplesCommand, Unit>
