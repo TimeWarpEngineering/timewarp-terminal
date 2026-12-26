@@ -14,9 +14,9 @@ The repository review found the problems below. This task fixes them together.
 
 ## Checklist
 
-- [ ] **RR-widgets-07:** One colored-line writer instead of four, and one route per widget.
-- [ ] **RR-core-io-11:** Six colored writers repeat one decision.
-- [ ] **RR-ansi-text-10:** Hyperlink API states one decision six times and has no consumer.
+- [x] **RR-widgets-07:** One colored-line writer instead of four, and one route per widget.
+- [x] **RR-core-io-11:** Six colored writers repeat one decision.
+- [x] **RR-ansi-text-10:** Hyperlink API states one decision six times and has no consumer.
 
 ## What to do
 
