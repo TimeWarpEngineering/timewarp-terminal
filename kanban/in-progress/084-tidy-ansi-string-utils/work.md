@@ -36,6 +36,11 @@ Expect `ab…ef` with both pairs of letters red and linked, and the ellipsis pla
 - `dotnet run --file tests/table-widget-12-max-lines.cs` passed all 8 tests on implementation and fix pass.
 - `ganda repo audit --fix` passed 47 checks with no failures on implementation and fix pass. The written-paths advisory concerns an unchanged comparison document in `.agent/workspace` and `.editorconfig:11`, outside task 084.
 
+### Review disposition
+
+Clean after two rounds at effort 1, with one general reviewer. M1 (suggestion) and M2 (nit) are fixed; no findings are open or wontfix. The framework is `review/review-framework.md`, and the last merged review is `review/round-2/merged.md`.
+
 ## Review
 
 - Round 1: Blocked — open M1, M2
+- Round 2: Done
