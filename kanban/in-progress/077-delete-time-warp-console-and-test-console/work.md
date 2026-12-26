@@ -1,0 +1,37 @@
+## Session
+
+2026-12-27 • Task 077 implementation in the claimed worktree.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T18:48:04Z
+
+## Goal (implementer restatement)
+
+- Delete `TimeWarpConsole` and `TestConsole`
+- **RR-core-io-05:** Delete TimeWarpConsole and TestConsole, which have no consumer.
+- **RR-core-io-09:** ITerminal supplies the IConsole write bridges.
+- **RR-core-io-15:** Documentation drift: AGENTS.md names the wrong files.
+- Delete `TimeWarpConsole` and `TestConsole`.
+- Move `GetErrorLines` to `TestTerminal`.
+- Implement the three `IConsole` write bridges once in `ITerminal`.
+- Nobody has compiled that form; if it fails, use one shared helper.
+- Delete `AGENTS.md` in the same folder.
+- Check that each place still looks as described before changing it. The review read snapshot eb0ee81da.
+- Change only what this card names. Stop before a release.
+
+## Notes
+
+The source still had two copies of each bridge and the obsolete folder instructions. The three test files referencing TestConsole had matching TestTerminal cases. Kept the interface-specific ReadKey check and added a fluent write regression test. The synchronous local function exercises the sync contract without analyzer suppressions.
+
+## Results
+
+Removed TimeWarpConsole and TestConsole. TimeWarpTerminal and TestTerminal now share the three IConsole write implementations on ITerminal. TestTerminal.GetErrorLines preserves the former helper’s behavior of skipping empty lines. Updated the affected documentation and removed the stale source folder instructions.
+
+### How to validate
+
+- Smoke — Chain Write, WriteLine and WriteErrorLine through an IConsole backed by TestTerminal, including a blank error line.
+- Expect — The chain returns the same terminal, stdout contains one complete line, and GetErrorLines returns the two nonempty errors in order.
+- `./bin/dev build` passed with zero warnings and errors.
+- `dotnet run --file tests/console-encoding-01-basic.cs` passed 12/12.
+- `dotnet run --file tests/rich-input-01-basic.cs` passed 18/18.
+- `dotnet run --file tests/stream-access-01-basic.cs` passed 1/1 after correcting test analyzer diagnostics.
+- `dotnet run --file tests/stream-access-02-terminal.cs` passed 19/19.
+- `ganda repo audit --fix` passed 46 checks with zero failures and two advisories covering live task 076 and existing unmatched paths in .agent/workspace and .editorconfig.
