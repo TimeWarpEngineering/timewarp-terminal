@@ -2,6 +2,7 @@
 
 2026-12-27, task 094 implementer.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T20:40:13Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session c402e675-69e3-4c0d-be8b-5e6ba5097142, max-turns 80, artifacts verdict.json — 2026-12-26T20:43:55Z
 
 ## Goal (implementer restatement)
 
@@ -13,6 +14,10 @@
 - **Fix:** compile the test files into one program. They already contain the `#if !JARIBU_MULTI` switch for this, but nothing here sets it. timewarp-amuru has a working runner in `tests/timewarp-amuru/multi-file-runners/`.
 - Check that each place still looks as described before changing it. The review read snapshot eb0ee81da.
 - Change only what this card names. Stop before a release.
+
+## Review
+
+- Round 1: Blocked — open M1, M2
 
 ## Notes
 
@@ -29,3 +34,7 @@ The test command now launches one Jaribu program for all 55 files, including run
 - `dotnet run --file tests/ansi-string-utils-01-basic.cs` passed 23/23.
 - `dotnet run --file tests/terminal-static-08-color.cs` passed 13/13.
 - `ganda repo audit --fix` passed 47 checks with no failures and one advisory for the existing unmatched `[_Imports.cs]` pattern in the root `.editorconfig`.
+
+### Review
+
+- Round 1, effort 1, roster `general`, reviewed at c487333. Open: 1 bug (M1), 1 suggestion (M2). No disposition yet; a fix pass is needed. Details are in `review/round-1/`.
