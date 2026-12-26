@@ -56,7 +56,7 @@ Layout measures nested rows from their children and gaps and columns from their 
 
 ### Review disposition
 
-- Outcome: accepted-exceptions after 2 rounds. Effort 2, roster `general`.
+- Outcome: accepted-exceptions after 3 rounds. Effort 2, roster `general`. Round 3 reviewed the merge of origin/master (54050f4) and raised no new findings.
 - Final counts: bug 2 fixed. Nit 1 fixed, 2 wontfix. 0 open.
 - Fixed: M1 (columns no longer throw on overflow), M2 (explicit Basis counts toward natural width), M3 (the whole layout test set is recorded).
 - Wontfix M4: a nested wrapping row can draw past the requested width. Constructed trigger; `BuildPass2` is unchanged by this task.
@@ -72,3 +72,4 @@ Layout measures nested rows from their children and gaps and columns from their 
 
 - Round 1: Blocked — open M1, M2, M3
 - Round 2: Done
+- Round 3: Done
