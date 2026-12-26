@@ -2,6 +2,7 @@
 
 Task 072, implementer, 2026-12-27. Confirmed the review findings in the claimed worktree before editing.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T21:44:27Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 7dc22ae6-b111-431a-9f4f-2835cc6fd3b9, max-turns 80, artifacts verdict.json — 2026-12-26T21:45:57Z
 
 ## Goal (implementer restatement)
 
@@ -28,3 +29,13 @@ The dev CLI now finds the Git root from subdirectories and fails when the sample
 - Smoke from `tools/` with `../bin/dev verify-samples`. Expect all six samples to run and exit successfully. Passed.
 - Smoke from a nested directory in a temporary Git root with no `samples/`, then with an empty `samples/`, using the installed binary. Expect exit 1 and a distinct error for each case. Both passed.
 - `ganda repo audit --fix` passed 47 checks with zero failures. One advisory flagged the existing unmatched `[_Imports.cs]` pattern in `.editorconfig` at line 11.
+
+### Review
+
+- Round 1, effort 1, roster `general`, reviewed 37fad70. The code matches the task and the goal restatement; no misread.
+- Open: M1 (suggestion) `documentation/developer/guides/releasing.md:36` still lists the deleted Clean step. M2 (nit) the `verify-samples` description says "compilation", but the command runs each sample.
+- Disposition: pending a fix pass for M1 and M2. Details are in `review/round-1/`.
+
+## Review
+
+- Round 1: Blocked — open M1, M2
