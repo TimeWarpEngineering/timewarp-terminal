@@ -10,7 +10,7 @@ The repository review found the problems below. This task fixes them together.
 
 ## Checklist
 
-- [ ] **RR-ansi-text-11:** Measuring width allocates a string for every character.
+- [x] **RR-ansi-text-11:** Measuring width allocates a string for every character.
 
 ## What to do
 
