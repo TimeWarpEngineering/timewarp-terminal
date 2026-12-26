@@ -6,11 +6,11 @@ The repository review found the problems below. This task fixes them together.
 
 ## Checklist
 
-- [ ] **RR-docs-samples-01:** Documentation drift: readme and skill deny the Flexbox dependency and name an old version.
-- [ ] **RR-docs-samples-03:** Documentation drift: a testing example in the readme does not compile.
-- [ ] **RR-docs-samples-04:** Samples print or state things that are not true.
-- [ ] **RR-docs-samples-05:** Delete committed session notes and old analysis reports.
-- [ ] **RR-docs-samples-06:** Documentation drift: the hand-kept list of dependents is mostly wrong.
+- [x] **RR-docs-samples-01:** Documentation drift: readme and skill deny the Flexbox dependency and name an old version.
+- [x] **RR-docs-samples-03:** Documentation drift: a testing example in the readme does not compile.
+- [x] **RR-docs-samples-04:** Samples print or state things that are not true.
+- [x] **RR-docs-samples-05:** Delete committed session notes and old analysis reports.
+- [x] **RR-docs-samples-06:** Documentation drift: the hand-kept list of dependents is mostly wrong.
 
 ## What to do
 
