@@ -284,47 +284,7 @@ terminal.WritePanel
 
 ### Table
 
-Formatted table with columns, alignment, and styling.
-
-```csharp
-// Simple table
-terminal.WriteTable
-( 
-  t => t
-    .AddColumn("Name")
-    .AddColumn("Value", Alignment.Right)
-    .AddRow("CPU", "45%")
-    .AddRow("Memory", "2.1 GB")
-);
-
-// Full-featured table
-terminal.WriteTable(t => t
-    .AddColumn("Package")
-    .AddColumn("Downloads", Alignment.Right)
-    .AddColumn(new TableColumn("Path") { TruncateMode = TruncateMode.Start })
-    .AddRow("GuardClauses", "12M", "/home/user/packages/guard")
-    .Border(BorderStyle.Rounded)
-    .BorderColor(AnsiColors.Cyan));  // on a terminal, fit the window; redirected output keeps natural width
-
-terminal.WriteTable(table);
-```
-
-**Alignment:** `Left` (default), `Right`, `Center`
-
-**TruncateMode:** `End` (default), `Start`, `Middle`
-
-**ColumnRole** controls how a column uses width. Plain `AddColumn("Name")` uses `Content`. Text columns share spare cells evenly from their floors, with extra cells going to the left. Keys keep their natural width up to `MaxWidth` until other columns reach their floors. Keys then narrow to one cell before text and content narrow below their floors. If the borders, padding and one cell per column cannot fit, the table renders no lines.
-
-**WordWrap / MaxLines:** `WordWrap = true` wraps data cells at word boundaries inside the column width instead of truncating. The row grows to its tallest cell, and shorter cells stay at the top. Headers stay on one line. `MaxLines` (null by default, at least 1) caps a cell's lines; the last kept line ends with a plain `…`. Explicit `\n` or `\r\n` in a cell always starts a new line, wrapped or not. Colors and hyperlinks close at each line end, so they never reach padding or borders. `ShowRowSeparators` draws a rule between rows, not between the lines of one row.
-
-**Width:** `WriteTable` fits `WindowWidth` when standard output is a terminal, so no line is wider than the window. When output is redirected, it renders at the natural width (`Table.RenderNatural()`): each column is its content width, capped by `MaxWidth`. Columns are not shrunk, truncated to a window, or dropped. Neither `MinWidth` nor the text role adds width. `Table.Render(int)` still fits the width the caller passes. Panels, rules, and layouts still render at `WindowWidth`.
-
-```csharp
-.AddColumn(new TableColumn("Package") { ColumnRole = ColumnRole.Key })
-.AddColumn(new TableColumn("Path") { ColumnDrop = ColumnDrop.First, TruncateMode = TruncateMode.Start })
-```
-
-The builder accepts a nonempty header and optional alignment, maximum width, truncation mode, wrapping and line limit. All methods except `AddKeyColumn` also accept `minWidth`.
+Choose a builder method for each column. Plain `AddColumn("Name")` uses the Content role with wrapping off.
 
 | Builder method | Role | Wraps by default | Use |
 |---|---|---|---|
@@ -332,8 +292,6 @@ The builder accepts a nonempty header and optional alignment, maximum width, tru
 | `AddTextColumn` | Text | Yes | A title or message that fills spare width |
 | `AddContentColumn` | Content | Yes | A second description that only needs its content width |
 | `AddOptionalColumn` | Content | No | A column that can disappear when space is tight |
-
-`ColumnDrop` sets the order for removing whole columns before any column shrinks. The order is `First`, `Next`, `Later`, then `Last`. Ties drop rightmost first. The default `None` keeps a column visible. Dropping always leaves at least one column and affects only the current render.
 
 ```csharp
 terminal.WriteTable(t => t
@@ -344,6 +302,8 @@ terminal.WriteTable(t => t
     .AddOptionalColumn("Path", ColumnDrop.First, truncateMode: TruncateMode.Start)
     .AddRow("052", "Add column role presets", "Moved from ganda", "steve", "/kanban/in-progress"));
 ```
+
+`WriteTable` fits the terminal window and uses natural width for redirected output. See the XML comments on [Table.Render and Table.RenderNatural](https://github.com/TimeWarpEngineering/timewarp-terminal/blob/master/source/timewarp-terminal/widgets/table-widget.cs) for the width rules, [ColumnDrop](https://github.com/TimeWarpEngineering/timewarp-terminal/blob/master/source/timewarp-terminal/widgets/column-drop.cs) for drop order, and [TableColumn](https://github.com/TimeWarpEngineering/timewarp-terminal/blob/master/source/timewarp-terminal/widgets/table-column.cs) for wrapping, line limits and truncation.
 
 ### Rule
 
