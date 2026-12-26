@@ -14,9 +14,9 @@ RR-core-io-06 in `repo-review/disposition.md` of task 065.
 
 ## Checklist
 
-- [ ] Search our repositories again for calls with format arguments, and for `FormatProvider`.
-- [ ] Delete the overloads, the property and the state behind them, with their tests.
-- [ ] Correct the Design region of `terminal-static.cs`, which promises a drop-in replacement for `System.Console`.
+- [x] Search our repositories again for calls with format arguments, and for `FormatProvider`.
+- [x] Delete the overloads, the property and the state behind them, with their tests.
+- [x] Correct the Design region of `terminal-static.cs`, which promises a drop-in replacement for `System.Console`.
 
 ## Session
 

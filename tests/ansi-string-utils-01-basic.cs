@@ -11,7 +11,7 @@
 return await RunAllTests();
 #endif
 
-namespace TimeWarp.Terminal.Tests.Core.AnsiStringUtils
+namespace TimeWarp.Terminal.Tests.Core.AnsiStringUtilsBasic
 {
 
   [TestTag("Widgets")]

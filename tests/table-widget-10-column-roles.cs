@@ -5,7 +5,7 @@
 // Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test TableBuilder column role presets, ColumnDrop order, text wrap or truncation when narrow,
-// and the WriteTable fallback for WindowWidth below 1.
+// and WriteTable at different window widths.
 #endregion
 
 #if !JARIBU_MULTI
@@ -272,12 +272,9 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
       await Task.CompletedTask;
     }
 
-    public static async Task Should_render_default_width_when_window_width_is_below_one()
+    public static async Task Should_render_at_the_reported_window_width()
     {
       Table table = DropTable();
-      string[] expected = [.. table.Render().Select(AnsiStringUtils.StripAnsiCodes)];
-      expected.Length.ShouldBeGreaterThan(0);
-
       // Render(int) with an explicit width keeps its existing behavior.
       table.Render(0).Length.ShouldBe(0);
 
@@ -291,7 +288,7 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
 
       foreach ((string name, Action<ITerminal> write) in writes)
       {
-        foreach (int windowWidth in new[] { 0, -1, -120 })
+        foreach (int windowWidth in new[] { 40, 80, 120 })
         {
           using TestTerminal testTerminal = new()
           {
@@ -303,11 +300,12 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
 
           string label = $"{name} window {windowWidth}";
           string[] lines = [.. OutputLines(testTerminal.Output).Select(AnsiStringUtils.StripAnsiCodes)];
+          string[] expected = [.. table.Render(windowWidth).Select(AnsiStringUtils.StripAnsiCodes)];
           lines.ShouldBe(expected, label);
           string.Join('\n', lines).ShouldContain(KeyCell, Case.Sensitive, label);
           foreach (string line in lines)
           {
-            AnsiStringUtils.GetVisibleLength(line).ShouldBeLessThanOrEqualTo(80, label);
+            AnsiStringUtils.GetVisibleLength(line).ShouldBeLessThanOrEqualTo(windowWidth, label);
           }
         }
       }

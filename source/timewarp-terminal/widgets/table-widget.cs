@@ -155,31 +155,20 @@ public sealed partial class Table
   /// Renders the table to an array of strings (one per line).
   /// </summary>
   /// <param name="terminalWidth">The width to fit, including shrink, drop, and grow.</param>
-  /// <returns>The rendered table lines. Empty when the table has no columns or the width cannot fit the chrome.</returns>
+  /// <returns>The rendered table lines. Empty when the table has no visible columns or the width cannot fit the chrome.</returns>
   /// <remarks>
   /// This fits the explicit width. It does not consult whether output is redirected.
   /// Use <see cref="RenderNatural"/> for content width with no window to fill.
   /// </remarks>
   public string[] Render(int terminalWidth = 80)
   {
-    if (ColumnsList.Count == 0)
-    {
-      return [];
-    }
-
-    (int[] columnWidths, bool anyVisible) = CalculateColumnWidths(terminalWidth);
-    if (!anyVisible)
-    {
-      return [];
-    }
-
-    return RenderMeasured(columnWidths);
+    return RenderMeasured(CalculateColumnWidths(terminalWidth));
   }
 
   /// <summary>
   /// Renders the table at its natural width.
   /// </summary>
-  /// <returns>The rendered table lines. Empty when the table has no columns.</returns>
+  /// <returns>The rendered table lines. Empty when the table has no visible columns.</returns>
   /// <remarks>
   /// Each column is its content width, capped by <see cref="TableColumn.MaxWidth"/>.
   /// Content wider than that cap wraps when <see cref="TableColumn.WordWrap"/> is set and is
@@ -190,22 +179,22 @@ public sealed partial class Table
   /// </remarks>
   public string[] RenderNatural()
   {
-    if (ColumnsList.Count == 0)
+    return RenderMeasured(SelectVisibleColumns());
+  }
+
+  private string[] RenderMeasured(List<VisibleColumn> visible)
+  {
+    if (visible.Count == 0)
     {
       return [];
     }
 
-    return RenderMeasured(MeasureNaturalWidths());
-  }
-
-  private string[] RenderMeasured(int[] columnWidths)
-  {
     if (Border == BorderStyle.None)
     {
-      return RenderWithoutBorder(columnWidths);
+      return RenderWithoutBorder(visible);
     }
 
-    return RenderWithBorder(columnWidths);
+    return RenderWithBorder(visible);
   }
 
 }

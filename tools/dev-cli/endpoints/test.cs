@@ -7,7 +7,7 @@
 // not VSTest or MTP projects, so `dotnet test` on the solution finds nothing.
 // --coverage restores the local dotnet-coverage tool (.config/dotnet-tools.json)
 // and wraps a single inner `dev test` run so one profiler session collects
-// Cobertura across all runfile child processes into
+// Cobertura from the combined Jaribu runner into
 // artifacts/coverage/coverage.cobertura.xml (filtered by tests/coverage.runsettings).
 #endregion
 
@@ -45,7 +45,7 @@ public sealed class TestCommand : ICommand<Unit>
       }
       else
       {
-        await RunRunfilesAsync(repoRoot, cancellationToken);
+        await RunTestsAsync(repoRoot, cancellationToken);
       }
 
       return Unit.Value;
@@ -124,43 +124,18 @@ public sealed class TestCommand : ICommand<Unit>
       return ["dotnet", "run", "--file", Path.Combine(repoRoot, "tools", "dev-cli", "dev.cs"), "--", "test"];
     }
 
-    private async Task RunRunfilesAsync(string repoRoot, CancellationToken cancellationToken)
+    private static async Task RunTestsAsync(string repoRoot, CancellationToken cancellationToken)
     {
-      string testsDir = Path.Combine(repoRoot, "tests");
-      string[] testFiles = Directory.GetFiles(testsDir, "*.cs", SearchOption.TopDirectoryOnly);
-      Array.Sort(testFiles, StringComparer.Ordinal);
-
-      Terminal.WriteLine($"Running {testFiles.Length} test file(s)...");
-
-      List<string> failed = [];
-      foreach (string testFile in testFiles)
+      string runner = Path.Combine(repoRoot, "tests", "runner", "run-tests.cs");
+      int exitCode = await DotNet.Run()
+        .WithFile(runner)
+        .WithWorkingDirectory(repoRoot)
+        .WithNoValidation()
+        .RunAsync(cancellationToken);
+      if (exitCode != 0)
       {
-        cancellationToken.ThrowIfCancellationRequested();
-        string fileName = Path.GetFileName(testFile);
-        Terminal.WriteLine($"  Running {fileName}...");
-        int exitCode = await DotNet.Run()
-          .WithFile(testFile)
-          .WithWorkingDirectory(repoRoot)
-          .WithNoValidation()
-          .RunAsync(cancellationToken);
-        if (exitCode != 0)
-        {
-          failed.Add(fileName);
-        }
+        throw new InvalidOperationException($"Jaribu test runner failed (exit {exitCode}).");
       }
-
-      if (failed.Count > 0)
-      {
-        Terminal.WriteLine($"\n✗ {failed.Count} of {testFiles.Length} test file(s) failed:");
-        foreach (string fileName in failed)
-        {
-          Terminal.WriteLine($"    {fileName}");
-        }
-
-        throw new InvalidOperationException("Tests failed!");
-      }
-
-      Terminal.WriteLine($"\n✓ All {testFiles.Length} test file(s) passed");
     }
   }
 }

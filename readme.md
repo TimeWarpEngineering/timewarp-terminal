@@ -6,7 +6,7 @@ TimeWarp.Terminal writes the text, widgets, and layouts a program prints. Plain 
 
 ## What you get
 
-- **Console-compatible `IConsole` and `ITerminal`.** The static `Terminal` class covers the usual `Console` calls. `TimeWarpTerminal` implements both interfaces.
+- **`IConsole` and `ITerminal`.** The static `Terminal` class covers the usual `Console` calls. `TimeWarpTerminal` implements both interfaces.
 - **Parallel-safe test capture.** Give each test its own `TestTerminal`. `Terminal.Use` stores that instance in an async-local scope, so parallel tests do not share or mutate the process-global terminal. One `TestTerminal` serves a single test flow. Its members are not thread-safe.
 - **Static widgets.** Panels, tables, and rules. OSC 8 hyperlinks. Unicode display width for emoji and wide characters. Widgets render once. They do not redraw in place.
 - **Flexbox layout.** Compose widgets into rows and columns. Layouts print once and scroll with the rest of the output.
@@ -32,7 +32,7 @@ dotnet add package TimeWarp.Terminal
 ```csharp
 using TimeWarp.Terminal;
 
-// Use the static Terminal class (Console-compatible API)
+// Use the static Terminal class
 Terminal.WriteLine("Hello, World!".Green());
 Terminal.WriteLine("Warning!".Yellow().Bold());
 
@@ -110,12 +110,12 @@ Code that calls the static `Terminal` class, instead of a passed-in instance, us
 
 ## Static Terminal API
 
-The `Terminal` static class provides a Console-compatible API for easy migration:
+The static `Terminal` class covers common `Console` operations. Use interpolated strings to format values before writing them.
 
 ```csharp
 using static TimeWarp.Terminal.Terminal;
 
-// Direct replacement for Console methods
+// Input and output
 WriteLine("Hello, World!");
 WriteErrorLine("Error occurred!");
 string? input = ReadLine();
@@ -322,8 +322,6 @@ terminal.WriteTable(table);
 **WordWrap / MaxLines:** `WordWrap = true` wraps data cells at word boundaries inside the column width instead of truncating. The row grows to its tallest cell, and shorter cells stay at the top. Headers stay on one line. `MaxLines` (null by default, at least 1) caps a cell's lines; the last kept line ends with a plain `…`. Explicit `\n` or `\r\n` in a cell always starts a new line, wrapped or not. Colors and hyperlinks close at each line end, so they never reach padding or borders. `ShowRowSeparators` draws a rule between rows, not between the lines of one row.
 
 **Width:** `WriteTable` fits `WindowWidth` when standard output is a terminal, so no line is wider than the window. When output is redirected, it renders at the natural width (`Table.RenderNatural()`): each column is its content width, capped by `MaxWidth`. Columns are not shrunk, truncated to a window, or removed by `DropPriority`, and `MinWidth` and `Grow` add no width. `Table.Render(int)` still fits the width the caller passes. Panels, rules, and layouts still render at `WindowWidth`.
-
-When output is a terminal but `WindowWidth` is less than 1 (a headless session with no `TERM` can report 0), `WriteTable` renders at the default 80 columns (`Table.Render()`) instead of rendering no lines.
 
 ```csharp
 .AddColumn(new TableColumn("Package") { Shrink = false })

@@ -1,20 +1,16 @@
 namespace TimeWarp.Terminal;
 
 #region Purpose
-// Static facade providing Console-compatible API while maintaining testability.
+// Static facade for testable terminal operations.
 // Routes all calls to configurable Instance property, enabling test doubles.
 #endregion
 
 #region Design
-// Static API mimics System.Console for easy migration from existing code.
+// The facade covers common System.Console operations. Callers format values with
+// interpolated strings before passing messages to the write methods.
 // Instance property allows swapping implementation for testing without DI container.
-// Dedicated format overloads for 1-3 args avoid array allocation (params variant for 4+).
-// Format overloads use FormatProvider ?? CurrentCulture (resolved per call), matching
-// System.Console's culture behavior while allowing an invariant override for determinism.
 // Boundary: production types do not name test types. Use accepts any ITerminal.
 // Each scope captures immutable references so a forked flow can pop independently.
-// FormatProvider is an async-local override while a Use scope is active, else
-// process-global, so parallel Use scopes that assign it do not race.
 // Color methods use AnsiColors to wrap messages with ANSI escape sequences, applied only
 // when Instance.SupportsColor is true (NO_COLOR / redirected output degrade to plain text).
 // A null message writes plain (no color prefix/reset), matching the non-colored overloads.
@@ -29,7 +25,7 @@ namespace TimeWarp.Terminal;
 #endregion
 
 /// <summary>
-/// Static facade providing a Console-compatible API for terminal operations.
+/// Provides static access to common terminal operations.
 /// Routes all calls to the configurable <see cref="Instance"/>.
 /// </summary>
 /// <remarks>
@@ -60,13 +56,6 @@ namespace TimeWarp.Terminal;
 public static partial class Terminal
 {
   private static readonly AsyncLocal<Scope?> ScopeAsyncLocal = new();
-  private static readonly AsyncLocal<FormatProviderBox?> FormatProviderAsyncLocal = new();
-  private static IFormatProvider? ProcessFormatProvider { get; set; }
-
-  private sealed class FormatProviderBox
-  {
-    public required IFormatProvider? FormatProvider { get; init; }
-  }
 
   /// <summary>
   /// Gets or sets the terminal instance used by all static methods.
@@ -86,43 +75,9 @@ public static partial class Terminal
   } = TimeWarpTerminal.Default;
 
   /// <summary>
-  /// Gets or sets the format provider used by the format overloads of
-  /// <see cref="Write(string, object?)"/>, <see cref="WriteLine(string, object?)"/>,
-  /// and <see cref="WriteErrorLine(string, object?)"/>.
-  /// </summary>
-  /// <value>
-  /// The provider to format with, or <c>null</c> to use <see cref="CultureInfo.CurrentCulture"/>
-  /// as resolved at the time of each call. Defaults to <c>null</c>, matching
-  /// <see cref="System.Console"/>'s current-culture formatting behavior.
-  /// </value>
-  /// <remarks>
-  /// Set to <see cref="CultureInfo.InvariantCulture"/> for deterministic output in tests or logs.
-  /// When a <see cref="Use"/> scope is active, the setter writes an async-local override so
-  /// parallel <c>Use</c> scopes do not race; otherwise the value is process-global. The getter
-  /// prefers the async-local override and falls back to the process-global value.
-  /// </remarks>
-  public static IFormatProvider? FormatProvider
-  {
-    get => FormatProviderAsyncLocal.Value is FormatProviderBox formatProviderBox
-      ? formatProviderBox.FormatProvider
-      : ProcessFormatProvider;
-    set
-    {
-      if (ScopeAsyncLocal.Value is not null)
-      {
-        FormatProviderAsyncLocal.Value = new FormatProviderBox { FormatProvider = value };
-      }
-      else
-      {
-        ProcessFormatProvider = value;
-      }
-    }
-  }
-
-  /// <summary>
   /// Routes static calls to <paramref name="terminal"/> in this async flow.
-  /// Dispose scopes in reverse order to restore the previous terminal and format
-  /// provider. The caller retains ownership of the terminal.
+  /// Dispose scopes in reverse order to restore the previous terminal.
+  /// The caller retains ownership of the terminal.
   /// </summary>
   /// <exception cref="ArgumentNullException">The terminal is null.</exception>
   public static IDisposable Use(ITerminal terminal)
@@ -135,8 +90,6 @@ public static partial class Terminal
 
   private sealed class Scope(ITerminal terminal, Scope? previousScope) : IDisposable
   {
-    private readonly FormatProviderBox? PreviousFormatProviderBox = FormatProviderAsyncLocal.Value;
-
     public ITerminal Terminal { get; } = terminal;
 
     public void Dispose()
@@ -144,12 +97,9 @@ public static partial class Terminal
       if (ScopeAsyncLocal.Value == this)
       {
         ScopeAsyncLocal.Value = previousScope;
-        FormatProviderAsyncLocal.Value = PreviousFormatProviderBox;
       }
     }
   }
-
-  private static IFormatProvider ActiveFormatProvider => FormatProvider ?? CultureInfo.CurrentCulture;
 
   // Output Methods
 

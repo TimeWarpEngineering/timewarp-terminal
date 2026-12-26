@@ -22,62 +22,62 @@ public sealed partial class Table
 
   private static int DefaultMinColumnWidth => AnsiStringUtils.TruncationMarkerWidth + MinimumKeptContentColumns;
 
-  private string[] RenderWithoutBorder(int[] columnWidths)
+  private string[] RenderWithoutBorder(List<VisibleColumn> visible)
   {
     List<string> lines = [];
 
     // Render header row if enabled
     if (ShowHeaders)
     {
-      lines.AddRange(RenderRow(HeaderCells(), columnWidths, vertical: null, isHeader: true));
+      lines.AddRange(RenderRow(HeaderCells(), visible, vertical: null, isHeader: true));
     }
 
     // Render data rows
     foreach (string[] row in RowsList)
     {
-      lines.AddRange(RenderRow(row, columnWidths, vertical: null, isHeader: false));
+      lines.AddRange(RenderRow(row, visible, vertical: null, isHeader: false));
     }
 
     return [.. lines];
   }
 
-  private string[] RenderWithBorder(int[] columnWidths)
+  private string[] RenderWithBorder(List<VisibleColumn> visible)
   {
     List<string> lines = [];
 
     BorderGlyphs borderGlyphs = BorderGlyphs.For(Border);
 
     // Top border
-    lines.Add(RenderHorizontalBorder(columnWidths, borderGlyphs.Horizontal, borderGlyphs.TopLeft, borderGlyphs.TopRight, borderGlyphs.TopT));
+    lines.Add(RenderHorizontalBorder(visible, borderGlyphs.Horizontal, borderGlyphs.TopLeft, borderGlyphs.TopRight, borderGlyphs.TopT));
 
     // Header row if enabled
     if (ShowHeaders)
     {
-      lines.AddRange(RenderRow(HeaderCells(), columnWidths, borderGlyphs.Vertical, isHeader: true));
+      lines.AddRange(RenderRow(HeaderCells(), visible, borderGlyphs.Vertical, isHeader: true));
 
       // Header separator
-      lines.Add(RenderHorizontalBorder(columnWidths, borderGlyphs.Horizontal, borderGlyphs.LeftT, borderGlyphs.RightT, borderGlyphs.Cross));
+      lines.Add(RenderHorizontalBorder(visible, borderGlyphs.Horizontal, borderGlyphs.LeftT, borderGlyphs.RightT, borderGlyphs.Cross));
     }
 
     // Data rows. A separator goes between logical rows, never between the lines of one row.
     for (int i = 0; i < RowsList.Count; i++)
     {
-      lines.AddRange(RenderRow(RowsList[i], columnWidths, borderGlyphs.Vertical, isHeader: false));
+      lines.AddRange(RenderRow(RowsList[i], visible, borderGlyphs.Vertical, isHeader: false));
 
       // Row separator (except after last row)
       if (ShowRowSeparators && i < RowsList.Count - 1)
       {
-        lines.Add(RenderHorizontalBorder(columnWidths, borderGlyphs.Horizontal, borderGlyphs.LeftT, borderGlyphs.RightT, borderGlyphs.Cross));
+        lines.Add(RenderHorizontalBorder(visible, borderGlyphs.Horizontal, borderGlyphs.LeftT, borderGlyphs.RightT, borderGlyphs.Cross));
       }
     }
 
     // Bottom border
-    lines.Add(RenderHorizontalBorder(columnWidths, borderGlyphs.Horizontal, borderGlyphs.BottomLeft, borderGlyphs.BottomRight, borderGlyphs.BottomT));
+    lines.Add(RenderHorizontalBorder(visible, borderGlyphs.Horizontal, borderGlyphs.BottomLeft, borderGlyphs.BottomRight, borderGlyphs.BottomT));
 
     return [.. lines];
   }
 
-  private string RenderHorizontalBorder(int[] columnWidths, char horizontal, char left, char right, char junction)
+  private string RenderHorizontalBorder(List<VisibleColumn> visible, char horizontal, char left, char right, char junction)
   {
     string colorStart = !string.IsNullOrEmpty(BorderColor) ? BorderColor : "";
     string colorEnd = !string.IsNullOrEmpty(BorderColor) ? AnsiColors.Reset : "";
@@ -86,29 +86,14 @@ public sealed partial class Table
     _ = stringBuilder.Append(colorStart);
     _ = stringBuilder.Append(left);
 
-    for (int i = 0; i < columnWidths.Length; i++)
+    for (int i = 0; i < visible.Count; i++)
     {
-      if (columnWidths[i] == 0)
-      {
-        continue;
-      }
-
       // Each cell has padding (1 space on each side) plus content width
-      _ = stringBuilder.Append(horizontal, columnWidths[i] + 2);
+      _ = stringBuilder.Append(horizontal, visible[i].Width + 2);
 
-      if (i < columnWidths.Length - 1)
+      if (i < visible.Count - 1)
       {
-        // Only add junction if the next non-zero column exists
-        bool hasNextNonZero = false;
-        for (int j = i + 1; j < columnWidths.Length; j++)
-        {
-          if (columnWidths[j] > 0) { hasNextNonZero = true; break; }
-        }
-
-        if (hasNextNonZero)
-        {
-          _ = stringBuilder.Append(junction);
-        }
+        _ = stringBuilder.Append(junction);
       }
     }
 
@@ -125,20 +110,15 @@ public sealed partial class Table
 
   // One logical row: every visible cell formatted to its lines, then rowHeight physical lines,
   // top-aligned. vertical is the border character, or null for a borderless table.
-  private List<string> RenderRow(string[] cells, int[] columnWidths, char? vertical, bool isHeader)
+  private List<string> RenderRow(string[] cells, List<VisibleColumn> visible, char? vertical, bool isHeader)
   {
-    List<string>[] cellLines = new List<string>[columnWidths.Length];
+    List<string>[] cellLines = new List<string>[visible.Count];
     int rowHeight = 1;
-    for (int i = 0; i < columnWidths.Length; i++)
+    for (int i = 0; i < visible.Count; i++)
     {
-      if (columnWidths[i] == 0)
-      {
-        cellLines[i] = [];
-        continue;
-      }
-
-      string cellValue = i < cells.Length ? cells[i] ?? "" : "";
-      cellLines[i] = FormatCell(cellValue, ColumnsList[i], columnWidths[i], isHeader);
+      int index = visible[i].Index;
+      string cellValue = index < cells.Length ? cells[index] ?? "" : "";
+      cellLines[i] = FormatCell(cellValue, ColumnsList[index], visible[i].Width, isHeader);
       rowHeight = Math.Max(rowHeight, cellLines[i].Count);
     }
 
@@ -146,14 +126,14 @@ public sealed partial class Table
     for (int lineIndex = 0; lineIndex < rowHeight; lineIndex++)
     {
       lines.Add(vertical is char border
-        ? ComposeBorderedLine(cellLines, columnWidths, lineIndex, border)
-        : ComposeBorderlessLine(cellLines, columnWidths, lineIndex));
+        ? ComposeBorderedLine(cellLines, visible, lineIndex, border)
+        : ComposeBorderlessLine(cellLines, visible, lineIndex));
     }
 
     return lines;
   }
 
-  private string ComposeBorderedLine(List<string>[] cellLines, int[] columnWidths, int lineIndex, char vertical)
+  private string ComposeBorderedLine(List<string>[] cellLines, List<VisibleColumn> visible, int lineIndex, char vertical)
   {
     string colorStart = !string.IsNullOrEmpty(BorderColor) ? BorderColor : "";
     string colorEnd = !string.IsNullOrEmpty(BorderColor) ? AnsiColors.Reset : "";
@@ -163,15 +143,10 @@ public sealed partial class Table
     _ = stringBuilder.Append(vertical);
     _ = stringBuilder.Append(colorEnd);
 
-    for (int i = 0; i < columnWidths.Length; i++)
+    for (int i = 0; i < visible.Count; i++)
     {
-      if (columnWidths[i] == 0)
-      {
-        continue;
-      }
-
       _ = stringBuilder.Append(' '); // Left padding
-      _ = stringBuilder.Append(CellLine(cellLines[i], columnWidths[i], ColumnsList[i].Alignment, lineIndex));
+      _ = stringBuilder.Append(CellLine(cellLines[i], visible[i].Width, ColumnsList[visible[i].Index].Alignment, lineIndex));
       _ = stringBuilder.Append(' '); // Right padding
       _ = stringBuilder.Append(colorStart);
       _ = stringBuilder.Append(vertical);
@@ -181,25 +156,18 @@ public sealed partial class Table
     return stringBuilder.ToString();
   }
 
-  private string ComposeBorderlessLine(List<string>[] cellLines, int[] columnWidths, int lineIndex)
+  private string ComposeBorderlessLine(List<string>[] cellLines, List<VisibleColumn> visible, int lineIndex)
   {
     StringBuilder stringBuilder = new();
 
-    bool wroteCell = false;
-    for (int i = 0; i < columnWidths.Length; i++)
+    for (int i = 0; i < visible.Count; i++)
     {
-      if (columnWidths[i] == 0)
-      {
-        continue;
-      }
-
-      if (wroteCell)
+      if (i > 0)
       {
         _ = stringBuilder.Append("  "); // Column separator for borderless tables
       }
 
-      _ = stringBuilder.Append(CellLine(cellLines[i], columnWidths[i], ColumnsList[i].Alignment, lineIndex));
-      wroteCell = true;
+      _ = stringBuilder.Append(CellLine(cellLines[i], visible[i].Width, ColumnsList[visible[i].Index].Alignment, lineIndex));
     }
 
     return stringBuilder.ToString();

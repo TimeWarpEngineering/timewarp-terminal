@@ -20,6 +20,26 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalWindowBufferGeometry
     [ModuleInitializer]
     internal static void Register() => RegisterTests<TerminalWindowBufferGeometryTests>();
 
+    [UnsafeAccessor(UnsafeAccessorKind.StaticMethod, Name = "OrDefault")]
+    private static extern int OrDefault(TimeWarpTerminal timeWarpTerminal, int size, int fallback);
+
+    public static async Task Should_replace_only_nonpositive_window_dimensions()
+    {
+      TimeWarpTerminal timeWarpTerminal = TimeWarpTerminal.Default;
+      foreach (int fallback in new[] { 80, 24 })
+      {
+        OrDefault(timeWarpTerminal, -1, fallback).ShouldBe(fallback);
+        OrDefault(timeWarpTerminal, 0, fallback).ShouldBe(fallback);
+        OrDefault(timeWarpTerminal, 1, fallback).ShouldBe(1);
+        OrDefault(timeWarpTerminal, 120, fallback).ShouldBe(120);
+      }
+
+      timeWarpTerminal.WindowWidth.ShouldBeGreaterThan(0);
+      timeWarpTerminal.WindowHeight.ShouldBeGreaterThan(0);
+
+      await Task.CompletedTask;
+    }
+
     // ========== WindowHeight Tests ==========
 
     public static async Task Should_get_and_set_window_height()

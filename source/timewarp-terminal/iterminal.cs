@@ -147,8 +147,9 @@ public interface ITerminal : IConsole
   /// </summary>
   /// <value>The width of the terminal window measured in columns.</value>
   /// <remarks>
-  /// When the console is redirected or unavailable, the default implementation returns 80
-  /// instead of throwing.
+  /// The default implementation returns 80 if the console reports a nonpositive width
+  /// or throws an I/O exception. With output redirected, the console can still report
+  /// the width of a terminal connected to standard input.
   /// </remarks>
   int WindowWidth { get; }
 
@@ -157,8 +158,9 @@ public interface ITerminal : IConsole
   /// </summary>
   /// <value>The height of the terminal window measured in rows.</value>
   /// <remarks>
-  /// When the console is redirected or unavailable, the default implementation returns 24
-  /// instead of throwing.
+  /// The default implementation returns 24 if the console reports a nonpositive height
+  /// or throws an I/O exception. With output redirected, the console can still report
+  /// the height of a terminal connected to standard input.
   /// </remarks>
   int WindowHeight { get; }
 
@@ -167,8 +169,8 @@ public interface ITerminal : IConsole
   /// </summary>
   /// <value>The width of the buffer area measured in columns.</value>
   /// <remarks>
-  /// On modern terminals the buffer width equals the window width. When the console is
-  /// redirected or unavailable, the default implementation returns 80 instead of throwing.
+  /// On Unix the console reports the window width as the buffer width.
+  /// The default implementation returns 80 if the read throws an I/O exception.
   /// </remarks>
   int BufferWidth { get; }
 
@@ -177,8 +179,8 @@ public interface ITerminal : IConsole
   /// </summary>
   /// <value>The height of the buffer area measured in rows.</value>
   /// <remarks>
-  /// When the console is redirected or unavailable, the default implementation returns 300
-  /// instead of throwing.
+  /// On Unix the console reports the window height as the buffer height.
+  /// The default implementation returns 300 if the read throws an I/O exception.
   /// </remarks>
   int BufferHeight { get; }
 
