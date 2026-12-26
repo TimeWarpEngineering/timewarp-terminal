@@ -309,8 +309,7 @@ terminal.WriteTable(t => t
     .AddColumn(new TableColumn("Path") { TruncateMode = TruncateMode.Start })
     .AddRow("GuardClauses", "12M", "/home/user/packages/guard")
     .Border(BorderStyle.Rounded)
-    .BorderColor(AnsiColors.Cyan)
-    .Expand());  // on a terminal, fit the window; redirected output keeps natural width
+    .BorderColor(AnsiColors.Cyan));  // on a terminal, fit the window; redirected output keeps natural width
 
 terminal.WriteTable(table);
 ```
@@ -327,7 +326,7 @@ terminal.WriteTable(table);
 
 **WordWrap / MaxLines:** `WordWrap = true` wraps data cells at word boundaries inside the column width instead of truncating. The row grows to its tallest cell, and shorter cells stay at the top. Headers stay on one line. `MaxLines` (null by default, at least 1) caps a cell's lines; the last kept line ends with a plain `…`. Explicit `\n` or `\r\n` in a cell always starts a new line, wrapped or not. Colors and hyperlinks close at each line end, so they never reach padding or borders. `ShowRowSeparators` draws a rule between rows, not between the lines of one row.
 
-**Width:** `WriteTable` fits `WindowWidth` when standard output is a terminal, so no line is wider than the window. When output is redirected, it renders at the natural width (`Table.RenderNatural()`): each column is its content width, capped by `MaxWidth`. Columns are not shrunk, truncated to a window, or removed by `DropPriority`, and `MinWidth`, `Grow`, and `Expand` add no width. `Table.Render(int)` still fits the width the caller passes. Panels, rules, and layouts still render at `WindowWidth`.
+**Width:** `WriteTable` fits `WindowWidth` when standard output is a terminal, so no line is wider than the window. When output is redirected, it renders at the natural width (`Table.RenderNatural()`): each column is its content width, capped by `MaxWidth`. Columns are not shrunk, truncated to a window, or removed by `DropPriority`, and `MinWidth` and `Grow` add no width. `Table.Render(int)` still fits the width the caller passes. Panels, rules, and layouts still render at `WindowWidth`.
 
 When output is a terminal but `WindowWidth` is less than 1 (a headless session with no `TERM` can report 0), `WriteTable` renders at the default 80 columns (`Table.Render()`) instead of rendering no lines.
 

@@ -30,14 +30,14 @@ public enum LineStyle
 /// <summary>
 /// Provides box-drawing characters for each <see cref="LineStyle"/>.
 /// </summary>
-public static class LineChars
+internal static class LineChars
 {
   /// <summary>
   /// Gets the horizontal line character for the specified style.
   /// </summary>
-  /// <param name="style">The line style.</param>
+  /// <param name="lineStyle">The line style.</param>
   /// <returns>The Unicode box-drawing character for horizontal lines.</returns>
-  public static char GetHorizontal([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] LineStyle style) => style switch
+  internal static char GetHorizontal(LineStyle lineStyle) => lineStyle switch
   {
     LineStyle.Thin => '─',     // U+2500
     LineStyle.Doubled => '═',  // U+2550

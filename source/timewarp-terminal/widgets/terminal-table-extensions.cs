@@ -10,7 +10,7 @@ namespace TimeWarp.Terminal;
 // WriteTable fits WindowWidth when output is a terminal, so a line is never wider than
 // the window. Redirected output has no window: RenderNatural keeps every column at its
 // content width. The 80-column WindowWidth fallback is not a width for that case.
-// Passing int.MaxValue through Render would let Grow and Expand stretch without a window.
+// Passing int.MaxValue through Render would let Grow stretch without a window.
 // A headless terminal with no TERM can report WindowWidth 0 without throwing. Render(0)
 // returns no lines and hides the table, so a width below 1 falls back to Render()'s default.
 #endregion
@@ -25,7 +25,7 @@ namespace TimeWarp.Terminal;
 /// width (<see cref="Table.RenderNatural"/>): each column at its content width, capped by
 /// <see cref="TableColumn.MaxWidth"/>, with no shrink, no window truncation, no
 /// <see cref="TableColumn.DropPriority"/> removal, and no extra width from
-/// <see cref="TableColumn.Grow"/> or <see cref="Table.Expand"/>.
+/// <see cref="TableColumn.Grow"/>.
 /// When output is a terminal but <see cref="ITerminal.WindowWidth"/> is less than 1 (a headless
 /// session with no <c>TERM</c>), it renders at the default width of <see cref="Table.Render(int)"/>
 /// (80 columns) instead of rendering no lines.

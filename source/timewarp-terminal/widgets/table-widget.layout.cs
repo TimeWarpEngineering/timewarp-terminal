@@ -56,44 +56,34 @@ public sealed partial class Table
   {
     List<string> lines = [];
 
-    char horizontal = BoxChars.GetHorizontal(Border);
-    char vertical = BoxChars.GetVertical(Border);
-    char topLeft = BoxChars.GetTopLeft(Border);
-    char topRight = BoxChars.GetTopRight(Border);
-    char bottomLeft = BoxChars.GetBottomLeft(Border);
-    char bottomRight = BoxChars.GetBottomRight(Border);
-    char topT = BoxChars.GetTopT(Border);
-    char bottomT = BoxChars.GetBottomT(Border);
-    char leftT = BoxChars.GetLeftT(Border);
-    char rightT = BoxChars.GetRightT(Border);
-    char cross = BoxChars.GetCross(Border);
+    BorderGlyphs borderGlyphs = BorderGlyphs.For(Border);
 
     // Top border
-    lines.Add(RenderHorizontalBorder(columnWidths, horizontal, topLeft, topRight, topT));
+    lines.Add(RenderHorizontalBorder(columnWidths, borderGlyphs.Horizontal, borderGlyphs.TopLeft, borderGlyphs.TopRight, borderGlyphs.TopT));
 
     // Header row if enabled
     if (ShowHeaders)
     {
-      lines.AddRange(RenderRow(HeaderCells(), columnWidths, vertical, isHeader: true));
+      lines.AddRange(RenderRow(HeaderCells(), columnWidths, borderGlyphs.Vertical, isHeader: true));
 
       // Header separator
-      lines.Add(RenderHorizontalBorder(columnWidths, horizontal, leftT, rightT, cross));
+      lines.Add(RenderHorizontalBorder(columnWidths, borderGlyphs.Horizontal, borderGlyphs.LeftT, borderGlyphs.RightT, borderGlyphs.Cross));
     }
 
     // Data rows. A separator goes between logical rows, never between the lines of one row.
     for (int i = 0; i < RowsList.Count; i++)
     {
-      lines.AddRange(RenderRow(RowsList[i], columnWidths, vertical, isHeader: false));
+      lines.AddRange(RenderRow(RowsList[i], columnWidths, borderGlyphs.Vertical, isHeader: false));
 
       // Row separator (except after last row)
       if (ShowRowSeparators && i < RowsList.Count - 1)
       {
-        lines.Add(RenderHorizontalBorder(columnWidths, horizontal, leftT, rightT, cross));
+        lines.Add(RenderHorizontalBorder(columnWidths, borderGlyphs.Horizontal, borderGlyphs.LeftT, borderGlyphs.RightT, borderGlyphs.Cross));
       }
     }
 
     // Bottom border
-    lines.Add(RenderHorizontalBorder(columnWidths, horizontal, bottomLeft, bottomRight, bottomT));
+    lines.Add(RenderHorizontalBorder(columnWidths, borderGlyphs.Horizontal, borderGlyphs.BottomLeft, borderGlyphs.BottomRight, borderGlyphs.BottomT));
 
     return [.. lines];
   }
@@ -239,15 +229,7 @@ public sealed partial class Table
   {
     if (isHeader)
     {
-      string header = cellValue;
-
-      // Apply header color if the column has one
-      if (!string.IsNullOrEmpty(tableColumn.HeaderColor))
-      {
-        header = tableColumn.HeaderColor + header + AnsiColors.Reset;
-      }
-
-      return [FitLine(header, width, tableColumn.TruncateMode)];
+      return [FitLine(cellValue, width, tableColumn.TruncateMode)];
     }
 
     // MaxLines inserts a space only between explicit lines. A wrapped piece keeps its separator

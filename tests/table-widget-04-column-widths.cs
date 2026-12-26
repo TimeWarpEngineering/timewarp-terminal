@@ -4,30 +4,29 @@
 #region Design
 // Member documentation stays attached to its member inside this region.
 #region Purpose
-// Test Table widget expand functionality
+// Test Table widget column widths
 #endregion
 
 #if !JARIBU_MULTI
 return await RunAllTests();
 #endif
 
-namespace TimeWarp.Terminal.Tests.Core.TableWidgetExpand
+namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnWidths
 {
 
   [TestTag("Widgets")]
-  public class TableWidgetExpandTests
+  public class TableWidgetColumnWidthsTests
   {
     [ModuleInitializer]
-    internal static void Register() => RegisterTests<TableWidgetExpandTests>();
+    internal static void Register() => RegisterTests<TableWidgetColumnWidthsTests>();
 
-    public static async Task Should_expand_table_to_terminal_width()
+    public static async Task Should_grow_table_to_terminal_width()
     {
       // Arrange
       Table table = new TableBuilder()
         .AddColumn("Name")
-        .AddColumn("Value")
+        .AddColumn(new TableColumn("Value") { Grow = true })
         .AddRow("A", "1")
-        .Expand()
         .Build();
 
       // Act
@@ -41,7 +40,7 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetExpand
       await Task.CompletedTask;
     }
 
-    public static async Task Should_not_expand_when_expand_is_not_set()
+    public static async Task Should_size_fixed_columns_to_content()
     {
       // Arrange
       Table table = new TableBuilder()
@@ -65,10 +64,9 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetExpand
     {
       // Arrange
       Table table = new TableBuilder()
-        .AddColumn("A") // natural width: 1
-        .AddColumn("B") // natural width: 1
+        .AddColumn(new TableColumn("A") { Grow = true }) // natural width: 1
+        .AddColumn(new TableColumn("B") { Grow = true }) // natural width: 1
         .AddRow("1", "2")
-        .Expand()
         .Build();
 
       // Act - render to 50 chars
@@ -83,17 +81,14 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetExpand
       await Task.CompletedTask;
     }
 
-    public static async Task Should_not_expand_columns_beyond_max_width()
+    public static async Task Should_not_grow_columns_beyond_max_width()
     {
-      // Regression: Expand distributed extra width to every column, pushing
-      // MaxWidth-capped columns past their cap.
       // Arrange
-      TableColumn tableColumn = new("A") { MaxWidth = 5 };
+      TableColumn tableColumn = new("A") { Grow = true, MaxWidth = 5 };
       Table table = new TableBuilder()
         .AddColumn(tableColumn)
-        .AddColumn("B")
+        .AddColumn(new TableColumn("B") { Grow = true })
         .AddRow("abc", "1")
-        .Expand()
         .Build();
 
       // Act
@@ -110,16 +105,15 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetExpand
       await Task.CompletedTask;
     }
 
-    public static async Task Should_stop_expanding_when_all_columns_are_capped()
+    public static async Task Should_stop_growing_when_all_columns_are_capped()
     {
       // Arrange - every column has a MaxWidth, so expansion must stop at the caps
-      TableColumn col1TableColumn = new("A") { MaxWidth = 5 };
-      TableColumn col2TableColumn = new("B") { MaxWidth = 5 };
+      TableColumn col1TableColumn = new("A") { Grow = true, MaxWidth = 5 };
+      TableColumn col2TableColumn = new("B") { Grow = true, MaxWidth = 5 };
       Table table = new TableBuilder()
         .AddColumn(col1TableColumn)
         .AddColumn(col2TableColumn)
         .AddRow("abc", "1")
-        .Expand()
         .Build();
 
       // Act
@@ -132,14 +126,13 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetExpand
       await Task.CompletedTask;
     }
 
-    public static async Task Should_not_expand_borderless_table()
+    public static async Task Should_size_borderless_fixed_columns_to_content()
     {
       // Arrange
       Table table = new TableBuilder()
         .AddColumn("Name")
         .AddColumn("Value")
         .AddRow("A", "1")
-        .Expand()
         .Border(BorderStyle.None)
         .Build();
 
@@ -147,22 +140,21 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetExpand
       string[] lines = table.Render(80);
 
       // Assert
-      // Borderless tables don't expand because there's no visual border to fill
+      // Fixed columns keep their content width without a border.
       int lineWidth = TimeWarp.Terminal.AnsiStringUtils.GetVisibleLength(lines[0]);
       lineWidth.ShouldBeLessThan(80);
 
       await Task.CompletedTask;
     }
 
-    public static async Task Should_give_extra_expand_cells_to_the_left_columns()
+    public static async Task Should_give_extra_grow_cells_to_the_left_columns()
     {
       // Width 23, three one-cell columns. Overhead is 10, surplus is 10: 5, 4, 4.
       Table table = new TableBuilder()
-        .AddColumn("A")
-        .AddColumn("B")
-        .AddColumn("C")
+        .AddColumn(new TableColumn("A") { Grow = true })
+        .AddColumn(new TableColumn("B") { Grow = true })
+        .AddColumn(new TableColumn("C") { Grow = true })
         .AddRow("1", "2", "3")
-        .Expand()
         .Build();
 
       string[] lines = table.Render(23);
@@ -199,5 +191,5 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetExpand
     }
   }
 
-} // namespace TimeWarp.Terminal.Tests.Core.TableWidgetExpand
+} // namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnWidths
 #endregion

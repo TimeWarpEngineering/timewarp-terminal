@@ -204,24 +204,12 @@ public sealed partial class Table
     int?[] maximum = new int?[slotCount];
     float[] grow = new float[slotCount];
     float[] shrink = new float[slotCount];
-    bool anyGrowColumn = false;
-    for (int slot = 0; slot < slotCount; slot++)
-    {
-      if (ColumnsList[visible[slot]].Grow)
-      {
-        anyGrowColumn = true;
-        break;
-      }
-    }
-
-    bool expand = columnWidthPass == ColumnWidthPass.Fit && Expand && !anyGrowColumn && Border != BorderStyle.None;
     for (int slot = 0; slot < slotCount; slot++)
     {
       TableColumn tableColumn = ColumnsList[visible[slot]];
       int natural = naturalWidths[visible[slot]];
       maximum[slot] = tableColumn.MaxWidth is int maxWidth && maxWidth >= 0 ? maxWidth : null;
-      bool expands = expand && (maximum[slot] is not int cap || natural < cap);
-      AssignSlot(tableColumn, natural, expands, columnWidthPass, slot, basis, minimum, grow, shrink);
+      AssignSlot(tableColumn, natural, columnWidthPass, slot, basis, minimum, grow, shrink);
     }
 
     Config config = new() { PointScaleFactor = 1.0f };
@@ -261,7 +249,6 @@ public sealed partial class Table
   private static void AssignSlot(
     TableColumn tableColumn,
     int natural,
-    bool expands,
     ColumnWidthPass columnWidthPass,
     int slot,
     int[] basis,
@@ -325,7 +312,7 @@ public sealed partial class Table
 
     basis[slot] = natural;
     minimum[slot] = tableColumn.Shrink ? ShrinkFloor(tableColumn, natural) : natural;
-    grow[slot] = expands ? 1f : 0f;
+    grow[slot] = 0f;
     shrink[slot] = tableColumn.Shrink ? 1f : 0f;
   }
 

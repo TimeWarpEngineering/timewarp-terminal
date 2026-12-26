@@ -111,15 +111,14 @@ timeWarpTerminal
   .WriteLine();
 
 timeWarpTerminal
-  .WriteLine("8. Expanded Table (fills terminal width)")
+  .WriteLine("8. Growing Column (fills terminal width)")
   .WriteLine("-----------------------------------------")
   .WriteTable(tableBuilder => tableBuilder
     .AddColumn("Name")
-    .AddColumn("Description")
+    .AddColumn(new TableColumn("Description") { Grow = true })
     .AddRow("table", "Renders columnar data")
     .AddRow("panel", "Renders bordered boxes")
     .AddRow("rule", "Renders horizontal dividers")
-    .Expand()
     .Border(BorderStyle.Rounded))
   .WriteLine();
 
