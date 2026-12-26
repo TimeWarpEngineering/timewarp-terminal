@@ -14,10 +14,18 @@ Checked task 065's core I/O findings against the claimed tree for task 073.
 
 The obsolete Dispose comment was already absent. Removed the redundant cursor reads and unreachable ReadKey fallback. The cancellation helper now uses UnsafeAccessor for the internal constructor identified in RR-core-io-14. It still depends on that runtime signature.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T21:53:05Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session c38702f5-744c-417d-9c19-cab4936c2af3, max-turns 120, artifacts verdict.json — 2026-12-26T21:55:12Z
 
 ## Results
 
 TestTerminal.ReadLine now consumes queued keys through Enter and completes a partial line from the input reader. Both colors start and reset to -1, matching the documented Unix unknown state. The cleanup removes redundant reads, an unreachable fallback and reflection from cancellation simulation.
+
+### Review disposition
+
+- Round 1, effort 2, roster `general`, reviewed at e74a507. Outcome: `accepted-exceptions`. 0 open, 0 fixed, 2 nits `wontfix`.
+- M1 (nit, `wontfix`, constructed trigger): `ReadLine` appends the character of every queued key. The .NET 11 Unix reader deletes on Backspace, skips keys with no character such as arrows, and ends input on Ctrl+D. No org test queues those keys and then calls `ReadLine`.
+- M2 (nit, `wontfix`): the readme example and the `QueueKey` summary mention only `ReadKey` for queued keys. The text is incomplete, not wrong.
+- The review framework and round 1 record are under `review/`.
 
 ### How to validate
 
@@ -29,3 +37,7 @@ TestTerminal.ReadLine now consumes queued keys through Enter and completes a par
 - `dotnet run --file tests/terminal-static-08-color.cs` passed 13 tests.
 - `dotnet run --file tests/cancel-key-press-02-terminal.cs` passed 4 tests.
 - `ganda repo audit --fix` passed 46 checks with zero failures and two warnings. Output flagged an unmatched written path and noted the separate live task 072.
+
+## Review
+
+- Round 1: Done
