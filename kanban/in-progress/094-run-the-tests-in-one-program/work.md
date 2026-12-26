@@ -2,6 +2,8 @@
 
 2026-12-27, task 094 implementer.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T20:40:13Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session c402e675-69e3-4c0d-be8b-5e6ba5097142, max-turns 80, artifacts verdict.json — 2026-12-26T20:43:55Z
+- Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T20:48:50Z
 
 ## Goal (implementer restatement)
 
@@ -14,18 +16,31 @@
 - Check that each place still looks as described before changing it. The review read snapshot eb0ee81da.
 - Change only what this card names. Stop before a release.
 
+## Review
+
+- Round 1: Blocked — open M1, M2
+
 ## Notes
 
 The endpoint still enumerated and launched 55 top-level files individually. All had the standalone guard. The first combined compile exposed a duplicate color class and an ANSI utility namespace that hid the production type. Renaming those test identifiers preserved the assertions. The test style settings keep both existing severities and enforce the syntax required by the standalone entry points.
 
+Round 1 fix pass (M1 and M2). The runner now takes the project, assembly name and Amuru package directives from the included tests. On origin/master at 472e672 those tests reference the main project after PR #93 removed the layout project. The walk leaves integration to the host. Validation below used the task branch and its installed dev CLI.
+
 ## Results
 
-The test command now launches one Jaribu program for all 55 files, including runs under the existing coverage wrapper. The first successful combined run took 93.792 seconds locally and passed 514 tests across all 56 registered suites. This timing includes compilation. It does not isolate process startup or establish a CI speedup.
+The test command now launches one Jaribu program for all 55 files, including runs under the existing coverage wrapper. The included tests declare their dependencies so project moves need no runner edit. The first successful combined run took 93.792 seconds locally and passed 514 tests across all 56 registered suites. This timing includes compilation. It does not isolate process startup or establish a CI speedup.
 
 ### How to validate
 
 - Smoke with `dotnet run --file tests/runner/run-tests.cs`. Expect all registered suites and a nonzero exit on any failure. The timed run passed 514/514. This entry point has no standalone guard of its own. CI exercises it through the coverage path.
-- `./bin/dev build` passed with zero warnings and zero errors.
+- `./bin/dev build` passed again after M1 with zero warnings and zero errors.
 - `dotnet run --file tests/ansi-string-utils-01-basic.cs` passed 23/23.
 - `dotnet run --file tests/terminal-static-08-color.cs` passed 13/13.
+- Smoke with `./bin/dev test --coverage` (M1 and M2). Expect one combined summary and a Cobertura report. All 514 tests passed in 104.870 seconds wall time. Parsing `artifacts/coverage/coverage.cobertura.xml` confirmed the `TimeWarp.Terminal` package.
+- `dotnet run --file tests/terminal-static-02-properties.cs` passed 8/8.
+- `dotnet run --file tests/continuous-integration-build-01-gate.cs` passed 5/5.
 - `ganda repo audit --fix` passed 47 checks with no failures and one advisory for the existing unmatched `[_Imports.cs]` pattern in the root `.editorconfig`.
+
+### Review
+
+- Round 1, effort 1, roster `general`, reviewed at c487333. Open: 1 bug (M1), 1 suggestion (M2). No disposition yet; a fix pass is needed. Details are in `review/round-1/`.
