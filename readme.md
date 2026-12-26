@@ -1,6 +1,6 @@
 # TimeWarp.Terminal
 
-A framework-agnostic, testable console and output layer for any .NET CLI or console app. Version 2.0.0-beta.1 targets `net11.0`. The last release that targets `net10.0` is 1.0.2.
+A framework-agnostic, testable console and output layer for any .NET CLI or console app. 2.x targets `net11.0`. The last release that targets `net10.0` is 1.0.2.
 
 TimeWarp.Terminal writes the text, widgets, and layouts a program prints. Plain `Main` passes `IConsole` or `ITerminal` in. System.CommandLine, Spectre.Console.Cli, Cocona, Nuru, and any other host can pass the same interfaces. The library does not require a CLI framework. It does not run an event loop, and it does not depend on a reactive framework. Tests capture output with `TestTerminal` and `Terminal.Use`. Both packages are marked `IsAotCompatible` and run the trim and AOT analyzers.
 
@@ -10,7 +10,6 @@ TimeWarp.Terminal writes the text, widgets, and layouts a program prints. Plain 
 - **Parallel-safe test capture.** Give each test its own `TestTerminal`. `Terminal.Use` stores that instance in an async-local scope, so parallel tests do not share or mutate the process-global terminal. One `TestTerminal` serves a single test flow. Its members are not thread-safe.
 - **Static widgets.** Panels, tables, and rules. OSC 8 hyperlinks. Unicode display width for emoji and wide characters. Widgets render once. They do not redraw in place.
 - **Optional flexbox layout.** [`TimeWarp.Terminal.Layout`](https://www.nuget.org/packages/TimeWarp.Terminal.Layout) composes those widgets into rows and columns. It is a separate package, and it is not a dependency of `TimeWarp.Terminal`. Layout output is one-shot scrolling text, not an interactive TUI.
-- **A small dependency set.** The only library dependency of `TimeWarp.Terminal` is [`TimeWarp.Flexbox`](https://www.nuget.org/packages/TimeWarp.Flexbox).
 
 ## When to use something else
 
@@ -236,25 +235,21 @@ public interface ITerminal : IConsole
 | `TimeWarpTerminal` | Production `ITerminal` with full terminal capabilities |
 | `TestTerminal` | Test implementation with captured output and scripted input |
 
-### Testing Example
+### Scripted input
 
 ```csharp
-using TestTerminal terminal = new();
+using TimeWarp.Terminal;
 
-// Queue input for ReadLine
-terminal = new TestTerminal("line1\nline2");
+using TestTerminal terminal = new("line1\nline2");
 
-// Queue keys for ReadKey
+// ReadLine consumes the constructor input.
+string? first = terminal.ReadLine();  // "line1"
+string? second = terminal.ReadLine(); // "line2"
+
+// ReadKey consumes queued keystrokes.
 terminal.QueueKey(ConsoleKey.Enter);
 terminal.QueueKeys("hello");
 terminal.QueueLine("complete line");
-
-// Run code that uses ITerminal
-myCommand.Execute(terminal);
-
-// Verify output
-Assert.Contains("expected text", terminal.Output);
-Assert.Contains("error message", terminal.ErrorOutput);
 ```
 
 ## Widgets
