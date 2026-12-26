@@ -1,5 +1,3 @@
-#region Design
-// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -13,4 +11,3 @@ public static class TestTerminalContext
   public static IDisposable Use([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] TestTerminal terminal)
     => Terminal.Use(terminal);
 }
-#endregion

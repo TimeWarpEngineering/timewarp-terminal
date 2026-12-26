@@ -1,5 +1,3 @@
-#region Design
-// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -56,4 +54,3 @@ internal sealed class LayoutLeaf
   public Table? Table { get; init; }
   public Rule? Rule { get; init; }
 }
-#endregion

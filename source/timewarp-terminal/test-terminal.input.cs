@@ -1,5 +1,3 @@
-#region Design
-// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -256,4 +254,3 @@ public sealed partial class TestTerminal
   };
 
 }
-#endregion

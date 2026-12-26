@@ -1,5 +1,3 @@
-#region Design
-// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -195,4 +193,3 @@ public static class TerminalTableExtensions
     return windowWidth < 1 ? table.Render() : table.Render(windowWidth);
   }
 }
-#endregion

@@ -429,6 +429,11 @@ dotnet_diagnostic.IDE1006.severity = none
 # ganda repo audit configuration
 # TW0007 file-level usings (TimeWarp.SourceGenerators)
 dotnet_diagnostic.TW0007.filename = global-usings.cs
+
+[source/**/*.cs]
+# Keep XML documentation attached to public members without wrapping code in Design regions.
+dotnet_diagnostic.TWA0053.severity = none
+
 [ganda.audit]
 # This IS the terminal library that wraps System.Console, so we don't ban it here
 banned-symbols.severity = off

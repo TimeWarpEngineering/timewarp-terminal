@@ -1,5 +1,3 @@
-#region Design
-// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -45,4 +43,3 @@ internal static class LineChars
     _ => '─'
   };
 }
-#endregion
