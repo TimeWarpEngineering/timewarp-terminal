@@ -2,6 +2,8 @@
 
 2026-12-27 • Task 077 implementation in the claimed worktree.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T18:48:04Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session e13dcbac-1b5b-4316-900d-31017f2da933, max-turns 200, artifacts verdict.json — 2026-12-26T18:49:44Z
+- Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T18:51:30Z
 
 ## Goal (implementer restatement)
 
@@ -17,7 +19,12 @@
 - Check that each place still looks as described before changing it. The review read snapshot eb0ee81da.
 - Change only what this card names. Stop before a release.
 
+## Review
+
+- Round 1: Blocked — open M1, M2
+
 ## Notes
+Round 1 fix pass covers M1 (name the regression test for console write chaining) and M2 (explain why ITerminal owns the IConsole write bridges).
 
 The source still had two copies of each bridge and the obsolete folder instructions. The three test files referencing TestConsole had matching TestTerminal cases. Kept the interface-specific ReadKey check and added a fluent write regression test. The synchronous local function exercises the sync contract without analyzer suppressions.
 
@@ -32,6 +39,6 @@ Removed TimeWarpConsole and TestConsole. TimeWarpTerminal and TestTerminal now s
 - `./bin/dev build` passed with zero warnings and errors.
 - `dotnet run --file tests/console-encoding-01-basic.cs` passed 12/12.
 - `dotnet run --file tests/rich-input-01-basic.cs` passed 18/18.
-- `dotnet run --file tests/stream-access-01-basic.cs` passed 1/1 after correcting test analyzer diagnostics.
-- `dotnet run --file tests/stream-access-02-terminal.cs` passed 19/19.
-- `ganda repo audit --fix` passed 46 checks with zero failures and two advisories covering live task 076 and existing unmatched paths in .agent/workspace and .editorconfig.
+- `dotnet run --file tests/console-write-01-chaining.cs` passed 1/1 after the rename.
+- `dotnet run --file tests/stream-access-02-terminal.cs` passed 19/19 on the fix pass.
+- `ganda repo audit --fix` passed 47 checks with zero failures and one written-paths warning for two unmatched paths.
