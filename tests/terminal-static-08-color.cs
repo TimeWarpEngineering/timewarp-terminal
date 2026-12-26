@@ -128,8 +128,8 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticColor
         Terminal.ResetColor();
 
         // Assert
-        testTerminal.ForegroundColor.ShouldBe(ConsoleColor.Gray);
-        testTerminal.BackgroundColor.ShouldBe(ConsoleColor.Black);
+        testTerminal.ForegroundColor.ShouldBe((ConsoleColor)(-1));
+        testTerminal.BackgroundColor.ShouldBe((ConsoleColor)(-1));
       }
       finally
       {

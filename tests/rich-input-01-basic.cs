@@ -222,6 +222,45 @@ namespace TimeWarp.Terminal.Tests.Core.RichInput
       await Task.CompletedTask;
     }
 
+    public static async Task Should_read_remaining_keys_before_next_input_line()
+    {
+      using TestTerminal testTerminal = new("ab\ncd");
+
+      testTerminal.ReadKey().KeyChar.ShouldBe('a');
+      testTerminal.ReadLine().ShouldBe("b");
+      testTerminal.ReadLine().ShouldBe("cd");
+      testTerminal.ReadLine().ShouldBeNull();
+
+      await Task.CompletedTask;
+    }
+
+    public static async Task Should_read_one_queued_line_at_a_time()
+    {
+      using TestTerminal testTerminal = new();
+      testTerminal.QueueLine("yes");
+      testTerminal.QueueLine("");
+      testTerminal.QueueKeys("no\r\nlast");
+
+      testTerminal.ReadLine().ShouldBe("yes");
+      testTerminal.ReadLine().ShouldBe("");
+      testTerminal.ReadLine().ShouldBe("no");
+      testTerminal.ReadLine().ShouldBe("last");
+      testTerminal.ReadLine().ShouldBeNull();
+
+      await Task.CompletedTask;
+    }
+
+    public static async Task Should_complete_partial_queued_line_from_input()
+    {
+      using TestTerminal testTerminal = new("cd\nef");
+      testTerminal.QueueKeys("ab");
+
+      testTerminal.ReadLine().ShouldBe("abcd");
+      testTerminal.ReadLine().ShouldBe("ef");
+
+      await Task.CompletedTask;
+    }
+
     public static async Task Should_prefer_key_queue_over_constructor_input_on_read()
     {
       // Arrange
