@@ -39,7 +39,11 @@ A temporary exception immediately before the trim call fired at terminal width 1
 
 Table measurement and rendering now share the same visible columns. Hidden headers and empty columns consume no space, and only growing columns share spare cells. Grow and Expand tables fill the available width while a growing column has room. Removed the redundant pinned Flexbox pass. The new width sweep demonstrated that the final trim is still needed.
 
+No product change: The resumed pass confirmed that `41d5ba0` already addresses M1 and M2. The GitHub repository visibility lookup succeeded on retry.
+
 ### How to validate
+
+The resumed pass reran the build and all 16 files below on 2026-12-27. All 64 tests passed.
 
 - Smoke — Render a hidden-header table with a fixed two-cell value, an empty middle column and a Grow value capped at six cells. Try both square and no borders.
 - Expect — The two visible values have one separator. The fixed value stays two cells wide, the growing value stops at six, and natural output uses only content widths and visible padding.
@@ -62,4 +66,4 @@ Table measurement and rendering now share the same visible columns. Hidden heade
 - `dotnet run --file tests/layout-08-min-width.cs` passed (1 test).
 - `dotnet run --file tests/layout-09-terminal-extensions.cs` passed (4 tests).
 - `dotnet run --file tests/layout-10-widgets.cs` passed (1 test).
-- `ganda repo audit --fix` passed 47 checks with zero failures and one written-paths warning for two unmatched paths.
+- `ganda repo audit --fix` passed on resume with 46 checks passed and zero failures. The two notices concern task 069’s live walk and two unmatched written paths.
