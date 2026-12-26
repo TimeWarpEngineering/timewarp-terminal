@@ -16,7 +16,7 @@ namespace TimeWarp.Terminal;
   AttributeTargets.Field | AttributeTargets.Property | AttributeTargets.Parameter,
   AllowMultiple = false,
   Inherited = false)]
-public sealed class TypeStemIdentifierAttribute : Attribute
+internal sealed class TypeStemIdentifierAttribute : Attribute
 {
   public TypeStemIdentifierAttribute(string reason)
   {
