@@ -25,7 +25,7 @@ internal static class LayoutCanvas
     int height = 0;
     foreach (LaidOutLeaf laidOutLeaf in leaves)
     {
-      height = Math.Max(height, laidOutLeaf.Box.Y + laidOutLeaf.Box.Height);
+      height = Math.Max(height, laidOutLeaf.LayoutBox.Y + laidOutLeaf.LayoutBox.Height);
     }
 
     string[] lines = new string[height];
@@ -42,38 +42,38 @@ internal static class LayoutCanvas
     List<LaidOutLeaf> covering = [];
     foreach (LaidOutLeaf laidOutLeaf in leaves)
     {
-      if (y >= laidOutLeaf.Box.Y && y < laidOutLeaf.Box.Y + laidOutLeaf.Box.Height)
+      if (y >= laidOutLeaf.LayoutBox.Y && y < laidOutLeaf.LayoutBox.Y + laidOutLeaf.LayoutBox.Height)
       {
         covering.Add(laidOutLeaf);
       }
     }
 
-    covering.Sort(static (leftLaidOutLeaf, rightLaidOutLeaf) => leftLaidOutLeaf.Box.X.CompareTo(rightLaidOutLeaf.Box.X));
+    covering.Sort(static (leftLaidOutLeaf, rightLaidOutLeaf) => leftLaidOutLeaf.LayoutBox.X.CompareTo(rightLaidOutLeaf.LayoutBox.X));
 
     StringBuilder stringBuilder = new();
     int cursor = 0;
 
     foreach (LaidOutLeaf laidOutLeaf in covering)
     {
-      if (laidOutLeaf.Box.X > cursor)
+      if (laidOutLeaf.LayoutBox.X > cursor)
       {
-        _ = stringBuilder.Append(' ', laidOutLeaf.Box.X - cursor);
-        cursor = laidOutLeaf.Box.X;
+        _ = stringBuilder.Append(' ', laidOutLeaf.LayoutBox.X - cursor);
+        cursor = laidOutLeaf.LayoutBox.X;
       }
-      else if (laidOutLeaf.Box.X < cursor)
+      else if (laidOutLeaf.LayoutBox.X < cursor)
       {
         throw new InvalidOperationException(
-          $"Layout leaf at X={laidOutLeaf.Box.X} overlaps previous content ending at cursor={cursor}.");
+          $"Layout leaf at X={laidOutLeaf.LayoutBox.X} overlaps previous content ending at cursor={cursor}.");
       }
 
-      int lineIndex = y - laidOutLeaf.Box.Y;
+      int lineIndex = y - laidOutLeaf.LayoutBox.Y;
       string content = lineIndex < laidOutLeaf.Lines.Length
         ? laidOutLeaf.Lines[lineIndex]
         : string.Empty;
 
-      string padded = AnsiStringUtils.PadRightVisible(content, laidOutLeaf.Box.Width);
+      string padded = AnsiStringUtils.PadRightVisible(content, laidOutLeaf.LayoutBox.Width);
       _ = stringBuilder.Append(padded);
-      cursor += laidOutLeaf.Box.Width;
+      cursor += laidOutLeaf.LayoutBox.Width;
     }
 
     if (cursor < width)

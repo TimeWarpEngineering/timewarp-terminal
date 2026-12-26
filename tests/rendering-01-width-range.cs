@@ -52,6 +52,74 @@ namespace TimeWarp.Terminal.Tests.Rendering
       await Task.CompletedTask;
     }
 
+    public static async Task Should_draw_every_item_at_its_solved_width()
+    {
+      long seed = 97;
+      for (int sample = 0; sample < 12; sample++)
+      {
+        int padding = Next(ref seed, 4);
+        BorderStyle borderStyle = Next(ref seed, 2) == 0 ? BorderStyle.None : BorderStyle.Square;
+        Panel panel = new PanelBuilder().Border(borderStyle).PaddingHorizontal(padding)
+          .Content("P").Width(20 + Next(ref seed, 20)).Build();
+        Rule rule = new RuleBuilder().Title("R").Width(32).Build();
+        Table table = new TableBuilder().Border(borderStyle).AddColumns("T", "K").AddRow("a", "b").Build();
+        panel.MinWidth.ShouldBe(2 * padding + (borderStyle == BorderStyle.None ? 1 : 3));
+        table.MinWidth.ShouldBe(borderStyle == BorderStyle.None ? 4 : 9);
+        Layout layout = new LayoutBuilder().Direction(FlexDirection.Row)
+          .Item(panel).Item(rule).Item(table).Item("❤️").Item("Z").Build();
+
+        for (int width = 1; width <= 64; width++)
+        {
+          string label = $"sample {sample}, width {width}";
+          IReadOnlyList<LayoutBox> boxes = layout.CalculateBoxes(width);
+          string[] lines = layout.Render(width);
+          boxes[3].Width.ShouldBe(2, label);
+          for (int y = 0; y < lines.Length; y++)
+          {
+            int rightEdge = boxes.Where(layoutBox => layoutBox.Y <= y && y < layoutBox.Y + layoutBox.Height)
+              .Max(layoutBox => layoutBox.X + layoutBox.Width);
+            AnsiStringUtils.GetVisibleLength(lines[y]).ShouldBe(Math.Max(width, rightEdge), label);
+          }
+
+          string output = string.Join(Environment.NewLine, lines);
+          foreach (string marker in new[] { "P", "R", "T", "K", "❤️", "Z" })
+          {
+            output.ShouldContain(marker, Case.Sensitive, label);
+          }
+
+          foreach (IWidget widget in new IWidget[] { panel, rule, table })
+          {
+            if (width >= widget.MinWidth)
+            {
+              string[] exact = widget.RenderExact(width);
+              exact.Length.ShouldBeGreaterThan(0, label);
+              foreach (string line in exact)
+              {
+                AnsiStringUtils.GetVisibleLength(line).ShouldBe(width, label);
+              }
+            }
+          }
+        }
+      }
+
+      await Task.CompletedTask;
+    }
+
+    public static async Task Should_size_each_placement_of_the_same_widget_independently()
+    {
+      Rule rule = new RuleBuilder().Width(25).Build();
+      Layout layout = new LayoutBuilder().Direction(FlexDirection.Row)
+        .Item(flexItemBuilder => flexItemBuilder.Width(3), rule)
+        .Item("X")
+        .Item(flexItemBuilder => flexItemBuilder.Width(5), rule)
+        .Build();
+
+      layout.Render(9).Single().ShouldBe("───X─────");
+      rule.Render(9).Length.ShouldBe(25);
+
+      await Task.CompletedTask;
+    }
+
     public static async Task Should_render_without_throwing_when_rows_overflow()
     {
       long seed = 95;
@@ -225,7 +293,7 @@ namespace TimeWarp.Terminal.Tests.Rendering
         bool bordered = Next(2) == 1;
         string[] cells = new string[1 + Next(6)];
         int visible = 0;
-        bool canDrop = false;
+        int requiredColumns = 0;
         bool uncappedGrow = false;
         int content = 0;
         for (int index = 0; index < cells.Length; index++)
@@ -244,7 +312,11 @@ namespace TimeWarp.Terminal.Tests.Rendering
           int natural = Math.Min(cap ?? int.MaxValue, Math.Max(headers ? header.Length : 0, cells[index].Length));
           if (natural > 0)
           {
-            canDrop |= tableColumn.ColumnDrop != ColumnDrop.None;
+            if (tableColumn.ColumnDrop == ColumnDrop.None)
+            {
+              requiredColumns++;
+            }
+
             uncappedGrow |= tableColumn.ColumnRole == ColumnRole.Text && cap is null;
             visible++;
             content += natural;
@@ -254,6 +326,10 @@ namespace TimeWarp.Terminal.Tests.Rendering
         Table table = tableBuilder.AddRow(cells).Build();
         table.ShowHeaders = headers;
         table.Border = bordered ? BorderStyle.Square : BorderStyle.None;
+        bool canDrop = requiredColumns < visible;
+        int kept = Math.Max(1, requiredColumns);
+        int minimum = visible == 0 ? 1 : bordered ? 4 * kept + 1 : 3 * kept - 2;
+        table.MinWidth.ShouldBe(minimum, $"minimum sample {sample}");
         int overhead = bordered ? 3 * visible + 1 : 2 * (visible - 1);
         string[] naturalLines = table.RenderNatural();
         int expectedLines = bordered ? 3 : 1;
@@ -272,10 +348,7 @@ namespace TimeWarp.Terminal.Tests.Rendering
         {
           string label = $"sample {sample}, width {width}";
           string[] lines = table.Render(width);
-          if (width >= visible + overhead)
-          {
-            lines.Length.ShouldBe(naturalLines.Length, label);
-          }
+          lines.Length.ShouldBe(width >= minimum ? naturalLines.Length : 0, label);
 
           if (bordered && !canDrop && lines.Length > 0)
           {

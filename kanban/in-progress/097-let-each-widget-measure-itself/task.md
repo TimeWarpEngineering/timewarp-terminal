@@ -15,13 +15,13 @@ The repository review found the problems below. This task fixes them together.
 
 ## Checklist
 
-- [ ] **RR-layout-07:** Let each widget measure itself, and replace the leaf kind enum.
-- [ ] **RR-layout-03:** A widget drawn wider than its box pushes the rest of the row right (constructed trigger).
-- [ ] **RR-layout-04:** A table with too little room disappears without a sign (constructed trigger).
-- [ ] **RR-layout-05:** A one-cell text box drops an emoji written with U+FE0F (constructed trigger).
-- [ ] **RR-layout-12:** Documentation drift: the readme states the wrong minimum width.
-- [ ] **RR-core-io-13:** TypeStemIdentifierAttribute should be internal.
-- [ ] **RR-x-02:** No test checks the basic rendering rules over a range of widths.
+- [x] **RR-layout-07:** Let each widget measure itself, and replace the leaf kind enum.
+- [x] **RR-layout-03:** A widget drawn wider than its box pushes the rest of the row right (constructed trigger).
+- [x] **RR-layout-04:** A table with too little room disappears without a sign (constructed trigger).
+- [x] **RR-layout-05:** A one-cell text box drops an emoji written with U+FE0F (constructed trigger).
+- [x] **RR-layout-12:** Documentation drift: the readme states the wrong minimum width.
+- [x] **RR-core-io-13:** TypeStemIdentifierAttribute should be internal.
+- [x] **RR-x-02:** No test checks the basic rendering rules over a range of widths.
 
 ## What to do
 

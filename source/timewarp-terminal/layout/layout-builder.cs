@@ -81,7 +81,7 @@ public sealed class LayoutBuilder
     ArgumentNullException.ThrowIfNull(panel);
     PanelBuilder panelBuilder = new();
     panel(panelBuilder);
-    return AddLeaf(ConfigureFlex(flex), LayoutLeafKind.Panel, panel: panelBuilder.Build());
+    return AddLeaf(ConfigureFlex(flex), panelBuilder.Build());
   }
 
   /// <summary>
@@ -93,7 +93,7 @@ public sealed class LayoutBuilder
     ArgumentNullException.ThrowIfNull(table);
     TableBuilder tableBuilder = new();
     table(tableBuilder);
-    return AddLeaf(ConfigureFlex(flex), LayoutLeafKind.Table, table: tableBuilder.Build());
+    return AddLeaf(ConfigureFlex(flex), tableBuilder.Build());
   }
 
   /// <summary>
@@ -105,7 +105,7 @@ public sealed class LayoutBuilder
     ArgumentNullException.ThrowIfNull(rule);
     RuleBuilder ruleBuilder = new();
     rule(ruleBuilder);
-    return AddLeaf(ConfigureFlex(flex), LayoutLeafKind.Rule, rule: ruleBuilder.Build());
+    return AddLeaf(ConfigureFlex(flex), ruleBuilder.Build());
   }
 
   /// <summary>
@@ -115,37 +115,17 @@ public sealed class LayoutBuilder
   {
     ArgumentNullException.ThrowIfNull(flex);
     ArgumentNullException.ThrowIfNull(text);
-    return AddLeaf(ConfigureFlex(flex), LayoutLeafKind.Text, text: text);
+    return AddLeaf(ConfigureFlex(flex), new TextWidget(text));
   }
 
   /// <summary>
-  /// Adds a pre-built panel with flex options.
+  /// Adds a pre-built widget with flex options.
   /// </summary>
-  public LayoutBuilder Item(Action<FlexItemBuilder> flex, Panel panel)
+  public LayoutBuilder Item(Action<FlexItemBuilder> flex, IWidget widget)
   {
     ArgumentNullException.ThrowIfNull(flex);
-    ArgumentNullException.ThrowIfNull(panel);
-    return AddLeaf(ConfigureFlex(flex), LayoutLeafKind.Panel, panel: panel);
-  }
-
-  /// <summary>
-  /// Adds a pre-built table with flex options.
-  /// </summary>
-  public LayoutBuilder Item(Action<FlexItemBuilder> flex, Table table)
-  {
-    ArgumentNullException.ThrowIfNull(flex);
-    ArgumentNullException.ThrowIfNull(table);
-    return AddLeaf(ConfigureFlex(flex), LayoutLeafKind.Table, table: table);
-  }
-
-  /// <summary>
-  /// Adds a pre-built rule with flex options.
-  /// </summary>
-  public LayoutBuilder Item(Action<FlexItemBuilder> flex, Rule rule)
-  {
-    ArgumentNullException.ThrowIfNull(flex);
-    ArgumentNullException.ThrowIfNull(rule);
-    return AddLeaf(ConfigureFlex(flex), LayoutLeafKind.Rule, rule: rule);
+    ArgumentNullException.ThrowIfNull(widget);
+    return AddLeaf(ConfigureFlex(flex), widget);
   }
 
   /// <summary>
@@ -156,7 +136,7 @@ public sealed class LayoutBuilder
     ArgumentNullException.ThrowIfNull(panel);
     PanelBuilder panelBuilder = new();
     panel(panelBuilder);
-    return AddLeaf(new FlexItemOptions(), LayoutLeafKind.Panel, panel: panelBuilder.Build());
+    return AddLeaf(new FlexItemOptions(), panelBuilder.Build());
   }
 
   /// <summary>
@@ -167,7 +147,7 @@ public sealed class LayoutBuilder
     ArgumentNullException.ThrowIfNull(table);
     TableBuilder tableBuilder = new();
     table(tableBuilder);
-    return AddLeaf(new FlexItemOptions(), LayoutLeafKind.Table, table: tableBuilder.Build());
+    return AddLeaf(new FlexItemOptions(), tableBuilder.Build());
   }
 
   /// <summary>
@@ -178,7 +158,7 @@ public sealed class LayoutBuilder
     ArgumentNullException.ThrowIfNull(rule);
     RuleBuilder ruleBuilder = new();
     rule(ruleBuilder);
-    return AddLeaf(new FlexItemOptions(), LayoutLeafKind.Rule, rule: ruleBuilder.Build());
+    return AddLeaf(new FlexItemOptions(), ruleBuilder.Build());
   }
 
   /// <summary>
@@ -187,34 +167,16 @@ public sealed class LayoutBuilder
   public LayoutBuilder Item(string text)
   {
     ArgumentNullException.ThrowIfNull(text);
-    return AddLeaf(new FlexItemOptions(), LayoutLeafKind.Text, text: text);
+    return AddLeaf(new FlexItemOptions(), new TextWidget(text));
   }
 
   /// <summary>
-  /// Adds a pre-built panel with default flex options.
+  /// Adds a pre-built widget with default flex options.
   /// </summary>
-  public LayoutBuilder Item(Panel panel)
+  public LayoutBuilder Item(IWidget widget)
   {
-    ArgumentNullException.ThrowIfNull(panel);
-    return AddLeaf(new FlexItemOptions(), LayoutLeafKind.Panel, panel: panel);
-  }
-
-  /// <summary>
-  /// Adds a pre-built table with default flex options.
-  /// </summary>
-  public LayoutBuilder Item(Table table)
-  {
-    ArgumentNullException.ThrowIfNull(table);
-    return AddLeaf(new FlexItemOptions(), LayoutLeafKind.Table, table: table);
-  }
-
-  /// <summary>
-  /// Adds a pre-built rule with default flex options.
-  /// </summary>
-  public LayoutBuilder Item(Rule rule)
-  {
-    ArgumentNullException.ThrowIfNull(rule);
-    return AddLeaf(new FlexItemOptions(), LayoutLeafKind.Rule, rule: rule);
+    ArgumentNullException.ThrowIfNull(widget);
+    return AddLeaf(new FlexItemOptions(), widget);
   }
 
   /// <summary>
@@ -230,8 +192,8 @@ public sealed class LayoutBuilder
     configure(layoutBuilder);
     Children.Add(new LayoutChild
     {
-      Flex = new FlexItemOptions(),
-      Nested = layoutBuilder.ToContainer()
+      FlexItemOptions = new FlexItemOptions(),
+      LayoutContainer = layoutBuilder.ToContainer()
     });
     return this;
   }
@@ -249,8 +211,8 @@ public sealed class LayoutBuilder
     configure(layoutBuilder);
     Children.Add(new LayoutChild
     {
-      Flex = new FlexItemOptions(),
-      Nested = layoutBuilder.ToContainer()
+      FlexItemOptions = new FlexItemOptions(),
+      LayoutContainer = layoutBuilder.ToContainer()
     });
     return this;
   }
@@ -260,26 +222,9 @@ public sealed class LayoutBuilder
   /// </summary>
   public Layout Build() => new(ToContainer());
 
-  private LayoutBuilder AddLeaf(
-    FlexItemOptions flexItemOptions,
-    LayoutLeafKind layoutLeafKind,
-    string? text = null,
-    Panel? panel = null,
-    Table? table = null,
-    Rule? rule = null)
+  private LayoutBuilder AddLeaf(FlexItemOptions flexItemOptions, IWidget widget)
   {
-    Children.Add(new LayoutChild
-    {
-      Flex = flexItemOptions,
-      Leaf = new LayoutLeaf
-      {
-        Kind = layoutLeafKind,
-        Text = text,
-        Panel = panel,
-        Table = table,
-        Rule = rule
-      }
-    });
+    Children.Add(new LayoutChild { FlexItemOptions = flexItemOptions, Widget = widget });
     return this;
   }
 
@@ -292,11 +237,11 @@ public sealed class LayoutBuilder
 
   private LayoutContainer ToContainer() => new()
   {
-    Direction = FlexDirection,
+    FlexDirection = FlexDirection,
     Gap = GapValue,
     Wrap = WrapValueWrap,
-    AlignItems = Align,
-    JustifyContent = Justify,
+    Align = Align,
+    Justify = Justify,
     Children = [.. Children]
   };
 }
