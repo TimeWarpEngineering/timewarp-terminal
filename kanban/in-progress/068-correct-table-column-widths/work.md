@@ -63,3 +63,9 @@ Table measurement and rendering now share the same visible columns. Hidden heade
 - `dotnet run --file tests/layout-09-terminal-extensions.cs` passed (4 tests).
 - `dotnet run --file tests/layout-10-widgets.cs` passed (1 test).
 - `ganda repo audit --fix` passed 47 checks with zero failures and one written-paths warning for two unmatched paths.
+
+## Parked
+
+2026-12-26 at verify: audit: a blocking failure names no file in the repository, so no implementer pass can fix it: - self-hosted-runner: Could not determine whether the repository is private (gh repo view --json isPrivate) Fix it outside the repository, then run `ganda task work 068` again.
+
+No failing command output.
