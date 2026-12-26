@@ -33,7 +33,7 @@ does not rebuild.
 Open a pull request that changes `<Version>` in `source/Directory.Build.props`.
 After it merges, the `push` event runs `workflow.yml` in merge mode:
 
-`clean → build → verify-samples → test`
+`build → verify-samples → test`
 
 `GeneratePackageOnBuild` is set only for Release, in `source/Directory.Build.props`.
 The Release build writes the nupkgs and snupkgs. `ContinuousIntegrationBuild`

@@ -83,7 +83,7 @@ public sealed partial class WorkflowCommand : ICommand<Unit>
       Terminal.WriteLine("===============================================================================");
       Terminal.WriteLine("");
 
-      string repoRoot = ResolveRepoRoot();
+      string repoRoot = Repository.FindRoot();
 
       if (ciMode == CiMode.Release)
       {
@@ -107,62 +107,34 @@ public sealed partial class WorkflowCommand : ICommand<Unit>
         return;
       }
 
-      Terminal.WriteLine("CI Pipeline: clean -> build -> verify-samples -> test");
+      Terminal.WriteLine("CI Pipeline: build -> verify-samples -> test");
       Terminal.WriteLine("");
 
-      Terminal.WriteLine("Step 1/4: Clean");
-      int exitCode = await DotNet.Clean(Path.Combine(repoRoot, "timewarp-terminal.slnx"))
-        .WithVerbosity("q")
-        .WithWorkingDirectory(repoRoot)
-        .RunAsync(cancellationToken);
-      if (exitCode != 0)
+      Terminal.WriteLine("Step 1/3: Build");
+      if (!File.Exists(Path.Combine(repoRoot, "timewarp-terminal.slnx")))
       {
-        throw new InvalidOperationException("Clean failed!");
+        throw new InvalidOperationException($"TimeWarp.Terminal solution not found in {repoRoot}");
       }
 
       ResetPackagesDirectory(repoRoot);
-
-      Terminal.WriteLine("\nStep 2/4: Build");
-      exitCode = await DotNet.Build(Path.Combine(repoRoot, "timewarp-terminal.slnx"))
-        .WithConfiguration("Release")
-        .WithWorkingDirectory(repoRoot)
-        .RunAsync(cancellationToken);
-      if (exitCode != 0)
-      {
-        throw new InvalidOperationException("Build failed!");
-      }
+      BuildCommand.Handler buildHandler = new(Terminal);
+      await buildHandler.Handle(new BuildCommand(), cancellationToken);
 
       string packagesDir = Path.Combine(repoRoot, ArtifactsSubPath);
       Dictionary<string, string> packageHashes = HashPackages(packagesDir);
       RequireReleasePackages(packageHashes);
 
-      Terminal.WriteLine("\nStep 3/4: Verify Samples");
-      await VerifySamplesAsync(repoRoot, cancellationToken);
+      Terminal.WriteLine("\nStep 2/3: Verify Samples");
+      VerifySamplesCommand.Handler verifySamplesHandler = new(Terminal);
+      await verifySamplesHandler.Handle(new VerifySamplesCommand(), cancellationToken);
 
-      Terminal.WriteLine("\nStep 4/4: Test");
+      Terminal.WriteLine("\nStep 3/3: Test");
       TestCommand.Handler testHandler = new(Terminal);
       await testHandler.Handle(new TestCommand { Coverage = true }, cancellationToken);
 
       AssertPackagesUnchanged(packagesDir, packageHashes);
 
       Terminal.WriteLine("\n✓ CI Pipeline completed successfully");
-    }
-
-    private static string ResolveRepoRoot()
-    {
-      string? gitRoot = Git.FindRoot();
-      if (gitRoot is not null && File.Exists(Path.Combine(gitRoot, "timewarp-terminal.slnx")))
-      {
-        return gitRoot;
-      }
-
-      string repoRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", ".."));
-      if (!File.Exists(Path.Combine(repoRoot, "timewarp-terminal.slnx")))
-      {
-        repoRoot = Path.GetFullPath(Directory.GetCurrentDirectory());
-      }
-
-      return repoRoot;
     }
 
     private static void ResetPackagesDirectory(string repoRoot)
@@ -271,33 +243,6 @@ public sealed partial class WorkflowCommand : ICommand<Unit>
       Terminal.WriteLine($"  Pipeline ABORTED — {reason}");
       Terminal.WriteLine("===============================================================================");
       Environment.ExitCode = 1;
-    }
-
-    private async Task VerifySamplesAsync(string repoRoot, CancellationToken cancellationToken)
-    {
-      string samplesDir = Path.Combine(repoRoot, "samples");
-      if (!Directory.Exists(samplesDir))
-      {
-        return;
-      }
-
-      string[] sampleFiles = Directory.GetFiles(samplesDir, "*.cs", SearchOption.TopDirectoryOnly);
-      Array.Sort(sampleFiles, StringComparer.Ordinal);
-      foreach (string sampleFile in sampleFiles)
-      {
-        cancellationToken.ThrowIfCancellationRequested();
-        string fileName = Path.GetFileName(sampleFile);
-        Terminal.WriteLine($"  Verifying {fileName}...");
-        int exitCode = await DotNet.Run()
-          .WithFile(sampleFile)
-          .WithArguments("--help")
-          .WithWorkingDirectory(samplesDir)
-          .RunAsync(cancellationToken);
-        if (exitCode != 0)
-        {
-          throw new InvalidOperationException($"Sample verification failed: {fileName}");
-        }
-      }
     }
   }
 }
