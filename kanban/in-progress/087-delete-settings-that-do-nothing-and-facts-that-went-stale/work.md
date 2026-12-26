@@ -23,6 +23,9 @@ Delete settings that do nothing and facts that went stale.
 - Remove the stale list of DevCli commands from tools/dev-cli/telemetry.md.
 - Check each place against the current tree. Change only what this card names. Stop before a release.
 
+- M1 — Rename the local constants and their uses to PascalCase without suppressing IDE1006.
+- M2 — Name the projects built and record test and sample validation.
+
 ## Review
 
 - Round 1: Blocked — open M1, M2
@@ -33,16 +36,20 @@ The current package pins had advanced since the review. The pinned DevCli uses g
 
 ## Results
 
-Enabled IDE1006 at warning level and kept the naming rules after a clean build. Removed unused analyzer and version settings, limited Nuru interceptors to the dev CLI, and combined the Release CI conditions. Removed five unnecessary CLI warning suppressions and replaced stale package history, test counts and route lists with descriptions that hold as dependencies and tests change.
+Enabled IDE1006 at warning level and renamed eight local constants in the layout and ANSI string tests to follow the existing PascalCase rule. The Release build covers TimeWarp.Terminal and TimeWarp.Terminal.Layout. Both test runfiles and all six samples passed separately. Removed unused analyzer and version settings, limited Nuru interceptors to the dev CLI, and combined the Release CI conditions. Removed five unnecessary CLI warning suppressions and replaced stale package history, test counts and route lists with descriptions that hold as dependencies and tests change.
 
 ### How to validate
 
 - Smoke — Run `dotnet run --file tools/dev-cli/dev.cs -- self-install`. Expect a successful Native AOT publish. Passed without CA5399, IL2026, IL2104, IL3050 or IL3053 suppressions.
 - Smoke — Run `./bin/dev build`. Expect both Release projects to build with IDE1006 enabled. Passed with zero warnings and zero errors.
-- Smoke — Run `./bin/dev --capabilities`. Expect audit, doctor, benchmark list and benchmark run alongside the repository commands. Passed. No test files changed and no test references TestCommand. The endpoint change is comment-only.
+- Smoke — Run `./bin/dev --capabilities`. Expect audit, doctor, benchmark list and benchmark run alongside the repository commands. Passed.
+- Smoke — Run `dotnet run --file tests/layout-03-grow.cs`. Expect proportional widths with the same gap. Passed 1 of 1 without IDE1006 errors.
+- Smoke — Run `dotnet run --file tests/ansi-string-utils-01-basic.cs`. Expect ANSI truncation, stripping and visible length checks to pass. Passed 23 of 23 without IDE1006 errors.
+- Smoke — Run `./bin/dev verify-samples`. Expect every sample to compile and exit successfully. Passed 6 of 6.
+- CI — Expect `./bin/dev test` to pass all runfiles. The fix-pass instructions reserve the full suite for CI. The test command has no files parameter, so the two files named in M1 ran individually above.
 - Smoke — Run `dotnet msbuild source/timewarp-terminal/timewarp-terminal.csproj -p:Configuration=Release -getProperty:ContinuousIntegrationBuild` for all true/false combinations of CI and GITHUB_ACTIONS and repeat with Debug. Expect true only in Release with at least one flag true, otherwise unset. All eight cases passed.
 - Smoke — Run `ganda repo audit --fix`. Expect no blocking failures and no restoration of removed settings. Passed with 47 checks passing, zero failures and one nonblocking written-paths advisory on unchanged lines in the archived Spectre.Console comparison and the .editorconfig _Imports.cs selector. Both fall outside this card.
 
 ### Review
 
-- Round 1, effort 1, roster `general`, reviewed commit 7f86fc7509dcc98cb4c2dcc319b5ce31d45e5b3d: 2 open bugs (M1, M2), 0 fixed, 0 wontfix. No disposition yet; a fix pass is needed. Findings are in `review/round-1/`.
+- Round 1, effort 1, roster `general`, reviewed commit 7f86fc7509dcc98cb4c2dcc319b5ce31d45e5b3d: 2 open bugs (M1, M2), 0 fixed, 0 wontfix. The fix pass addressed M1 with the constant renames and M2 with separate build, test and sample results. Full-suite coverage awaits CI. Findings are in `review/round-1/`.

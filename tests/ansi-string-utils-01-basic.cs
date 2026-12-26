@@ -35,11 +35,11 @@ namespace TimeWarp.Terminal.Tests.Core.AnsiStringUtils
 
     public static async Task Should_keep_the_middle_ellipsis_outside_the_link_and_color()
     {
-      const string open = "\x1b[31m\x1b]8;;https://example.com\x1b\\";
-      const string close = "\x1b]8;;\x1b\\\x1b[0m";
-      string result = TimeWarp.Terminal.AnsiStringUtils.TruncateWithEllipsis(open + "abcdef" + close, 5, TruncateMode.Middle);
+      const string Open = "\x1b[31m\x1b]8;;https://example.com\x1b\\";
+      const string Close = "\x1b]8;;\x1b\\\x1b[0m";
+      string result = TimeWarp.Terminal.AnsiStringUtils.TruncateWithEllipsis(Open + "abcdef" + Close, 5, TruncateMode.Middle);
 
-      result.ShouldBe(open + "ab" + close + "…" + open + "ef" + close);
+      result.ShouldBe(Open + "ab" + Close + "…" + Open + "ef" + Close);
 
       await Task.CompletedTask;
     }
@@ -47,10 +47,10 @@ namespace TimeWarp.Terminal.Tests.Core.AnsiStringUtils
     public static async Task Should_strip_basic_ansi_codes()
     {
       // Arrange
-      const string input = "\x1b[31mError\x1b[0m";
+      const string Input = "\x1b[31mError\x1b[0m";
 
       // Act
-      string result = TimeWarp.Terminal.AnsiStringUtils.StripAnsiCodes(input);
+      string result = TimeWarp.Terminal.AnsiStringUtils.StripAnsiCodes(Input);
 
       // Assert
       result.ShouldBe("Error");
@@ -300,10 +300,10 @@ namespace TimeWarp.Terminal.Tests.Core.AnsiStringUtils
     public static async Task Should_count_only_visible_chars_with_control_sequences()
     {
       // Arrange - erase-line (\x1b[2K) and hide-cursor (\x1b[?25l) must not count as visible
-      const string input = "\x1b[2K\x1b[?25lAB";
+      const string Input = "\x1b[2K\x1b[?25lAB";
 
       // Act
-      int length = TimeWarp.Terminal.AnsiStringUtils.GetVisibleLength(input);
+      int length = TimeWarp.Terminal.AnsiStringUtils.GetVisibleLength(Input);
 
       // Assert
       length.ShouldBe(2);
@@ -315,10 +315,10 @@ namespace TimeWarp.Terminal.Tests.Core.AnsiStringUtils
     {
       // Arrange - OSC 0 sets the window title, terminated by BEL
       // Note: Using \u0007 instead of \x07 to avoid ambiguous hex escape parsing
-      const string input = "\x1b]0;My Title\u0007Hello";
+      const string Input = "\x1b]0;My Title\u0007Hello";
 
       // Act
-      string result = TimeWarp.Terminal.AnsiStringUtils.StripAnsiCodes(input);
+      string result = TimeWarp.Terminal.AnsiStringUtils.StripAnsiCodes(Input);
 
       // Assert
       result.ShouldBe("Hello");
@@ -330,10 +330,10 @@ namespace TimeWarp.Terminal.Tests.Core.AnsiStringUtils
     {
       // Arrange - ESC M (reverse index) and ESC D (index)
       // Note: Using \u001b because \x1bD would be parsed as the single char ƽ
-      const string input = "\u001bMUp\u001bD";
+      const string Input = "\u001bMUp\u001bD";
 
       // Act
-      string result = TimeWarp.Terminal.AnsiStringUtils.StripAnsiCodes(input);
+      string result = TimeWarp.Terminal.AnsiStringUtils.StripAnsiCodes(Input);
 
       // Assert
       result.ShouldBe("Up");
