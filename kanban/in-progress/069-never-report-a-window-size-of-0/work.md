@@ -20,6 +20,8 @@ Confirmed the getters pass zero through, the table guard and its four-overload t
 - Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T21:12:10Z
 - Conflict: verify found origin/master (32f0a4b0b) conflicting in source/timewarp-terminal/widgets/terminal-table-extensions.cs; implement merges that commit and resolves (try 1 of 2) — 2026-12-26T21:08:31Z
 
+- Resumed at 091d56b. Only review and session records changed since bf430c2. Verified the pushed fix and passing CI on PR #96. No further product edits were needed.
+
 ## Results
 
 TimeWarpTerminal now substitutes 80 columns or 24 rows when the console reports a nonpositive dimension, preserving positive sizes and the existing I/O exception defaults. WriteTable uses the reported width directly and keeps natural sizing for redirected output. The interface remarks explain when redirection still allows a window measurement and how Unix reports buffer sizes. The README no longer attributes the fallback to WriteTable.
@@ -32,11 +34,11 @@ Clean after two rounds by the general reviewer (effort 1, then effort 3 because 
 
 - Smoke — Run the three test files below with TERM unset.
 - Expect — Zero and negative dimensions use the corresponding fallback. Positive dimensions including 1 survive unchanged. All four WriteTable overloads match explicit rendering at 40, 80 and 120 columns. Redirected output retains natural width.
-- `./bin/dev build` passed with zero warnings and errors on the implementation, M1 fix and resumed passes, including the merge with master.
-- `env -u TERM dotnet run --file tests/terminal-window-buffer-geometry.cs` passed 10/10 after correcting TWA0023 identifier names and again after the merge.
-- `env -u TERM dotnet run --file tests/table-widget-10-column-roles.cs` passed 10/10 on the original passes and after the merge.
-- `env -u TERM dotnet run --file tests/table-widget-09-natural-width.cs` passed 6/6 after the merge.
-- `ganda repo audit --fix` passed 46 checks with zero failures and two notices covering the live task 068 kitchen and two unmatched written paths. The M1 and resumed passes each had 47 checks pass, zero failures and one warning for two unmatched written paths. After the merge, 46 checks passed with zero failures and two notices covering the live task 068 kitchen and one unmatched path.
+- `./bin/dev build` passed with zero warnings and errors.
+- `env -u TERM dotnet run --file tests/terminal-window-buffer-geometry.cs` passed 10/10.
+- `env -u TERM dotnet run --file tests/table-widget-10-column-roles.cs` passed 10/10.
+- `env -u TERM dotnet run --file tests/table-widget-09-natural-width.cs` passed 6/6.
+- `ganda repo audit --fix` passed 47 checks with zero failures and one written-paths warning for an unmatched path. No files changed.
 
 ## Review
 
