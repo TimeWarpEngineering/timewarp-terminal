@@ -183,8 +183,8 @@ Embedded ANSI from string extensions like `.Green()` is the caller's responsibil
 Format overloads (`Terminal.Write("{0:N2}", value)` etc.) use the current culture,
 matching `System.Console`. Set `Terminal.FormatProvider = CultureInfo.InvariantCulture`
 for deterministic output; `null` (default) resolves `CurrentCulture` per call.
-Inside `TestTerminalContext.Use`, that assignment is async-local (parallel-safe);
-outside a context it is process-global.
+Inside a `Terminal.Use` scope, that assignment affects only the current async flow.
+Outside a scope, it affects the whole process.
 
 ### Unicode Width
 
@@ -220,12 +220,14 @@ Assert.Contains("error message", terminal.ErrorOutput);
 
 ### Static Terminal Testing
 
-Use `TestTerminalContext.Use` — it is async-context isolated (safe for parallel tests,
-never mutates the global) and restores automatically on dispose:
+`Terminal.Use` accepts any `ITerminal` and redirects static calls in the current
+async flow. Disposing the scope restores the previous terminal and format provider.
+Give each parallel test its own `TestTerminal` to keep captured output separate.
+<!-- why: task 083 review M1 identified stale guidance for the compatibility wrapper -->
 
 ```csharp
 using TestTerminal terminal = new();
-using IDisposable scope = TestTerminalContext.Use(terminal);
+using IDisposable scope = Terminal.Use(terminal);
 
 Terminal.WriteLine("test");
 Assert.Contains("test", terminal.Output);
@@ -392,6 +394,6 @@ AnsiStringUtils.WrapText("long text...", 40);                 // word-wrap, grap
 
 1. **Don't use `new Table()`, `new Panel()`, `new Rule()`** - Constructors are internal. Use builders or `Action<XxxBuilder>` extension methods.
 2. **Don't mix Console and Terminal** - Pick one, stick with it
-3. **Prefer `TestTerminalContext.Use` over swapping `Terminal.Instance`** - the scope is parallel-safe and restores automatically; direct swaps require manual restore and are serial-only
+3. **Prefer `Terminal.Use` over swapping `Terminal.Instance`** for parallel tests. Direct assignment changes the process-wide terminal and requires manual restoration.
 4. **`ConsoleColor` overloads and `WriteLink` self-gate** on `SupportsColor`/`SupportsHyperlinks` — but embedded ANSI from string extensions (`.Green()`, `BorderColor`) does not; check `SupportsColor` yourself before emitting those
 5. **Use `UnicodeWidth.GetTextWidth()` not `.Length`** for terminal column calculations — `.Length` counts UTF-16 code units, not display columns
