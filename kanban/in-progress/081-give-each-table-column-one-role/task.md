@@ -10,8 +10,8 @@ The repository review found the problems below. This task fixes them together.
 
 ## Checklist
 
-- [ ] **RR-widgets-11:** Replace Grow, Shrink, and DropPriority with one column role.
-- [ ] **RR-widgets-04:** AddKeyColumn minWidth has no effect (constructed trigger).
+- [x] **RR-widgets-11:** Replace Grow, Shrink, and DropPriority with one column role.
+- [x] **RR-widgets-04:** AddKeyColumn minWidth has no effect (constructed trigger).
 
 ## What to do
 
