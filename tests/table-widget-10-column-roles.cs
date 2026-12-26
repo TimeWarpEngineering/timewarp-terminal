@@ -44,7 +44,7 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
       await Task.CompletedTask;
     }
 
-    public static async Task Should_set_role_flags_with_defaults()
+    public static async Task Should_set_roles_with_defaults()
     {
       // Act
       Table table = new TableBuilder()
@@ -57,27 +57,23 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
       // Assert
       TableColumn keyTableColumn = table.Columns[0];
       keyTableColumn.Header.ShouldBe("Id");
-      keyTableColumn.Shrink.ShouldBeFalse();
-      keyTableColumn.Grow.ShouldBeFalse();
-      keyTableColumn.DropPriority.ShouldBeNull();
+      keyTableColumn.ColumnRole.ShouldBe(ColumnRole.Key);
+      keyTableColumn.ColumnDrop.ShouldBe(ColumnDrop.None);
 
       TableColumn textTableColumn = table.Columns[1];
       textTableColumn.Header.ShouldBe("Title");
-      textTableColumn.Grow.ShouldBeTrue();
-      textTableColumn.Shrink.ShouldBeTrue();
-      textTableColumn.DropPriority.ShouldBeNull();
+      textTableColumn.ColumnRole.ShouldBe(ColumnRole.Text);
+      textTableColumn.ColumnDrop.ShouldBe(ColumnDrop.None);
 
       TableColumn contentTableColumn = table.Columns[2];
       contentTableColumn.Header.ShouldBe("Notes");
-      contentTableColumn.Grow.ShouldBeFalse();
-      contentTableColumn.Shrink.ShouldBeTrue();
-      contentTableColumn.DropPriority.ShouldBeNull();
+      contentTableColumn.ColumnRole.ShouldBe(ColumnRole.Content);
+      contentTableColumn.ColumnDrop.ShouldBe(ColumnDrop.None);
 
       TableColumn optionalTableColumn = table.Columns[3];
       optionalTableColumn.Header.ShouldBe("Path");
-      optionalTableColumn.DropPriority.ShouldBe(300);
-      optionalTableColumn.Grow.ShouldBeFalse();
-      optionalTableColumn.Shrink.ShouldBeTrue();
+      optionalTableColumn.ColumnRole.ShouldBe(ColumnRole.Content);
+      optionalTableColumn.ColumnDrop.ShouldBe(ColumnDrop.Next);
 
       foreach (TableColumn columnTableColumn in table.Columns)
       {
@@ -94,41 +90,38 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
     {
       // Act
       Table table = new TableBuilder()
-        .AddKeyColumn("Id", Alignment.Right, minWidth: 3, maxWidth: 12, truncateMode: TruncateMode.Start)
+        .AddKeyColumn("Id", Alignment.Right, 12, truncateMode: TruncateMode.Start)
         .AddTextColumn("Title", Alignment.Center, minWidth: 4, maxWidth: 13, truncateMode: TruncateMode.Middle)
         .AddContentColumn("Notes", Alignment.Right, minWidth: 5, maxWidth: 14, truncateMode: TruncateMode.Start)
         .AddOptionalColumn("Path", ColumnDrop.First, Alignment.Center, minWidth: 6, maxWidth: 15, truncateMode: TruncateMode.Middle)
         .Build();
 
       // Assert
-      AssertOptions(table.Columns[0], Alignment.Right, 3, 12, TruncateMode.Start);
+      AssertOptions(table.Columns[0], Alignment.Right, null, 12, TruncateMode.Start);
       AssertOptions(table.Columns[1], Alignment.Center, 4, 13, TruncateMode.Middle);
       AssertOptions(table.Columns[2], Alignment.Right, 5, 14, TruncateMode.Start);
       AssertOptions(table.Columns[3], Alignment.Center, 6, 15, TruncateMode.Middle);
-      table.Columns[0].Shrink.ShouldBeFalse();
-      table.Columns[1].Grow.ShouldBeTrue();
-      table.Columns[2].Grow.ShouldBeFalse();
-      table.Columns[3].DropPriority.ShouldBe(400);
+      table.Columns[0].ColumnRole.ShouldBe(ColumnRole.Key);
+      table.Columns[1].ColumnRole.ShouldBe(ColumnRole.Text);
+      table.Columns[2].ColumnRole.ShouldBe(ColumnRole.Content);
+      table.Columns[3].ColumnDrop.ShouldBe(ColumnDrop.First);
 
       await Task.CompletedTask;
     }
 
-    public static async Task Should_map_each_drop_rank_to_drop_priority()
+    public static async Task Should_keep_plain_columns_and_preserve_named_ranks()
     {
-      (ColumnDrop Drop, int? Expected)[] cases =
-      [
-        (ColumnDrop.First, 400),
-        (ColumnDrop.Next, 300),
-        (ColumnDrop.Later, 200),
-        (ColumnDrop.Last, 100),
-        (ColumnDrop.None, null)
-      ];
-
-      foreach ((ColumnDrop columnDrop, int? expected) in cases)
+      TableColumn plainTableColumn = new TableBuilder().AddColumn("Name").Build().Columns[0];
+      plainTableColumn.ColumnRole.ShouldBe(ColumnRole.Content);
+      plainTableColumn.ColumnDrop.ShouldBe(ColumnDrop.None);
+      foreach (ColumnDrop columnDrop in Enum.GetValues<ColumnDrop>())
       {
         Table table = new TableBuilder().AddOptionalColumn("Opt", columnDrop).Build();
-        table.Columns[0].DropPriority.ShouldBe(expected, columnDrop.ToString());
+        table.Columns[0].ColumnDrop.ShouldBe(columnDrop);
       }
+
+      Should.Throw<ArgumentOutOfRangeException>(() => plainTableColumn.ColumnDrop = (ColumnDrop)1);
+      Should.Throw<ArgumentOutOfRangeException>(() => plainTableColumn.ColumnRole = (ColumnRole)99);
 
       await Task.CompletedTask;
     }
@@ -350,7 +343,7 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
       }
     }
 
-    private static void AssertOptions(TableColumn tableColumn, Alignment alignment, int minWidth, int maxWidth, TruncateMode truncateMode)
+    private static void AssertOptions(TableColumn tableColumn, Alignment alignment, int? minWidth, int maxWidth, TruncateMode truncateMode)
     {
       tableColumn.Alignment.ShouldBe(alignment, tableColumn.Header);
       tableColumn.MinWidth.ShouldBe(minWidth, tableColumn.Header);

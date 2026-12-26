@@ -4,7 +4,7 @@
 #region Design
 // Member documentation stays attached to its member inside this region.
 #region Purpose
-// Test Table column Shrink and DropPriority.
+// Test Table column shrinking and drop order.
 #endregion
 
 #if !JARIBU_MULTI
@@ -24,7 +24,7 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
     {
       // Arrange - Name is 5 columns ("Alpha") and must not shrink; Description is the overflow.
       Table table = new TableBuilder()
-        .AddColumn(new TableColumn("Name") { Shrink = false })
+        .AddColumn(new TableColumn("Name") { ColumnRole = ColumnRole.Key })
         .AddColumn("Description")
         .AddRow("Alpha", new string('x', 80))
         .Build();
@@ -46,12 +46,12 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
     {
       // Arrange - each column is 10 wide. Three columns need 40; 28 fits two (27) and not three.
       // The higher priority is the middle column, so a rightmost-first rule would keep it.
-      Table table = PriorityTable(dropB: 5, dropC: 1);
+      Table table = PriorityTable(bColumnDrop: ColumnDrop.First, cColumnDrop: ColumnDrop.Last);
 
       // Act
       string header = Header(table.Render(28));
 
-      // Assert - priority 5 leaves before priority 1.
+      // Assert - First leaves before Last.
       header.ShouldContain("AAAAAAAAAA");
       header.ShouldNotContain("BBBBBBBBBB");
       header.ShouldContain("CCCCCCCCCC");
@@ -62,7 +62,7 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
     public static async Task Should_drop_rightmost_column_when_priorities_tie()
     {
       // Arrange - equal priorities. 28 fits two columns and not three.
-      Table table = PriorityTable(dropB: 1, dropC: 1);
+      Table table = PriorityTable(bColumnDrop: ColumnDrop.Last, cColumnDrop: ColumnDrop.Last);
 
       // Act
       string header = Header(table.Render(28));
@@ -78,7 +78,7 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
     public static async Task Should_show_dropped_column_again_at_a_wider_width()
     {
       // Arrange
-      Table table = PriorityTable(dropB: 1, dropC: 5);
+      Table table = PriorityTable(bColumnDrop: ColumnDrop.Last, cColumnDrop: ColumnDrop.First);
 
       // Act
       string[] narrow = table.Render(16);
@@ -106,8 +106,8 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
       string left = new('a', 40);
       string right = new('b', 40);
       Table table = new TableBuilder()
-        .AddColumn(new TableColumn("LeftCol") { Shrink = false })
-        .AddColumn(new TableColumn("RightCol") { Shrink = false })
+        .AddColumn(new TableColumn("LeftCol") { ColumnRole = ColumnRole.Key })
+        .AddColumn(new TableColumn("RightCol") { ColumnRole = ColumnRole.Key })
         .AddRow(left, right)
         .Build();
 
@@ -129,13 +129,13 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
 
     public static async Task Should_keep_fixed_columns_drop_the_rest_when_narrow_and_show_all_when_wide()
     {
-      // Arrange - Id and Name never shrink. Note grows. Extra is the only droppable column.
+      // Arrange - Id and Name are key columns. Note grows. Extra is the only droppable column.
       // Natural widths: 2 + 6 + 4 + 10. With chrome, 35 exceeds 30 and 22 fits after Extra leaves.
       Table table = new TableBuilder()
-        .AddColumn(new TableColumn("Id") { Shrink = false })
-        .AddColumn(new TableColumn("Name") { Shrink = false })
-        .AddColumn(new TableColumn("Note") { Grow = true })
-        .AddColumn(new TableColumn("ExtraExtra") { DropPriority = 1 })
+        .AddColumn(new TableColumn("Id") { ColumnRole = ColumnRole.Key })
+        .AddColumn(new TableColumn("Name") { ColumnRole = ColumnRole.Key })
+        .AddColumn(new TableColumn("Note") { ColumnRole = ColumnRole.Text })
+        .AddColumn(new TableColumn("ExtraExtra") { ColumnDrop = ColumnDrop.Last })
         .AddRow("7", "Widget", "Note", "ExtraExtra")
         .Build();
 
@@ -164,10 +164,10 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
 
     public static async Task Should_shrink_the_no_shrink_column_only_after_the_floor_is_held()
     {
-      // Id is no-shrink and 30 wide. Desc may shrink and its floor is 20. Width 50 leaves 43 for cells.
+      // Id is a 30-cell key column. Desc may shrink and its floor is 20. Width 50 leaves 43 for cells.
       // Desc stays at 20 and Id takes the other 23, instead of both being squeezed by their basis.
       Table table = new TableBuilder()
-        .AddColumn(new TableColumn("Id") { Shrink = false })
+        .AddColumn(new TableColumn("Id") { ColumnRole = ColumnRole.Key })
         .AddColumn(new TableColumn("Desc") { MinWidth = 20 })
         .AddRow(new string('i', 30), new string('d', 100))
         .Build();
@@ -192,8 +192,8 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
       // Each column is 10 wide. Width 10 cannot fit one column at its natural width (14 with chrome).
       // The higher priority leaves, and the remaining column shrinks into the terminal.
       Table table = new TableBuilder()
-        .AddColumn(new TableColumn("AAAAAAAAAA") { DropPriority = 1 })
-        .AddColumn(new TableColumn("BBBBBBBBBB") { DropPriority = 5 })
+        .AddColumn(new TableColumn("AAAAAAAAAA") { ColumnDrop = ColumnDrop.Last })
+        .AddColumn(new TableColumn("BBBBBBBBBB") { ColumnDrop = ColumnDrop.First })
         .AddRow("AAAAAAAAAA", "BBBBBBBBBB")
         .Build();
 
@@ -228,8 +228,8 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
     {
       // Two bordered columns need 9 cells for one content cell each. Width 8 cannot.
       Table table = new TableBuilder()
-        .AddColumn(new TableColumn("LeftCol") { Shrink = false })
-        .AddColumn(new TableColumn("RightCol") { Shrink = false })
+        .AddColumn(new TableColumn("LeftCol") { ColumnRole = ColumnRole.Key })
+        .AddColumn(new TableColumn("RightCol") { ColumnRole = ColumnRole.Key })
         .AddRow(new string('a', 30), new string('b', 30))
         .Build();
 
@@ -245,8 +245,8 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
     {
       // Width 9 is exactly two one-cell columns plus chrome. Neither column is omitted.
       Table table = new TableBuilder()
-        .AddColumn(new TableColumn("LeftCol") { Shrink = false })
-        .AddColumn(new TableColumn("RightCol") { Shrink = false })
+        .AddColumn(new TableColumn("LeftCol") { ColumnRole = ColumnRole.Key })
+        .AddColumn(new TableColumn("RightCol") { ColumnRole = ColumnRole.Key })
         .AddRow(new string('a', 30), new string('b', 30))
         .Build();
 
@@ -264,11 +264,11 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
 
     public static async Task Should_not_widen_a_column_when_the_terminal_crosses_the_floor_boundary()
     {
-      // Id does not shrink and is 30 cells. Desc's floor is 20 and its content is 100 cells.
+      // Id is a 30-cell key column. Desc's floor is 20 and its content is 100 cells.
       // Width 28 holds Desc at its floor and Id at one cell. One cell narrower, Desc gives up
       // a cell and Id stays at one. Walking the width down, neither column gets wider.
       Table table = new TableBuilder()
-        .AddColumn(new TableColumn("Id") { Shrink = false })
+        .AddColumn(new TableColumn("Id") { ColumnRole = ColumnRole.Key })
         .AddColumn(new TableColumn("Desc") { MinWidth = 20 })
         .AddRow(new string('i', 30), new string('d', 100))
         .Build();
@@ -331,12 +331,12 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
       return [.. widths];
     }
 
-    private static Table PriorityTable(int dropB, int dropC)
+    private static Table PriorityTable(ColumnDrop bColumnDrop, ColumnDrop cColumnDrop)
     {
       return new TableBuilder()
         .AddColumn("AAAAAAAAAA")
-        .AddColumn(new TableColumn("BBBBBBBBBB") { DropPriority = dropB })
-        .AddColumn(new TableColumn("CCCCCCCCCC") { DropPriority = dropC })
+        .AddColumn(new TableColumn("BBBBBBBBBB") { ColumnDrop = bColumnDrop })
+        .AddColumn(new TableColumn("CCCCCCCCCC") { ColumnDrop = cColumnDrop })
         .AddRow("AAAAAAAAAA", "BBBBBBBBBB", "CCCCCCCCCC")
         .Build();
     }

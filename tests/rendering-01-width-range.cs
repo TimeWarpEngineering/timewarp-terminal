@@ -166,9 +166,9 @@ namespace TimeWarp.Terminal.Tests.Rendering
         Table table = new TableBuilder()
           .Border(borderStyle)
           .HideHeaders()
-          .AddColumn(new TableColumn("Hidden long header") { Shrink = false })
-          .AddColumn(new TableColumn("Empty") { Grow = true })
-          .AddColumn(new TableColumn("Also hidden") { Grow = true, MaxWidth = 6 })
+          .AddColumn(new TableColumn("Hidden long header") { ColumnRole = ColumnRole.Key })
+          .AddColumn(new TableColumn("Empty") { ColumnRole = ColumnRole.Text })
+          .AddColumn(new TableColumn("Also hidden") { ColumnRole = ColumnRole.Text, MaxWidth = 6 })
           .AddRow("ab", "", "cd")
           .Build();
 
@@ -197,9 +197,9 @@ namespace TimeWarp.Terminal.Tests.Rendering
       Table table = new TableBuilder()
         .Border(BorderStyle.Square)
         .HideHeaders()
-        .AddColumn(new TableColumn("A") { Grow = true, MaxWidth = 29 })
-        .AddColumn(new TableColumn("B") { Grow = true, MaxWidth = 43 })
-        .AddColumn(new TableColumn("C") { Grow = true })
+        .AddColumn(new TableColumn("A") { ColumnRole = ColumnRole.Text, MaxWidth = 29 })
+        .AddColumn(new TableColumn("B") { ColumnRole = ColumnRole.Text, MaxWidth = 43 })
+        .AddColumn(new TableColumn("C") { ColumnRole = ColumnRole.Text })
         .AddRow("a", "b", "c")
         .Build();
 
@@ -235,18 +235,17 @@ namespace TimeWarp.Terminal.Tests.Rendering
           int? cap = Next(2) == 1 ? Next(16) : null;
           TableColumn tableColumn = new(header)
           {
-            Grow = Next(2) == 1,
-            Shrink = Next(2) == 1,
+            ColumnRole = (ColumnRole)Next(3),
             MinWidth = Next(12),
             MaxWidth = cap,
-            DropPriority = Next(4) == 0 ? Next(3) : null
+            ColumnDrop = Next(4) == 0 ? ColumnDrop.First : ColumnDrop.None
           };
           _ = tableBuilder.AddColumn(tableColumn);
           int natural = Math.Min(cap ?? int.MaxValue, Math.Max(headers ? header.Length : 0, cells[index].Length));
           if (natural > 0)
           {
-            canDrop |= tableColumn.DropPriority.HasValue;
-            uncappedGrow |= tableColumn.Grow && cap is null;
+            canDrop |= tableColumn.ColumnDrop != ColumnDrop.None;
+            uncappedGrow |= tableColumn.ColumnRole == ColumnRole.Text && cap is null;
             visible++;
             content += natural;
           }

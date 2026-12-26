@@ -283,15 +283,17 @@ terminal.WritePanel(panel);
 ```
 
 ### TableColumn Properties
+<!-- why: task 081 replaces table width flags with column roles -->
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
 | `Header` | `string` | `""` | Column header text (supports ANSI colors) |
 | `Alignment` | `Alignment` | `Left` | Horizontal alignment (`Left`, `Right`, `Center`) |
-| `MinWidth` | `int?` | `null` | Column won't shrink below this width; the layout floor is `max(2, MinWidth)` |
+| `MinWidth` | `int?` | `null` | Preferred floor for content and text columns. Keys ignore it. |
 | `MaxWidth` | `int?` | `null` | Content exceeding this is truncated with ellipsis |
 | `TruncateMode` | `TruncateMode` | `End` | Where to place ellipsis when truncating |
-| `Grow` | `bool` | `false` | When true, column expands to fill remaining terminal width after fixed columns are allocated. Multiple grow columns share remaining space evenly. |
+| `ColumnRole` | `ColumnRole` | `Content` | Content fits its cells, Text shares spare width, Key holds its width until the others reach their floors. |
+| `ColumnDrop` | `ColumnDrop` | `None` | Optional columns drop in order First, Next, Later, Last. |
 
 ### TruncateMode (Ellipsis Placement)
 
@@ -329,25 +331,25 @@ terminal.WriteTable(t => t
 // Path column shows: "…timewarp-nuru/feature-branch-name"
 ```
 
-#### Example: Grow column for flexbox-style layouts
+#### Example: Text columns that share spare width
 
-Grow columns expand to fill remaining terminal width after fixed columns are allocated. Multiple grow columns share remaining space evenly.
+Text columns expand to fill remaining terminal width after fixed columns are allocated. Multiple text columns share remaining space evenly.
 
 ```csharp
-// Single grow column fills remaining space
+// Single text column fills remaining space
 terminal.WriteTable(t => t
   .AddColumn("ID")
-  .AddColumn(new TableColumn("Description") { Grow = true })
+  .AddColumn(new TableColumn("Description") { ColumnRole = ColumnRole.Text })
   .AddColumn("Status")
   .AddRow("1", "This description expands to fill available space", "Active")
   .AddRow("2", "Another long description that grows", "Pending")
   .Border(BorderStyle.Rounded));
 
-// Multiple grow columns share remaining space evenly
+// Multiple text columns share remaining space evenly
 terminal.WriteTable(t => t
   .AddColumn("ID")
-  .AddColumn(new TableColumn("Left") { Grow = true })
-  .AddColumn(new TableColumn("Right") { Grow = true })
+  .AddColumn(new TableColumn("Left") { ColumnRole = ColumnRole.Text })
+  .AddColumn(new TableColumn("Right") { ColumnRole = ColumnRole.Text })
   .AddRow("1", "Left side content", "Right side content")
   .Border(BorderStyle.Rounded));
 ```
@@ -361,10 +363,9 @@ terminal.WriteTable(t => t
   .AddRow("1", "This is a long description that would normally be truncated heavily"));
 ```
 
-### Table Shrink/Grow Behavior
+### Table width
 
-- **Shrink** (always on): Proportionally reduces column widths to fit terminal. Wider columns shrink more aggressively. Respects `MinWidth` per column.
-- **Grow** (column-level): When `Grow = true` on a column, it expands to fill remaining terminal width after fixed columns are allocated. Multiple grow columns share remaining space evenly.
+Use `AddKeyColumn("Id")` for identifiers, `AddTextColumn("Title")` to fill spare width and `AddContentColumn("Notes")` for a second wrapping column. Use `AddOptionalColumn("Path", ColumnDrop.First)` to drop a column before shrinking the others. Keys can narrow to one cell before the other columns go below their floors.
 
 **BorderStyle:** `Rounded`, `Square`, `Doubled`, `Heavy`, `None`
 

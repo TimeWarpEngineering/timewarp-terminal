@@ -118,7 +118,7 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetMaxLines
       shortLines[3].ShouldBe("│ a     │");
       shortLines[4].ShouldBe("│ b c   │");
 
-      // The AddTextColumn preset (Grow, WordWrap) behaves the same.
+      // A text column created with AddTextColumn wraps the same way.
       Table presetTable = new TableBuilder()
         .AddTextColumn("Task", maxLines: 2)
         .AddRow("a\nb\nc")

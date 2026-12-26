@@ -25,7 +25,7 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnWidths
       // Arrange
       Table table = new TableBuilder()
         .AddColumn("Name")
-        .AddColumn(new TableColumn("Value") { Grow = true })
+        .AddColumn(new TableColumn("Value") { ColumnRole = ColumnRole.Text })
         .AddRow("A", "1")
         .Build();
 
@@ -64,8 +64,8 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnWidths
     {
       // Arrange
       Table table = new TableBuilder()
-        .AddColumn(new TableColumn("A") { Grow = true }) // natural width: 1
-        .AddColumn(new TableColumn("B") { Grow = true }) // natural width: 1
+        .AddColumn(new TableColumn("A") { ColumnRole = ColumnRole.Text }) // natural width: 1
+        .AddColumn(new TableColumn("B") { ColumnRole = ColumnRole.Text }) // natural width: 1
         .AddRow("1", "2")
         .Build();
 
@@ -84,10 +84,10 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnWidths
     public static async Task Should_not_grow_columns_beyond_max_width()
     {
       // Arrange
-      TableColumn tableColumn = new("A") { Grow = true, MaxWidth = 5 };
+      TableColumn tableColumn = new("A") { ColumnRole = ColumnRole.Text, MaxWidth = 5 };
       Table table = new TableBuilder()
         .AddColumn(tableColumn)
-        .AddColumn(new TableColumn("B") { Grow = true })
+        .AddColumn(new TableColumn("B") { ColumnRole = ColumnRole.Text })
         .AddRow("abc", "1")
         .Build();
 
@@ -108,8 +108,8 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnWidths
     public static async Task Should_stop_growing_when_all_columns_are_capped()
     {
       // Arrange - every column has a MaxWidth, so expansion must stop at the caps
-      TableColumn col1TableColumn = new("A") { Grow = true, MaxWidth = 5 };
-      TableColumn col2TableColumn = new("B") { Grow = true, MaxWidth = 5 };
+      TableColumn col1TableColumn = new("A") { ColumnRole = ColumnRole.Text, MaxWidth = 5 };
+      TableColumn col2TableColumn = new("B") { ColumnRole = ColumnRole.Text, MaxWidth = 5 };
       Table table = new TableBuilder()
         .AddColumn(col1TableColumn)
         .AddColumn(col2TableColumn)
@@ -151,9 +151,9 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnWidths
     {
       // Width 23, three one-cell columns. Overhead is 10, surplus is 10: 5, 4, 4.
       Table table = new TableBuilder()
-        .AddColumn(new TableColumn("A") { Grow = true })
-        .AddColumn(new TableColumn("B") { Grow = true })
-        .AddColumn(new TableColumn("C") { Grow = true })
+        .AddColumn(new TableColumn("A") { ColumnRole = ColumnRole.Text })
+        .AddColumn(new TableColumn("B") { ColumnRole = ColumnRole.Text })
+        .AddColumn(new TableColumn("C") { ColumnRole = ColumnRole.Text })
         .AddRow("1", "2", "3")
         .Build();
 

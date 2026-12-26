@@ -18,7 +18,7 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetNaturalWidth
   public class TableWidgetNaturalWidthTests
   {
     // Content 40+30+20+1+22 = 113. A bordered row of 5 columns adds 3*5+1 = 16. Total 129.
-    // The Grow column is one cell, below the grow floor, so a flex pass would be wider.
+    // The text column is one cell, below its floor, so a flex pass would be wider.
     private const int NaturalWidth = 129;
 
     private static readonly string ShrinkCell = new('A', 40);
@@ -34,7 +34,7 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetNaturalWidth
 
     public static async Task Should_render_natural_width_without_shrink_drop_or_grow()
     {
-      // Arrange — Shrink, no-shrink, DropPriority, and Grow are all set.
+      // Arrange — All three roles and a drop rank are present.
       Table table = WideTable();
 
       // Act
@@ -94,7 +94,7 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetNaturalWidth
     {
       // Arrange — the same flags fill a terminal and add nothing when there is no window.
       Table table = new TableBuilder()
-        .AddColumn(new TableColumn("N") { MinWidth = 20, Grow = true })
+        .AddColumn(new TableColumn("N") { MinWidth = 20, ColumnRole = ColumnRole.Text })
         .AddRow("N")
         .Build();
 
@@ -165,9 +165,9 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetNaturalWidth
     {
       _ = tableBuilder
         .AddColumn(new TableColumn("Fit"))
-        .AddColumn(new TableColumn("Hold") { Shrink = false })
-        .AddColumn(new TableColumn("Drop") { DropPriority = 1 })
-        .AddColumn(new TableColumn("G") { Grow = true })
+        .AddColumn(new TableColumn("Hold") { ColumnRole = ColumnRole.Key })
+        .AddColumn(new TableColumn("Drop") { ColumnDrop = ColumnDrop.Last })
+        .AddColumn(new TableColumn("G") { ColumnRole = ColumnRole.Text })
         .AddColumn(new TableColumn("Wide"))
         .AddRow(ShrinkCell, HoldCell, DropCell, "G", WideCell);
     }
