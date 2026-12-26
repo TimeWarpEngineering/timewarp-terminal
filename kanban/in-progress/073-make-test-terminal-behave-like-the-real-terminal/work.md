@@ -13,6 +13,7 @@ Make `TestTerminal` behave like the real terminal.
 Checked task 065's core I/O findings against the claimed tree for task 073.
 
 The obsolete Dispose comment was already absent. Removed the redundant cursor reads and unreachable ReadKey fallback. The cancellation helper now uses UnsafeAccessor for the internal constructor identified in RR-core-io-14. It still depends on that runtime signature.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T21:53:05Z
 
 ## Results
 
