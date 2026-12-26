@@ -63,7 +63,7 @@ public sealed partial class Table
   /// padding, and separator overhead. The single measurement shared with Layout.
   /// </summary>
   /// <returns>The natural width in terminal columns, or 0 when the table has no visible columns.</returns>
-  internal int MeasureNaturalWidth() => NaturalRowWidth(SelectVisibleColumns());
+  internal int MeasureNaturalWidth() => RowWidth(SelectVisibleColumns(), forDrop: false);
 
   // Each cell counts its widest explicit line. Only visible headers contribute.
   private List<VisibleColumn> SelectVisibleColumns(int? terminalWidth = null)
@@ -95,7 +95,7 @@ public sealed partial class Table
       }
     }
 
-    while (terminalWidth is int limit && visible.Count > 1 && NaturalRowWidth(visible) > limit)
+    while (terminalWidth is int limit && visible.Count > 1 && RowWidth(visible, forDrop: true) > limit)
     {
       int dropSlot = ChooseDropSlot(visible);
       if (dropSlot < 0)
@@ -109,12 +109,15 @@ public sealed partial class Table
     return visible;
   }
 
-  private int NaturalRowWidth(List<VisibleColumn> visible)
+  private int RowWidth(List<VisibleColumn> visible, bool forDrop)
   {
     int width = ColumnOverhead(visible.Count);
     for (int slot = 0; slot < visible.Count; slot++)
     {
-      width += visible[slot].Width;
+      TableColumn tableColumn = ColumnsList[visible[slot].Index];
+      width += forDrop && tableColumn.ColumnRole == ColumnRole.Text && tableColumn.WordWrap && tableColumn.MinWidth.HasValue
+        ? TextFloor(tableColumn)
+        : visible[slot].Width;
     }
 
     return width;

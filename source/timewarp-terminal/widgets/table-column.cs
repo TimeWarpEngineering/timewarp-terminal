@@ -7,8 +7,8 @@ namespace TimeWarp.Terminal;
 #region Design
 // ColumnRole controls width. ColumnDrop controls visibility for this render only.
 // Dropped cells stay on the table and return when the terminal is wide enough.
-// WordWrap and MaxLines shape rows only. They never change the Flexbox width pass: a column
-// wraps inside the width it was given, and the row grows to its tallest cell.
+// WordWrap lets the drop check use an explicit MinWidth for text columns.
+// After Flexbox assigns widths, WordWrap and MaxLines shape the rows.
 #endregion
 
 /// <summary>
