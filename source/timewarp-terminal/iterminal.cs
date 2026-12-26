@@ -10,6 +10,7 @@ namespace TimeWarp.Terminal;
 #region Design
 // Uses 'new' modifier on sync Write methods to change return type from IConsole to ITerminal.
 // This enables fluent chaining while maintaining backward compatibility with IConsole consumers.
+// ITerminal explicitly forwards synchronous IConsole writes to its own members so implementers only need the ITerminal versions.
 // Async methods inherited from IConsole (returning Task) are not re-declared.
 // Capability properties (SupportsColor, SupportsHyperlinks) allow feature detection at runtime.
 #endregion

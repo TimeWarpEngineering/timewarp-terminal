@@ -4,22 +4,22 @@
 #region Design
 // Member documentation stays attached to its member inside this region.
 #region Purpose
-// Test IConsole stream access APIs
+// Verify that chained IConsole writes return the same terminal and route output and errors correctly.
 #endregion
 
 #if !JARIBU_MULTI
 return await RunAllTests();
 #endif
 
-namespace TimeWarp.Terminal.Tests.Core.StreamAccess
+namespace TimeWarp.Terminal.Tests.Core.ConsoleWrite
 {
 
   [TestTag("IConsole")]
-  [TestTag("Stream")]
-  public class ConsoleStreamAccessTests
+  [TestTag("Chaining")]
+  public class ConsoleWriteChainingTests
   {
     [ModuleInitializer]
-    internal static void Register() => RegisterTests<ConsoleStreamAccessTests>();
+    internal static void Register() => RegisterTests<ConsoleWriteChainingTests>();
 
     public static async Task Should_chain_console_writes_on_the_same_terminal()
     {
@@ -37,5 +37,5 @@ namespace TimeWarp.Terminal.Tests.Core.StreamAccess
     }
   }
 
-} // namespace TimeWarp.Terminal.Tests.Core.StreamAccess
+} // namespace TimeWarp.Terminal.Tests.Core.ConsoleWrite
 #endregion
