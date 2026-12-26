@@ -5,10 +5,6 @@
 // Demonstrates OSC 8 clickable hyperlinks in terminal output.
 #endregion
 
-#region Design
-// GitHub issue: https://github.com/TimeWarpEngineering/timewarp-terminal/issues/95
-#endregion
-
 using TimeWarp.Terminal;
 
 TimeWarpTerminal timeWarpTerminal = TimeWarpTerminal.Default;

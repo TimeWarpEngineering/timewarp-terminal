@@ -5,10 +5,6 @@
 // Demonstrates the Panel widget for bordered boxes with headers and styled content.
 #endregion
 
-#region Design
-// GitHub issue: https://github.com/TimeWarpEngineering/timewarp-terminal/issues/90
-#endregion
-
 using TimeWarp.Terminal;
 
 TimeWarpTerminal timeWarpTerminal = TimeWarpTerminal.Default;
