@@ -4,6 +4,12 @@ namespace TimeWarp.Terminal;
 // Layout measures each widget before assigning its final cell width.
 #endregion
 
+#region Design
+// MinWidth sets a floor on flex shrink so a widget cannot silently disappear.
+// Flexbox has already considered Width when it assigns the box. RenderExact
+// ignores Width so a shrinking widget cannot push its neighbors out of place.
+#endregion
+
 /// <summary>A terminal widget that can occupy a layout box.</summary>
 public interface IWidget
 {
