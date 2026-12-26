@@ -15,16 +15,21 @@
 Confirmed both findings in the claimed tree. The key builder stored MinWidth but the width passes used natural width and then one cell.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T22:14:08Z
 - Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 6af3ae92-66bc-413c-8137-244b4ff80e56, max-turns 120, artifacts verdict.json — 2026-12-26T22:16:15Z
+- Fix pass for round 1 covers the redundant minimum check (M1), test terminology (M2) and public exception documentation (M3).
 
 ## Results
 
 Table columns now use one width role (Content, Key or Text) and a named ColumnDrop rank. The builder and layout share these settings, so a column cannot both request spare width and refuse to shrink. AddColumn(string) still creates a content column. AddKeyColumn now takes maxWidth immediately after alignment. Callers using the removed flags, raw priorities or key minWidth must update their calls. The sample, README and terminal skill show the new API.
+
+The remainder split keeps its maximum check. Text columns start at their floor, so adding spare cells cannot violate the minimum. Test comments use role names and the API docs describe undefined role and drop values.
 
 ### How to validate
 
 Smoke — Run the following commands in order. Render a table with a key, text, content and optional columns at wide and narrow widths.
 
 Expect — Optional columns disappear by rank, rightmost first on ties. Text shares spare space. Keys hold their capped natural widths until other columns reach their floors, then narrow to one cell. A wider render restores dropped columns.
+
+Initial implementation
 
 - `./bin/dev build` passed with zero errors and warnings after correcting the property names for TWA0023.
 - `dotnet run --file tests/rendering-01-width-range.cs` passed 8 tests.
@@ -34,6 +39,15 @@ Expect — Optional columns disappear by rank, rightmost first on ties. Text sha
 - `dotnet run --file tests/table-widget-09-natural-width.cs` passed 6 tests.
 - `dotnet run --file tests/table-widget-10-column-roles.cs` passed 10 tests.
 - `ganda repo audit --fix` passed 47 checks with zero failures. The existing `written-paths` advisory concerns the unmatched `[_Imports.cs]` section at `.editorconfig:11`.
+
+Round 1 fixes
+
+- `./bin/dev build` passed with zero warnings and errors.
+- `dotnet run --file tests/table-widget-07-grow.cs` passed 11 tests.
+- `dotnet run --file tests/table-widget-08-shrink-drop.cs` passed 12 tests.
+- `dotnet run --file tests/table-widget-09-natural-width.cs` passed 6 tests.
+- `dotnet run --file tests/table-widget-12-max-lines.cs` passed 8 tests.
+- `ganda repo audit --fix` passed 46 checks with zero failures. The two notices concern task 096 in a separate live walk and one unmatched written path.
 
 ## Review
 

@@ -18,7 +18,7 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetNaturalWidth
   public class TableWidgetNaturalWidthTests
   {
     // Content 40+30+20+1+22 = 113. A bordered row of 5 columns adds 3*5+1 = 16. Total 129.
-    // The Grow column is one cell, below the grow floor, so a flex pass would be wider.
+    // The text column is one cell, below its floor, so a flex pass would be wider.
     private const int NaturalWidth = 129;
 
     private static readonly string ShrinkCell = new('A', 40);

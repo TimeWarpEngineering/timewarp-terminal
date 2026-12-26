@@ -191,7 +191,7 @@ public sealed partial class Table
 
     if (columnWidthPass == ColumnWidthPass.Fit && spare >= 0)
     {
-      PlaceRemainderLeft(widths, basis, minimum, grow, maximum);
+      PlaceRemainderLeft(widths, basis, grow, maximum);
     }
 
     return widths;

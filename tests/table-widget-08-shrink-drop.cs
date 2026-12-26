@@ -129,7 +129,7 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
 
     public static async Task Should_keep_fixed_columns_drop_the_rest_when_narrow_and_show_all_when_wide()
     {
-      // Arrange - Id and Name never shrink. Note grows. Extra is the only droppable column.
+      // Arrange - Id and Name are key columns. Note grows. Extra is the only droppable column.
       // Natural widths: 2 + 6 + 4 + 10. With chrome, 35 exceeds 30 and 22 fits after Extra leaves.
       Table table = new TableBuilder()
         .AddColumn(new TableColumn("Id") { ColumnRole = ColumnRole.Key })
@@ -164,7 +164,7 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
 
     public static async Task Should_shrink_the_no_shrink_column_only_after_the_floor_is_held()
     {
-      // Id is no-shrink and 30 wide. Desc may shrink and its floor is 20. Width 50 leaves 43 for cells.
+      // Id is a 30-cell key column. Desc may shrink and its floor is 20. Width 50 leaves 43 for cells.
       // Desc stays at 20 and Id takes the other 23, instead of both being squeezed by their basis.
       Table table = new TableBuilder()
         .AddColumn(new TableColumn("Id") { ColumnRole = ColumnRole.Key })
@@ -264,7 +264,7 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
 
     public static async Task Should_not_widen_a_column_when_the_terminal_crosses_the_floor_boundary()
     {
-      // Id does not shrink and is 30 cells. Desc's floor is 20 and its content is 100 cells.
+      // Id is a 30-cell key column. Desc's floor is 20 and its content is 100 cells.
       // Width 28 holds Desc at its floor and Id at one cell. One cell narrower, Desc gives up
       // a cell and Id stays at one. Walking the width down, neither column gets wider.
       Table table = new TableBuilder()

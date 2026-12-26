@@ -177,7 +177,9 @@ public sealed class TableBuilder
   /// <returns>This builder for method chaining.</returns>
   /// <exception cref="ArgumentException"><paramref name="header"/> is empty.</exception>
   /// <exception cref="ArgumentNullException"><paramref name="header"/> is <see langword="null"/>.</exception>
-  /// <exception cref="ArgumentOutOfRangeException"><paramref name="maxLines"/> is less than 1.</exception>
+  /// <exception cref="ArgumentOutOfRangeException">
+  /// <paramref name="maxLines"/> is less than 1 or <paramref name="drop"/> is not a defined <see cref="ColumnDrop"/> member.
+  /// </exception>
   public TableBuilder AddOptionalColumn(
     string header,
     [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] ColumnDrop drop,

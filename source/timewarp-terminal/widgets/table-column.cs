@@ -101,6 +101,7 @@ public sealed class TableColumn
   /// <summary>
   /// Gets or sets the width policy. Defaults to <see cref="ColumnRole.Content"/>.
   /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">The value is not a defined <see cref="ColumnRole"/> member.</exception>
   public ColumnRole ColumnRole
   {
     get;
@@ -119,6 +120,7 @@ public sealed class TableColumn
   /// Gets or sets the drop rank. <see cref="ColumnDrop.None"/> keeps the column by default.
   /// Equal ranks drop rightmost first. The last visible column always stays.
   /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">The value is not a defined <see cref="ColumnDrop"/> member.</exception>
   public ColumnDrop ColumnDrop
   {
     get;
