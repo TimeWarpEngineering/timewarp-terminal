@@ -20,6 +20,23 @@ namespace TimeWarp.Terminal.Tests.Core.AnsiStringUtilsBasic
     [ModuleInitializer]
     internal static void Register() => RegisterTests<AnsiStringUtilsTests>();
 
+    public static async Task Should_restore_outer_style_after_each_inner_reset()
+    {
+      string text = "before " + "one".Red() + " between \e[34mtwo\e[m after";
+
+      text.Bold().ShouldBe("\e[1mbefore \e[31mone\e[0m\e[1m between \e[34mtwo\e[m\e[1m after\e[0m");
+
+      await Task.CompletedTask;
+    }
+
+    public static async Task Should_leave_a_final_reset_without_reopening_the_style()
+    {
+      "end".Red().Bold().ShouldBe("\e[1m\e[31mend\e[0m\e[0m");
+      "end\e[m".Bold().ShouldBe("\e[1mend\e[m\e[0m");
+
+      await Task.CompletedTask;
+    }
+
     public static async Task Should_place_ellipsis_within_the_column_budget()
     {
       TimeWarp.Terminal.AnsiStringUtils.TruncateWithEllipsis("abcdef", 4, TruncateMode.Start).ShouldBe("…def");

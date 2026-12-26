@@ -6,7 +6,7 @@ The repository review found the problems below. This task fixes them together.
 
 ## Checklist
 
-- [ ] **RR-ansi-text-02:** Styling text that already contains a styled part loses the outer style.
+- [x] **RR-ansi-text-02:** Styling text that already contains a styled part loses the outer style.
 
 ## What to do
 
