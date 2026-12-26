@@ -13,6 +13,7 @@
 ## Session
 
 Confirmed both findings in the claimed tree. The key builder stored MinWidth but the width passes used natural width and then one cell.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T22:14:08Z
 
 ## Results
 
