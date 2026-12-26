@@ -12,6 +12,7 @@
 Task 093 implementer, 2026-12-27. Dependency 070 supplied the instance-level Jaribu tests.
 
 Confirmed that task 070 already changed each static failure path to return 1. The remaining standalone runfile lacked a JARIBU_MULTI guard and only exercised the deleted event. Removed it and its CA1508 baseline entry. The dev test command has no files parameter.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T20:20:51Z
 
 ## Results
 
