@@ -248,7 +248,7 @@ namespace TimeWarp.Terminal.Tests.Core.PanelWidget
 
       panel.Render(5).Single().ShouldBe(" abc ");
       panel.Render(0).Single().ShouldBe(" a ");
-      panel.Content = null;
+      panel = panel with { Content = null };
       panel.Render(5).Single().ShouldBe("     ");
 
       await Task.CompletedTask;
@@ -380,8 +380,6 @@ namespace TimeWarp.Terminal.Tests.Core.PanelWidget
 
     public static async Task Should_build_independent_snapshots()
     {
-      // Regression: Build() returned the live panel instance, so building twice
-      // returned the same object and post-Build builder calls mutated it.
       // Arrange
       PanelBuilder panelBuilder = new PanelBuilder()
         .Header("First")
@@ -390,6 +388,7 @@ namespace TimeWarp.Terminal.Tests.Core.PanelWidget
 
       // Act
       Panel firstPanel = panelBuilder.Build();
+      ReferenceEquals(firstPanel, panelBuilder.Build()).ShouldBeTrue();
 
       _ = panelBuilder
         .Header("Second")
@@ -412,14 +411,13 @@ namespace TimeWarp.Terminal.Tests.Core.PanelWidget
 
     public static async Task Should_clamp_negative_padding_without_throwing()
     {
-      // Arrange - builder setters clamp; public setters still need Render-time clamp
+      // Arrange - builder setters clamp; record initializers can bypass the clamp
       Panel panel = new PanelBuilder()
         .Content("Hi")
         .Padding(-3, -2)
         .Width(20)
         .Build();
-      panel.PaddingHorizontal = -5;
-      panel.PaddingVertical = -4;
+      panel = panel with { PaddingHorizontal = -5, PaddingVertical = -4 };
 
       // Act
       string[] lines = panel.Render(80);

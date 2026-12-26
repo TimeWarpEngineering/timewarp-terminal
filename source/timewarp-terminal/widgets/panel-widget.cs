@@ -42,57 +42,57 @@ namespace TimeWarp.Terminal;
 ///     .Padding(2, 1));
 /// </code>
 /// </example>
-public sealed class Panel
+public sealed record Panel
 {
   internal Panel() { }
   /// <summary>
-  /// Gets or sets the optional header displayed in the top border or above borderless content.
+  /// Gets or initializes the optional header displayed in the top border or above borderless content.
   /// Can include ANSI color codes.
   /// </summary>
-  public string? Header { get; set; }
+  public string? Header { get; init; }
 
   /// <summary>
-  /// Gets or sets the content to display inside the panel.
+  /// Gets or initializes the content to display inside the panel.
   /// Can be multi-line (use \n) and can include ANSI color codes.
   /// </summary>
-  public string? Content { get; set; }
+  public string? Content { get; init; }
 
   /// <summary>
-  /// Gets or sets the border style for the panel.
+  /// Gets or initializes the border style for the panel.
   /// Defaults to <see cref="BorderStyle.Rounded"/>.
   /// </summary>
   [TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")]
-  public BorderStyle Border { get; set; } = BorderStyle.Rounded;
+  public BorderStyle Border { get; init; } = BorderStyle.Rounded;
 
   /// <summary>
-  /// Gets or sets the ANSI color code for the border.
+  /// Gets or initializes the ANSI color code for the border.
   /// Defaults to no color (uses terminal default).
   /// </summary>
-  public string? BorderColor { get; set; }
+  public string? BorderColor { get; init; }
 
   /// <summary>
-  /// Gets or sets the horizontal padding (left and right) inside the panel.
+  /// Gets or initializes the horizontal padding (left and right) inside the panel.
   /// Defaults to 1.
   /// </summary>
-  public int PaddingHorizontal { get; set; } = 1;
+  public int PaddingHorizontal { get; init; } = 1;
 
   /// <summary>
-  /// Gets or sets the vertical padding (top and bottom) inside the panel.
+  /// Gets or initializes the vertical padding (top and bottom) inside the panel.
   /// Defaults to 0.
   /// </summary>
-  public int PaddingVertical { get; set; }
+  public int PaddingVertical { get; init; }
 
   /// <summary>
-  /// Gets or sets the fixed width of the panel.
+  /// Gets or initializes the fixed width of the panel.
   /// If null, uses the terminal width.
   /// </summary>
-  public int? Width { get; set; }
+  public int? Width { get; init; }
 
   /// <summary>
-  /// Gets or sets whether to wrap long text at word boundaries to fit within the panel width.
+  /// Gets or initializes whether to wrap long text at word boundaries to fit within the panel width.
   /// Defaults to true.
   /// </summary>
-  public bool WordWrap { get; set; } = true;
+  public bool WordWrap { get; init; } = true;
 
   /// <summary>
   /// Renders the panel to an array of strings (one per line).
@@ -220,7 +220,7 @@ public sealed class Panel
 /// </example>
 public sealed class PanelBuilder
 {
-  private readonly Panel Panel = new();
+  private Panel Panel = new();
 
   /// <summary>
   /// Sets the header for the panel.
@@ -229,7 +229,7 @@ public sealed class PanelBuilder
   /// <returns>This builder for method chaining.</returns>
   public PanelBuilder Header(string header)
   {
-    Panel.Header = header;
+    Panel = Panel with { Header = header };
     return this;
   }
 
@@ -240,7 +240,7 @@ public sealed class PanelBuilder
   /// <returns>This builder for method chaining.</returns>
   public PanelBuilder Content(string? content)
   {
-    Panel.Content = content;
+    Panel = Panel with { Content = content };
     return this;
   }
 
@@ -251,7 +251,7 @@ public sealed class PanelBuilder
   /// <returns>This builder for method chaining.</returns>
   public PanelBuilder Border([TypeStemIdentifier("Public contract name; a type-stem rename would break callers.")] BorderStyle style)
   {
-    Panel.Border = style;
+    Panel = Panel with { Border = style };
     return this;
   }
 
@@ -262,7 +262,7 @@ public sealed class PanelBuilder
   /// <returns>This builder for method chaining.</returns>
   public PanelBuilder BorderColor(string color)
   {
-    Panel.BorderColor = color;
+    Panel = Panel with { BorderColor = color };
     return this;
   }
 
@@ -274,8 +274,11 @@ public sealed class PanelBuilder
   /// <returns>This builder for method chaining.</returns>
   public PanelBuilder Padding(int horizontal, int vertical)
   {
-    Panel.PaddingHorizontal = Math.Max(0, horizontal);
-    Panel.PaddingVertical = Math.Max(0, vertical);
+    Panel = Panel with
+    {
+      PaddingHorizontal = Math.Max(0, horizontal),
+      PaddingVertical = Math.Max(0, vertical)
+    };
     return this;
   }
 
@@ -286,7 +289,7 @@ public sealed class PanelBuilder
   /// <returns>This builder for method chaining.</returns>
   public PanelBuilder PaddingHorizontal(int padding)
   {
-    Panel.PaddingHorizontal = Math.Max(0, padding);
+    Panel = Panel with { PaddingHorizontal = Math.Max(0, padding) };
     return this;
   }
 
@@ -297,7 +300,7 @@ public sealed class PanelBuilder
   /// <returns>This builder for method chaining.</returns>
   public PanelBuilder PaddingVertical(int padding)
   {
-    Panel.PaddingVertical = Math.Max(0, padding);
+    Panel = Panel with { PaddingVertical = Math.Max(0, padding) };
     return this;
   }
 
@@ -308,7 +311,7 @@ public sealed class PanelBuilder
   /// <returns>This builder for method chaining.</returns>
   public PanelBuilder Width(int width)
   {
-    Panel.Width = width;
+    Panel = Panel with { Width = width };
     return this;
   }
 
@@ -319,28 +322,14 @@ public sealed class PanelBuilder
   /// <returns>This builder for method chaining.</returns>
   public PanelBuilder WordWrap(bool wrap)
   {
-    Panel.WordWrap = wrap;
+    Panel = Panel with { WordWrap = wrap };
     return this;
   }
 
   /// <summary>
-  /// Builds a <see cref="Panel"/> snapshot of the current builder state.
-  /// Each call returns an independent panel; mutating the builder afterwards
-  /// does not affect previously built instances.
+  /// Returns the current immutable <see cref="Panel"/> snapshot.
+  /// Builder changes create a new snapshot and leave earlier ones unchanged.
   /// </summary>
   /// <returns>The configured panel.</returns>
-  public Panel Build()
-  {
-    return new Panel
-    {
-      Header = Panel.Header,
-      Content = Panel.Content,
-      Border = Panel.Border,
-      BorderColor = Panel.BorderColor,
-      PaddingHorizontal = Panel.PaddingHorizontal,
-      PaddingVertical = Panel.PaddingVertical,
-      Width = Panel.Width,
-      WordWrap = Panel.WordWrap
-    };
-  }
+  public Panel Build() => Panel;
 }

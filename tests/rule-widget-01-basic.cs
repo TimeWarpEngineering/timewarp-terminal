@@ -174,8 +174,6 @@ namespace TimeWarp.Terminal.Tests.Core.RuleWidget
 
     public static async Task Should_build_independent_snapshots()
     {
-      // Regression: Build() returned the live rule instance, so building twice
-      // returned the same object and post-Build builder calls mutated it.
       // Arrange
       RuleBuilder ruleBuilder = new RuleBuilder()
         .Title("First")
@@ -183,6 +181,7 @@ namespace TimeWarp.Terminal.Tests.Core.RuleWidget
 
       // Act
       Rule firstRule = ruleBuilder.Build();
+      ReferenceEquals(firstRule, ruleBuilder.Build()).ShouldBeTrue();
 
       _ = ruleBuilder
         .Title("Second")
