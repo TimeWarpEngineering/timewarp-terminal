@@ -14,6 +14,7 @@ Tidy `AnsiStringUtils`.
 Task 084 implementer, 2026-12-27. Confirmed all three findings in the claimed source.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T19:24:38Z
 - Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 3bf5d1cb-12eb-4895-a472-817cb49c7743, max-turns 120, artifacts verdict.json — 2026-12-26T19:26:04Z
+- Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T19:27:59Z
 
 ## Results
 
