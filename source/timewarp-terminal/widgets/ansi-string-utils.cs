@@ -1,5 +1,3 @@
-#region Design
-// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -7,9 +5,9 @@ namespace TimeWarp.Terminal;
 #endregion
 
 #region Design
-// AnsiRegex covers the full ANSI escape surface, not just SGR: CSI with any final byte (so cursor
+// AnsiRegex recognizes ESC-prefixed CSI with any valid final byte (so cursor
 // movement, erase, and private modes are invisible to measurement), any OSC command terminated by
-// BEL or ST (terminator optional so truncated sequences still strip), and two-byte ESC sequences
+// BEL or ESC \ (terminator optional so truncated sequences still strip), and two-byte ESC sequences
 // with final byte 0x40-0x5F excluding '[' and ']' which open CSI/OSC. [GeneratedRegex] keeps the
 // library AOT-compatible (IsAotCompatible).
 // WrapText tokenizes on breakable whitespace in visible text. U+00A0, U+2007 and U+202F never
@@ -33,6 +31,9 @@ namespace TimeWarp.Terminal;
 /// </summary>
 public static partial class AnsiStringUtils
 {
+  // Measure and render widget labels with the same single-line text.
+  internal static string SingleLine(string text) => text.ReplaceLineEndings(" ");
+
   /// <summary>
   /// OSC 8 sequence that terminates the active hyperlink.
   /// </summary>
@@ -51,10 +52,10 @@ public static partial class AnsiStringUtils
   private static partial Regex AnsiRegex();
 
   /// <summary>
-  /// Removes all ANSI escape codes from a string.
+  /// Removes supported CSI, OSC and two-byte ESC sequences from a string.
   /// </summary>
   /// <param name="text">The text potentially containing ANSI escape codes.</param>
-  /// <returns>The text with all ANSI escape codes removed.</returns>
+  /// <returns>The text with supported escape sequences removed.</returns>
   /// <example>
   /// <code>
   /// string styled = "\x1b[31mError\x1b[0m";
@@ -217,17 +218,57 @@ public static partial class AnsiStringUtils
     return TakeVisibleFromStart(text, maxWidth);
   }
 
+  private const string TruncationMarker = "…";
+  internal static int TruncationMarkerWidth => GetVisibleLength(TruncationMarker);
+
+  /// <summary>
+  /// Fits text to a terminal column limit, placing a plain ellipsis at the start, middle
+  /// or end when the text overflows. Wide graphemes are never split. Middle truncation
+  /// gives the extra column to the start when the remaining width is odd.
+  /// </summary>
+  public static string TruncateWithEllipsis(string? text, int maxWidth, TruncateMode truncateMode)
+  {
+    if (string.IsNullOrEmpty(text) || maxWidth <= 0)
+    {
+      return string.Empty;
+    }
+
+    if (GetVisibleLength(text) <= maxWidth)
+    {
+      return text;
+    }
+
+    int keptWidth = maxWidth - TruncationMarkerWidth;
+    if (keptWidth <= 0)
+    {
+      return keptWidth == 0 ? TruncationMarker : string.Empty;
+    }
+
+    if (truncateMode == TruncateMode.Start)
+    {
+      return TruncationMarker + TakeVisibleFromEnd(text, keptWidth);
+    }
+
+    if (truncateMode == TruncateMode.Middle)
+    {
+      int endWidth = keptWidth / 2;
+      string end = endWidth > 0 ? TakeVisibleFromEnd(text, endWidth) : string.Empty;
+      return TakeVisibleFromStart(text, keptWidth - endWidth) + TruncationMarker + end;
+    }
+
+    return TakeVisibleFromStart(text, keptWidth) + TruncationMarker;
+  }
+
   /// <summary>
   /// Takes up to <paramref name="maxColumns"/> visible columns from the start of the text,
   /// keeping embedded ANSI codes in their original positions. Never splits a wide grapheme.
   /// If the text is cut while SGR styling or a hyperlink is active, closing sequences are
   /// appended so the style does not bleed past the kept portion.
   /// </summary>
-  internal static string TakeVisibleFromStart(string text, int maxColumns)
+  private static string TakeVisibleFromStart(string text, int maxColumns)
   {
     StringBuilder resultStringBuilder = new();
-    StringBuilder sgrStateStringBuilder = new();
-    string? hyperlinkState = null;
+    AnsiState ansiState = new();
     int width = 0;
     bool cut = false;
 
@@ -241,15 +282,15 @@ public static partial class AnsiStringUtils
       if (textSegment.IsAnsiCode)
       {
         _ = resultStringBuilder.Append(textSegment.Text);
-        UpdateAnsiState(sgrStateStringBuilder, ref hyperlinkState, textSegment.Text);
+        ansiState.Apply(textSegment.Text);
         continue;
       }
 
-      TextElementEnumerator textElementEnumerator = StringInfo.GetTextElementEnumerator(textSegment.Text);
-      while (textElementEnumerator.MoveNext())
+      ReadOnlySpan<char> remaining = textSegment.Text.AsSpan();
+      while (!remaining.IsEmpty)
       {
-        string grapheme = textElementEnumerator.GetTextElement();
-        int graphemeWidth = UnicodeWidth.GetTextWidth(grapheme);
+        ReadOnlySpan<char> grapheme = UnicodeWidth.ReadGrapheme(ref remaining);
+        int graphemeWidth = UnicodeWidth.GetGraphemeWidth(grapheme);
 
         if (width + graphemeWidth > maxColumns)
         {
@@ -264,15 +305,7 @@ public static partial class AnsiStringUtils
 
     if (cut)
     {
-      if (hyperlinkState is not null)
-      {
-        _ = resultStringBuilder.Append(HyperlinkClose);
-      }
-
-      if (sgrStateStringBuilder.Length > 0)
-      {
-        _ = resultStringBuilder.Append(AnsiColors.Reset);
-      }
+      ansiState.AppendClose(resultStringBuilder);
     }
 
     return resultStringBuilder.ToString();
@@ -284,25 +317,76 @@ public static partial class AnsiStringUtils
   /// splits a wide grapheme. SGR styling and any hyperlink established by the discarded
   /// prefix are replayed before the kept tail so it renders with its original style.
   /// </summary>
-  internal static string TakeVisibleFromEnd(string text, int maxColumns)
+  private static string TakeVisibleFromEnd(string text, int maxColumns)
   {
     List<TextSegment> segments = ParseTextSegments(text);
 
-    // First pass: collect grapheme widths to find the grapheme-aligned keep width from the end
+    int skipWidth = GetPrefixWidthToSkip(segments, maxColumns);
+    if (skipWidth == 0)
+    {
+      return text;
+    }
+
+    // Fold discarded-prefix codes into carry state, emit the kept span verbatim
+    StringBuilder keptStringBuilder = new();
+    AnsiState ansiState = new();
+    int accumulated = 0;
+
+    foreach (TextSegment textSegment in segments)
+    {
+      if (textSegment.IsAnsiCode)
+      {
+        if (accumulated < skipWidth)
+        {
+          ansiState.Apply(textSegment.Text);
+        }
+        else
+        {
+          _ = keptStringBuilder.Append(textSegment.Text);
+        }
+
+        continue;
+      }
+
+      ReadOnlySpan<char> remaining = textSegment.Text.AsSpan();
+      while (!remaining.IsEmpty)
+      {
+        ReadOnlySpan<char> grapheme = UnicodeWidth.ReadGrapheme(ref remaining);
+
+        if (accumulated < skipWidth)
+        {
+          accumulated += UnicodeWidth.GetGraphemeWidth(grapheme);
+        }
+        else
+        {
+          _ = keptStringBuilder.Append(grapheme);
+        }
+      }
+    }
+
+    StringBuilder resultStringBuilder = new();
+    ansiState.AppendOpen(resultStringBuilder);
+    _ = resultStringBuilder.Append(keptStringBuilder);
+    return resultStringBuilder.ToString();
+  }
+
+  private static int GetPrefixWidthToSkip(List<TextSegment> segments, int maxColumns)
+  {
     List<int> graphemeWidths = [];
     int totalWidth = 0;
 
-    foreach (TextSegment segmentTextSegment in segments)
+    foreach (TextSegment textSegment in segments)
     {
-      if (segmentTextSegment.IsAnsiCode)
+      if (textSegment.IsAnsiCode)
       {
         continue;
       }
 
-      TextElementEnumerator graphemeEnumTextElementEnumerator = StringInfo.GetTextElementEnumerator(segmentTextSegment.Text);
-      while (graphemeEnumTextElementEnumerator.MoveNext())
+      ReadOnlySpan<char> remaining = textSegment.Text.AsSpan();
+      while (!remaining.IsEmpty)
       {
-        int graphemeWidth = UnicodeWidth.GetTextWidth(graphemeEnumTextElementEnumerator.GetTextElement());
+        ReadOnlySpan<char> grapheme = UnicodeWidth.ReadGrapheme(ref remaining);
+        int graphemeWidth = UnicodeWidth.GetGraphemeWidth(grapheme);
         graphemeWidths.Add(graphemeWidth);
         totalWidth += graphemeWidth;
       }
@@ -310,7 +394,7 @@ public static partial class AnsiStringUtils
 
     if (totalWidth <= maxColumns)
     {
-      return text;
+      return 0;
     }
 
     int keepWidth = 0;
@@ -324,58 +408,6 @@ public static partial class AnsiStringUtils
       keepWidth += graphemeWidths[i];
     }
 
-    int skipWidth = totalWidth - keepWidth;
-
-    // Second pass: fold discarded-prefix codes into carry state, emit the kept span verbatim
-    StringBuilder keptStringBuilder = new();
-    StringBuilder sgrStateStringBuilder = new();
-    string? hyperlinkState = null;
-    int accumulated = 0;
-
-    foreach (TextSegment other2segmentTextSegment in segments)
-    {
-      if (other2segmentTextSegment.IsAnsiCode)
-      {
-        if (accumulated < skipWidth)
-        {
-          UpdateAnsiState(sgrStateStringBuilder, ref hyperlinkState, other2segmentTextSegment.Text);
-        }
-        else
-        {
-          _ = keptStringBuilder.Append(other2segmentTextSegment.Text);
-        }
-
-        continue;
-      }
-
-      TextElementEnumerator other2graphemeEnumTextElementEnumerator = StringInfo.GetTextElementEnumerator(other2segmentTextSegment.Text);
-      while (other2graphemeEnumTextElementEnumerator.MoveNext())
-      {
-        string grapheme = other2graphemeEnumTextElementEnumerator.GetTextElement();
-
-        if (accumulated < skipWidth)
-        {
-          accumulated += UnicodeWidth.GetTextWidth(grapheme);
-        }
-        else
-        {
-          _ = keptStringBuilder.Append(grapheme);
-        }
-      }
-    }
-
-    StringBuilder resultStringBuilder = new();
-    _ = resultStringBuilder.Append(sgrStateStringBuilder);
-
-    if (hyperlinkState is not null)
-    {
-      _ = resultStringBuilder.Append(hyperlinkState);
-    }
-
-    _ = resultStringBuilder.Append(keptStringBuilder);
-
-    return resultStringBuilder.ToString();
+    return totalWidth - keepWidth;
   }
-
 }
-#endregion

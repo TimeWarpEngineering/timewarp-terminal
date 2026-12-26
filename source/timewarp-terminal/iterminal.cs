@@ -1,5 +1,3 @@
-#region Design
-// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -10,6 +8,7 @@ namespace TimeWarp.Terminal;
 #region Design
 // Uses 'new' modifier on sync Write methods to change return type from IConsole to ITerminal.
 // This enables fluent chaining while maintaining backward compatibility with IConsole consumers.
+// ITerminal explicitly forwards synchronous IConsole writes to its own members so implementers only need the ITerminal versions.
 // Async methods inherited from IConsole (returning Task) are not re-declared.
 // Capability properties (SupportsColor, SupportsHyperlinks) allow feature detection at runtime.
 #endregion
@@ -51,6 +50,15 @@ public interface ITerminal : IConsole
   /// <param name="message">The value to write. If null, only the line terminator is written.</param>
   /// <returns>This terminal instance for fluent chaining.</returns>
   new ITerminal WriteErrorLine(string? message = null);
+
+  /// <inheritdoc />
+  IConsole IConsole.Write(string message) => Write(message);
+
+  /// <inheritdoc />
+  IConsole IConsole.WriteLine(string? message) => WriteLine(message);
+
+  /// <inheritdoc />
+  IConsole IConsole.WriteErrorLine(string? message) => WriteErrorLine(message);
 
   /// <summary>
   /// Obtains the next character or function key pressed by the user.
@@ -214,7 +222,7 @@ public interface ITerminal : IConsole
   /// </value>
   /// <remarks>
   /// Supported terminals include Windows Terminal, iTerm2, VS Code terminal,
-  /// Hyper, Konsole, and GNOME Terminal 3.26+.
+  /// Hyper, Ghostty, Konsole, and GNOME Terminal 3.26+.
   /// Detection is a heuristic based on environment variables; the default implementation
   /// returns <c>false</c> when output is redirected or the terminal is not recognized.
   /// </remarks>
@@ -335,4 +343,3 @@ public interface ITerminal : IConsole
   /// </remarks>
   bool KeyAvailable { get; }
 }
-#endregion

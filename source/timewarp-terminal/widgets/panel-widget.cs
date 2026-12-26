@@ -1,5 +1,3 @@
-#region Design
-// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -7,7 +5,9 @@ namespace TimeWarp.Terminal;
 #endregion
 
 #region Design
-// Padding is clamped to >= 0 at render. Bordered width floors at 2 + 2*padH + 1 so contentAreaWidth
+// Padding is clamped to >= 0 at render. The border takes zero or two cells. A borderless header
+// occupies one left-aligned row above the vertical padding, clipped to the padded content area.
+// Width floors at border cells + 2*padH + 1 so contentAreaWidth
 // is naturally >= 1 and every rendered line shares the same visible width. Content newlines are
 // split by AnsiStringUtils.SplitLines (CRLF and lone CR -> LF, styling closed per line) so a
 // leftover CR cannot rewind the cursor over the left border. Every content row is rendered at
@@ -46,7 +46,7 @@ public sealed class Panel
 {
   internal Panel() { }
   /// <summary>
-  /// Gets or sets the optional header to display in the top border.
+  /// Gets or sets the optional header displayed in the top border or above borderless content.
   /// Can include ANSI color codes.
   /// </summary>
   public string? Header { get; set; }
@@ -101,42 +101,29 @@ public sealed class Panel
   /// <returns>The rendered panel lines.</returns>
   public string[] Render(int terminalWidth = 80)
   {
-    if (Border == BorderStyle.None)
-    {
-      return RenderWithoutBorder();
-    }
-
-    return RenderWithBorder(terminalWidth);
-  }
-
-  private string[] RenderWithoutBorder()
-  {
-    if (string.IsNullOrEmpty(Content))
-    {
-      return [];
-    }
-
-    return [.. AnsiStringUtils.SplitLines(Content)];
-  }
-
-  private string[] RenderWithBorder(int terminalWidth)
-  {
+    bool hasBorder = Border != BorderStyle.None;
+    int borderWidth = hasBorder ? 2 : 0;
     int width = Width ?? terminalWidth;
     int paddingHorizontal = Math.Max(0, PaddingHorizontal);
     int paddingVertical = Math.Max(0, PaddingVertical);
 
     // Floor at borders + horizontal padding + at least 1 content column
-    width = Math.Max(width, 2 + (2 * paddingHorizontal) + 1);
+    width = Math.Max(width, borderWidth + (2 * paddingHorizontal) + 1);
+    int contentAreaWidth = width - borderWidth - (2 * paddingHorizontal);
+    string padding = new(' ', paddingHorizontal);
+    BorderGlyphs borderGlyphs = BorderGlyphs.For(Border);
+    string edge = hasBorder ? borderGlyphs.Vertical.ToString() : "";
+    if (hasBorder && !string.IsNullOrEmpty(BorderColor))
+    {
+      edge = BorderColor + edge + AnsiColors.Reset;
+    }
 
-    char topLeft = BoxChars.GetTopLeft(Border);
-    char topRight = BoxChars.GetTopRight(Border);
-    char bottomLeft = BoxChars.GetBottomLeft(Border);
-    char bottomRight = BoxChars.GetBottomRight(Border);
-    char horizontal = BoxChars.GetHorizontal(Border);
-    char vertical = BoxChars.GetVertical(Border);
-
-    // Content area width = total width - 2 borders - 2×horizontal padding
-    int contentAreaWidth = width - 2 - (2 * paddingHorizontal);
+    string RenderRow(string content)
+    {
+      string truncated = AnsiStringUtils.TruncateVisible(content, contentAreaWidth);
+      string padded = AnsiStringUtils.PadRightVisible(truncated, contentAreaWidth);
+      return $"{edge}{padding}{padded}{padding}{edge}";
+    }
 
     // Split content into lines and optionally wrap
     IReadOnlyList<string> contentLines = string.IsNullOrEmpty(Content)
@@ -147,53 +134,48 @@ public sealed class Panel
 
     List<string> result = [];
 
-    // Render top border with optional header
-    result.Add(RenderTopBorder(width, topLeft, topRight, horizontal));
-
-    // Render vertical padding rows
-    for (int i = 0; i < paddingVertical; i++)
+    string header = AnsiStringUtils.SingleLine(Header ?? "");
+    if (hasBorder)
     {
-      result.Add(RenderEmptyContentRow(vertical, contentAreaWidth, paddingHorizontal));
+      result.Add(RenderTopBorder(width, header, borderGlyphs));
+    }
+    else if (header.Length > 0)
+    {
+      result.Add(RenderRow(header));
     }
 
-    // Render content rows
-    foreach (string line in contentLines)
+    IEnumerable<string> paddingRows = paddingVertical > 0
+      ? Enumerable.Repeat(RenderRow(""), paddingVertical)
+      : [];
+    result.AddRange(paddingRows);
+    foreach (string line in contentLines.DefaultIfEmpty(""))
     {
-      result.Add(RenderContentRow(line, vertical, contentAreaWidth, paddingHorizontal));
+      result.Add(RenderRow(line));
     }
 
-    // Handle empty content
-    if (contentLines.Count == 0)
+    result.AddRange(paddingRows);
+    if (hasBorder)
     {
-      result.Add(RenderEmptyContentRow(vertical, contentAreaWidth, paddingHorizontal));
+      result.Add(RenderBottomBorder(width, borderGlyphs));
     }
-
-    // Render vertical padding rows
-    for (int i = 0; i < paddingVertical; i++)
-    {
-      result.Add(RenderEmptyContentRow(vertical, contentAreaWidth, paddingHorizontal));
-    }
-
-    // Render bottom border
-    result.Add(RenderBottomBorder(width, bottomLeft, bottomRight, horizontal));
 
     return [.. result];
   }
 
-  private string RenderTopBorder(int width, char topLeft, char topRight, char horizontal)
+  private string RenderTopBorder(int width, string header, BorderGlyphs borderGlyphs)
   {
     string colorStart = !string.IsNullOrEmpty(BorderColor) ? BorderColor : "";
     string colorEnd = !string.IsNullOrEmpty(BorderColor) ? AnsiColors.Reset : "";
 
-    if (string.IsNullOrEmpty(Header))
+    if (header.Length == 0)
     {
       // Simple top border without header
-      string line = new(horizontal, width - 2);
-      return $"{colorStart}{topLeft}{line}{topRight}{colorEnd}";
+      string line = new(borderGlyphs.Horizontal, width - 2);
+      return $"{colorStart}{borderGlyphs.TopLeft}{line}{borderGlyphs.TopRight}{colorEnd}";
     }
 
     // Top border with header
-    int headerVisibleLength = AnsiStringUtils.GetVisibleLength(Header);
+    int headerVisibleLength = AnsiStringUtils.GetVisibleLength(header);
 
     // Format: ╭─ Header ─────────────╮
     // Need: corner + dash + space + header + space + dashes + corner
@@ -202,45 +184,25 @@ public sealed class Panel
     if (width < minimumWidth)
     {
       // Not enough space, just render simple border
-      string line = new(horizontal, width - 2);
-      return $"{colorStart}{topLeft}{line}{topRight}{colorEnd}";
+      string line = new(borderGlyphs.Horizontal, width - 2);
+      return $"{colorStart}{borderGlyphs.TopLeft}{line}{borderGlyphs.TopRight}{colorEnd}";
     }
 
     // Calculate remaining space for dashes after header
     int remainingForDashes = width - 2 - 4 - headerVisibleLength; // -2 corners, -4 for "─ " and " ─"
-    string rightDashes = new(horizontal, remainingForDashes);
+    string rightDashes = new(borderGlyphs.Horizontal, remainingForDashes);
 
-    return $"{colorStart}{topLeft}{horizontal}{colorEnd} {Header} {colorStart}{rightDashes}{horizontal}{topRight}{colorEnd}";
+    return $"{colorStart}{borderGlyphs.TopLeft}{borderGlyphs.Horizontal}{colorEnd} {header} {colorStart}{rightDashes}{borderGlyphs.Horizontal}{borderGlyphs.TopRight}{colorEnd}";
   }
 
-  private string RenderBottomBorder(int width, char bottomLeft, char bottomRight, char horizontal)
+  private string RenderBottomBorder(int width, BorderGlyphs borderGlyphs)
   {
     string colorStart = !string.IsNullOrEmpty(BorderColor) ? BorderColor : "";
     string colorEnd = !string.IsNullOrEmpty(BorderColor) ? AnsiColors.Reset : "";
 
-    string line = new(horizontal, width - 2);
-    return $"{colorStart}{bottomLeft}{line}{bottomRight}{colorEnd}";
+    string line = new(borderGlyphs.Horizontal, width - 2);
+    return $"{colorStart}{borderGlyphs.BottomLeft}{line}{borderGlyphs.BottomRight}{colorEnd}";
   }
-
-  private string RenderContentRow(string content, char vertical, int contentAreaWidth, int paddingHorizontal)
-  {
-    string colorStart = !string.IsNullOrEmpty(BorderColor) ? BorderColor : "";
-    string colorEnd = !string.IsNullOrEmpty(BorderColor) ? AnsiColors.Reset : "";
-
-    string padding = new(' ', paddingHorizontal);
-
-    // Truncate (ANSI-aware, grapheme-aware, no ellipsis) then pad to exactly the content area width
-    string truncatedContent = AnsiStringUtils.TruncateVisible(content, contentAreaWidth);
-    string paddedContent = AnsiStringUtils.PadRightVisible(truncatedContent, contentAreaWidth);
-
-    return $"{colorStart}{vertical}{colorEnd}{padding}{paddedContent}{padding}{colorStart}{vertical}{colorEnd}";
-  }
-
-  private string RenderEmptyContentRow(char vertical, int contentAreaWidth, int paddingHorizontal)
-  {
-    return RenderContentRow("", vertical, contentAreaWidth, paddingHorizontal);
-  }
-
 }
 
 /// <summary>
@@ -256,7 +218,7 @@ public sealed class Panel
 ///     .Build();
 /// </code>
 /// </example>
-public sealed class PanelBuilder : IBuilder<Panel>
+public sealed class PanelBuilder
 {
   private readonly Panel Panel = new();
 
@@ -381,12 +343,4 @@ public sealed class PanelBuilder : IBuilder<Panel>
       WordWrap = Panel.WordWrap
     };
   }
-
-  /// <summary>
-  /// Builds a <see cref="Panel"/> snapshot of the current builder state.
-  /// Explicit alternative to <see cref="Build"/>.
-  /// </summary>
-  /// <returns>The configured panel.</returns>
-  public Panel ToPanel() => Build();
 }
-#endregion

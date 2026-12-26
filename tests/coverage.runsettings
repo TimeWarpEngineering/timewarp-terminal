@@ -7,7 +7,7 @@
           <CodeCoverage>
             <ModulePaths>
               <Include>
-                <ModulePath>.*TimeWarp\.Terminal(\.Layout)?\.dll$</ModulePath>
+                <ModulePath>.*TimeWarp\.Terminal\.dll$</ModulePath>
               </Include>
             </ModulePaths>
           </CodeCoverage>

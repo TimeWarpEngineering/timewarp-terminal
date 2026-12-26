@@ -1,4 +1,5 @@
 #!/usr/bin/env -S dotnet --
+#:property AssemblyName=TimeWarp.Terminal.Tests
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
 #region Design
@@ -152,57 +153,38 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticProperties
       await Task.CompletedTask;
     }
 
-    public static async Task Should_require_both_stdin_and_stdout_for_is_interactive()
+    public static async Task Should_detect_capabilities_independently_of_the_host()
     {
-      // Arrange
-      TimeWarpTerminal timeWarpTerminal = TimeWarpTerminal.Default;
+      (bool stdin, bool stdout, string key, string? value, bool interactive, bool color, bool links)[] cases =
+      [
+        (false, false, "TERM_PROGRAM", null,       true,  true,  false),
+        (true,  false, "TERM_PROGRAM", "ghostty",  false, true,  true),
+        (false, true,  "TERM_PROGRAM", "ghostty",  false, false, false),
+        (true,  true,  "WT_SESSION",   "session",  false, false, false),
+        (false, false, "NO_COLOR",     "",         true,  true,  false),
+        (false, false, "NO_COLOR",     "0",        true,  false, false),
+        (false, false, "TERM",         "dumb",     true,  false, false),
+        (false, false, "TERM",         "xterm",    true,  true,  false),
+        (false, false, "TERM_PROGRAM", "unknown",  true,  true,  false),
+        (false, false, "TERM_PROGRAM", "vscode",   true,  true,  true),
+        (false, false, "TERM_PROGRAM", "iTerm.app", true,  true,  true),
+        (false, false, "TERM_PROGRAM", "Hyper",    true,  true,  true),
+        (false, false, "TERM_PROGRAM", "ghostty",  true,  true,  true),
+        (false, false, "WT_SESSION",   "",         true,  true,  true),
+        (false, false, "KONSOLE_VERSION", "1",     true,  true,  true),
+        (false, false, "VTE_VERSION",  "bad",      true,  true,  false),
+        (false, false, "VTE_VERSION",  "4999",     true,  true,  false),
+        (false, false, "VTE_VERSION",  "5000",     true,  true,  true),
+        (false, false, "VTE_VERSION",  "6000",     true,  true,  true)
+      ];
 
-      // Act
-      bool interactive = timeWarpTerminal.IsInteractive;
-
-      // Assert - interactive requires BOTH stdin and stdout attached to a terminal
-      // (e.g., `app | tee` redirects stdout only and must not report interactive)
-      bool expected = !Console.IsInputRedirected && !Console.IsOutputRedirected;
-      interactive.ShouldBe(expected);
-
-      await Task.CompletedTask;
-    }
-
-    public static async Task Should_disable_color_when_no_color_is_non_empty()
-    {
-      // Arrange
-      string? original = Environment.GetEnvironmentVariable("NO_COLOR");
-
-      try
+      foreach ((bool stdin, bool stdout, string key, string? value, bool interactive, bool color, bool links) in cases)
       {
-        Environment.SetEnvironmentVariable("NO_COLOR", "1");
-
-        // Act & Assert - a non-empty NO_COLOR disables color regardless of terminal state
-        TimeWarpTerminal.Default.SupportsColor.ShouldBeFalse();
-      }
-      finally
-      {
-        Environment.SetEnvironmentVariable("NO_COLOR", original);
-      }
-
-      await Task.CompletedTask;
-    }
-
-    public static async Task Should_disable_color_when_term_is_dumb()
-    {
-      // Arrange
-      string? original = Environment.GetEnvironmentVariable("TERM");
-
-      try
-      {
-        Environment.SetEnvironmentVariable("TERM", "dumb");
-
-        // Act & Assert
-        TimeWarpTerminal.Default.SupportsColor.ShouldBeFalse();
-      }
-      finally
-      {
-        Environment.SetEnvironmentVariable("TERM", original);
+        TerminalCapabilities terminalCapabilities = new(stdin, stdout, name => name == key ? value : null);
+        string scenario = $"stdin redirected={stdin}, stdout redirected={stdout}, {key}={value}";
+        terminalCapabilities.IsInteractive.ShouldBe(interactive, scenario);
+        terminalCapabilities.SupportsColor.ShouldBe(color, scenario);
+        terminalCapabilities.SupportsHyperlinks.ShouldBe(links, scenario);
       }
 
       await Task.CompletedTask;

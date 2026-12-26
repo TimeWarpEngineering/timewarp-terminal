@@ -1,5 +1,3 @@
-#region Design
-// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -26,7 +24,7 @@ namespace TimeWarp.Terminal;
 ///     .Build();
 /// </code>
 /// </example>
-public sealed class TableBuilder : IBuilder<Table>
+public sealed class TableBuilder
 {
   private readonly Table Table = new();
 
@@ -305,19 +303,6 @@ public sealed class TableBuilder : IBuilder<Table>
   }
 
   /// <summary>
-  /// Expands the table to fill the terminal width.
-  /// </summary>
-  /// <remarks>
-  /// Has no effect when the border style is <see cref="BorderStyle.None"/>; borderless tables always render at their natural width.
-  /// </remarks>
-  /// <returns>This builder for method chaining.</returns>
-  public TableBuilder Expand()
-  {
-    Table.Expand = true;
-    return this;
-  }
-
-  /// <summary>
   /// Builds a <see cref="Table"/> snapshot of the current builder state.
   /// Each call returns an independent table; mutating the builder afterwards
   /// does not affect previously built tables.
@@ -330,8 +315,7 @@ public sealed class TableBuilder : IBuilder<Table>
       Border = Table.Border,
       BorderColor = Table.BorderColor,
       ShowHeaders = Table.ShowHeaders,
-      ShowRowSeparators = Table.ShowRowSeparators,
-      Expand = Table.Expand
+      ShowRowSeparators = Table.ShowRowSeparators
     };
 
     // Copy the lists so the snapshot is independent of the builder.
@@ -348,12 +332,4 @@ public sealed class TableBuilder : IBuilder<Table>
 
     return table;
   }
-
-  /// <summary>
-  /// Builds a <see cref="Table"/> snapshot of the current builder state.
-  /// Explicit alternative to <see cref="Build"/>.
-  /// </summary>
-  /// <returns>The configured table.</returns>
-  public Table ToTable() => Build();
 }
-#endregion

@@ -1,5 +1,3 @@
-#region Design
-// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -170,4 +168,3 @@ public interface IConsole
   /// <param name="writer">A <see cref="TextWriter"/> that represents the new standard error output stream.</param>
   void SetError([TypeStemIdentifier("Matches System.Console.")] TextWriter writer);
 }
-#endregion

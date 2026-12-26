@@ -1,8 +1,5 @@
 {
   // Per-repo configuration for TimeWarp.Terminal dev-cli
-  "checkVersionConfig": {
-    "checkVersionStrategy": "nuget-search"
-  },
   // Additions to PullRequestBuildClassifier (dev workflow on a pull request).
   // samples/** is a build root: dev workflow verifies every sample, so sample
   // markdown changes still build. readme.md and assets/logo.png are packed into

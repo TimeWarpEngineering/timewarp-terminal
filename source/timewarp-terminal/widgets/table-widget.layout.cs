@@ -1,5 +1,3 @@
-#region Design
-// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -8,12 +6,7 @@ namespace TimeWarp.Terminal;
 
 #region Design
 // A dropped or zero-width column is omitted from the header, every row, and the borders.
-// The truncation marker is the single-cell ellipsis U+2026, held in TruncationMarker.
-// Kept content is the column width minus that marker's measured width, so the arithmetic
-// does not hardcode the marker as 1 or 3 columns. Middle mode gives the leftover column
-// to the start half. A column narrower than the marker plus one content column renders
-// the marker alone, clipped so the result is never wider than the column. The default
-// minimum column width is that same floor.
+// The default minimum width fits the ellipsis and one content column.
 // A logical row is one or more physical lines. Each visible cell is formatted to a list of lines
 // (FormatCell): headers are one truncated line; data cells split on explicit line breaks for every
 // column, then wrap (WordWrap) or truncate each line with the column's TruncateMode. MaxLines keeps
@@ -25,13 +18,9 @@ namespace TimeWarp.Terminal;
 
 public sealed partial class Table
 {
-  private const string TruncationMarker = "…";
-
   private const int MinimumKeptContentColumns = 1;
 
-  private static int TruncationMarkerWidth => AnsiStringUtils.GetVisibleLength(TruncationMarker);
-
-  private static int DefaultMinColumnWidth => TruncationMarkerWidth + MinimumKeptContentColumns;
+  private static int DefaultMinColumnWidth => AnsiStringUtils.TruncationMarkerWidth + MinimumKeptContentColumns;
 
   private string[] RenderWithoutBorder(List<VisibleColumn> visible)
   {
@@ -56,44 +45,34 @@ public sealed partial class Table
   {
     List<string> lines = [];
 
-    char horizontal = BoxChars.GetHorizontal(Border);
-    char vertical = BoxChars.GetVertical(Border);
-    char topLeft = BoxChars.GetTopLeft(Border);
-    char topRight = BoxChars.GetTopRight(Border);
-    char bottomLeft = BoxChars.GetBottomLeft(Border);
-    char bottomRight = BoxChars.GetBottomRight(Border);
-    char topT = BoxChars.GetTopT(Border);
-    char bottomT = BoxChars.GetBottomT(Border);
-    char leftT = BoxChars.GetLeftT(Border);
-    char rightT = BoxChars.GetRightT(Border);
-    char cross = BoxChars.GetCross(Border);
+    BorderGlyphs borderGlyphs = BorderGlyphs.For(Border);
 
     // Top border
-    lines.Add(RenderHorizontalBorder(visible, horizontal, topLeft, topRight, topT));
+    lines.Add(RenderHorizontalBorder(visible, borderGlyphs.Horizontal, borderGlyphs.TopLeft, borderGlyphs.TopRight, borderGlyphs.TopT));
 
     // Header row if enabled
     if (ShowHeaders)
     {
-      lines.AddRange(RenderRow(HeaderCells(), visible, vertical, isHeader: true));
+      lines.AddRange(RenderRow(HeaderCells(), visible, borderGlyphs.Vertical, isHeader: true));
 
       // Header separator
-      lines.Add(RenderHorizontalBorder(visible, horizontal, leftT, rightT, cross));
+      lines.Add(RenderHorizontalBorder(visible, borderGlyphs.Horizontal, borderGlyphs.LeftT, borderGlyphs.RightT, borderGlyphs.Cross));
     }
 
     // Data rows. A separator goes between logical rows, never between the lines of one row.
     for (int i = 0; i < RowsList.Count; i++)
     {
-      lines.AddRange(RenderRow(RowsList[i], visible, vertical, isHeader: false));
+      lines.AddRange(RenderRow(RowsList[i], visible, borderGlyphs.Vertical, isHeader: false));
 
       // Row separator (except after last row)
       if (ShowRowSeparators && i < RowsList.Count - 1)
       {
-        lines.Add(RenderHorizontalBorder(visible, horizontal, leftT, rightT, cross));
+        lines.Add(RenderHorizontalBorder(visible, borderGlyphs.Horizontal, borderGlyphs.LeftT, borderGlyphs.RightT, borderGlyphs.Cross));
       }
     }
 
     // Bottom border
-    lines.Add(RenderHorizontalBorder(visible, horizontal, bottomLeft, bottomRight, bottomT));
+    lines.Add(RenderHorizontalBorder(visible, borderGlyphs.Horizontal, borderGlyphs.BottomLeft, borderGlyphs.BottomRight, borderGlyphs.BottomT));
 
     return [.. lines];
   }
@@ -127,7 +106,7 @@ public sealed partial class Table
   private string[] HeaderCells() => [.. ColumnsList.Select(HeaderText)];
 
   // A header is always one line, so line breaks inside it become spaces.
-  private static string HeaderText(TableColumn tableColumn) => tableColumn.Header.ReplaceLineEndings(" ");
+  private static string HeaderText(TableColumn tableColumn) => AnsiStringUtils.SingleLine(tableColumn.Header);
 
   // One logical row: every visible cell formatted to its lines, then rowHeight physical lines,
   // top-aligned. vertical is the border character, or null for a borderless table.
@@ -207,15 +186,7 @@ public sealed partial class Table
   {
     if (isHeader)
     {
-      string header = cellValue.ReplaceLineEndings(" ");
-
-      // Apply header color if the column has one
-      if (!string.IsNullOrEmpty(tableColumn.HeaderColor))
-      {
-        header = tableColumn.HeaderColor + header + AnsiColors.Reset;
-      }
-
-      return [FitLine(header, width, tableColumn.TruncateMode)];
+      return [AnsiStringUtils.TruncateWithEllipsis(cellValue, width, tableColumn.TruncateMode)];
     }
 
     // MaxLines inserts a space only between explicit lines. A wrapped piece keeps its separator
@@ -253,13 +224,13 @@ public sealed partial class Table
         _ = overflowStringBuilder.Append(lines[i]);
       }
 
-      cappedLine = TruncateWithEllipsis(overflowStringBuilder.ToString(), width, TruncateMode.End);
+      cappedLine = AnsiStringUtils.TruncateWithEllipsis(overflowStringBuilder.ToString(), width, TruncateMode.End);
     }
 
     List<string> result = [];
     for (int i = 0; i < keptCount; i++)
     {
-      result.Add(FitLine(lines[i], width, tableColumn.TruncateMode));
+      result.Add(AnsiStringUtils.TruncateWithEllipsis(lines[i], width, tableColumn.TruncateMode));
     }
 
     if (cappedLine is not null)
@@ -268,13 +239,6 @@ public sealed partial class Table
     }
 
     return result;
-  }
-
-  private static string FitLine(string line, int width, TruncateMode truncateMode)
-  {
-    return AnsiStringUtils.GetVisibleLength(line) > width
-      ? TruncateWithEllipsis(line, width, truncateMode)
-      : line;
   }
 
   private static string AlignCell(string content, int width, Alignment alignment)
@@ -287,46 +251,4 @@ public sealed partial class Table
       _ => AnsiStringUtils.PadRightVisible(content, width)
     };
   }
-
-  private static string TruncateWithEllipsis(string text, int maxWidth, TruncateMode truncateMode)
-  {
-    // Too narrow for one content column plus the marker: the marker alone, never wider than maxWidth.
-    if (maxWidth < DefaultMinColumnWidth)
-    {
-      return maxWidth >= TruncationMarkerWidth ? TruncationMarker : string.Empty;
-    }
-
-    if (AnsiStringUtils.GetVisibleLength(text) <= maxWidth)
-    {
-      return text; // No truncation needed
-    }
-
-    int keptWidth = maxWidth - TruncationMarkerWidth;
-
-    // ANSI codes in the kept visible span stay in place; the ellipsis is always plain:
-    // TakeVisibleFromStart closes any style active at the cut, and TakeVisibleFromEnd replays
-    // the style established by the discarded prefix so the kept tail keeps its color.
-    return truncateMode switch
-    {
-      TruncateMode.Start => TruncationMarker + AnsiStringUtils.TakeVisibleFromEnd(text, keptWidth),
-      TruncateMode.Middle => TruncateMiddle(text, maxWidth),
-      TruncateMode.End => AnsiStringUtils.TakeVisibleFromStart(text, keptWidth) + TruncationMarker,
-      _ => AnsiStringUtils.TakeVisibleFromStart(text, keptWidth) + TruncationMarker
-    };
-  }
-
-  private static string TruncateMiddle(string text, int maxWidth)
-  {
-    int availableWidth = maxWidth - TruncationMarkerWidth;
-    // The extra column goes to the start half.
-    int startWidth = availableWidth / 2 + availableWidth % 2;
-    int endWidth = availableWidth - startWidth;
-    string end = endWidth > 0
-      ? AnsiStringUtils.TakeVisibleFromEnd(text, endWidth)
-      : string.Empty;
-
-    return AnsiStringUtils.TakeVisibleFromStart(text, startWidth) + TruncationMarker + end;
-  }
-
 }
-#endregion

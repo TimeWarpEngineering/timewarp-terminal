@@ -1,5 +1,3 @@
-#region Design
-// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Reasoned opt-out for a field, property, or parameter whose name cannot follow its type stem.
 #endregion
@@ -16,7 +14,7 @@ namespace TimeWarp.Terminal;
   AttributeTargets.Field | AttributeTargets.Property | AttributeTargets.Parameter,
   AllowMultiple = false,
   Inherited = false)]
-public sealed class TypeStemIdentifierAttribute : Attribute
+internal sealed class TypeStemIdentifierAttribute : Attribute
 {
   public TypeStemIdentifierAttribute(string reason)
   {
@@ -26,4 +24,3 @@ public sealed class TypeStemIdentifierAttribute : Attribute
 
   public string Reason { get; }
 }
-#endregion

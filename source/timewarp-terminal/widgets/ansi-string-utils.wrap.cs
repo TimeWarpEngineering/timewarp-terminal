@@ -1,5 +1,3 @@
-#region Design
-// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -8,7 +6,8 @@ namespace TimeWarp.Terminal;
 
 #region Design
 // Same type as ansi-string-utils.cs. Wrap reads the private ANSI regex and hyperlink closer.
-// SplitLines is the one place that turns explicit newlines into lines. It normalizes \r\n and
+// SplitLines expands each tab to four spaces so width is independent of terminal tab stops.
+// It is the one place that turns explicit newlines into lines. It normalizes \r\n and
 // \r to \n and makes each line self-contained: SGR and OSC 8 state still open at a line end is
 // closed there and replayed at the start of the next line, so a style never reaches the padding
 // or border that follows. WrapLines is SplitLines followed by WrapText on each line. Table, Panel,
@@ -54,8 +53,7 @@ public static partial class AnsiStringUtils
     List<string> words = TokenizeWords(ParseTextSegments(text));
 
     // Track active state to carry across lines (SGR and hyperlink are independent channels)
-    StringBuilder sgrStateStringBuilder = new();
-    string? hyperlinkState = null;
+    AnsiState ansiState = new();
     StringBuilder currentLineStringBuilder = new();
     int currentLineWidth = 0;
 
@@ -64,7 +62,7 @@ public static partial class AnsiStringUtils
       int tokenWidth = GetVisibleLength(token);
       if (currentLineWidth + tokenWidth <= maxWidth)
       {
-        AppendWord(currentLineStringBuilder, sgrStateStringBuilder, ref hyperlinkState, token);
+        AppendWord(currentLineStringBuilder, ansiState, token);
         currentLineWidth += tokenWidth;
         continue;
       }
@@ -75,18 +73,18 @@ public static partial class AnsiStringUtils
       int wordWidth = hasSeparator ? GetVisibleLength(word) : tokenWidth;
       if (currentLineWidth > 0 && currentLineWidth + wordWidth > maxWidth)
       {
-        StartNewLine(result, currentLineStringBuilder, sgrStateStringBuilder, hyperlinkState);
+        StartNewLine(result, currentLineStringBuilder, ansiState);
         currentLineWidth = 0;
       }
 
       if (wordWidth <= maxWidth)
       {
-        AppendWord(currentLineStringBuilder, sgrStateStringBuilder, ref hyperlinkState, word);
+        AppendWord(currentLineStringBuilder, ansiState, word);
         currentLineWidth += wordWidth;
       }
       else
       {
-        BreakLongWord(word, maxWidth, result, currentLineStringBuilder, ref currentLineWidth, sgrStateStringBuilder, ref hyperlinkState);
+        currentLineWidth = BreakLongWord(word, maxWidth, result, currentLineStringBuilder, ansiState);
       }
 
       int separatorWidth = tokenWidth - wordWidth;
@@ -123,7 +121,7 @@ public static partial class AnsiStringUtils
   /// <remarks>
   /// SGR styling or an OSC 8 hyperlink still active at the end of a line is closed there and
   /// opened again at the start of the next line, so each line can be padded or bordered on its own.
-  /// Lines with no active style are returned unchanged.
+  /// Each tab expands to four spaces.
   /// </remarks>
   /// <example>
   /// <code>
@@ -139,36 +137,21 @@ public static partial class AnsiStringUtils
     }
 
     string[] rawLines = text
+      .Replace("\t", "    ", StringComparison.Ordinal)
       .Replace("\r\n", "\n", StringComparison.Ordinal)
       .Replace('\r', '\n')
       .Split('\n');
 
     List<string> lines = [];
-    StringBuilder sgrStateStringBuilder = new();
-    string? hyperlinkState = null;
+    AnsiState ansiState = new();
     StringBuilder lineStringBuilder = new();
 
     foreach (string rawLine in rawLines)
     {
       _ = lineStringBuilder.Clear();
-      _ = lineStringBuilder.Append(sgrStateStringBuilder);
-      if (hyperlinkState is not null)
-      {
-        _ = lineStringBuilder.Append(hyperlinkState);
-      }
-
-      AppendWord(lineStringBuilder, sgrStateStringBuilder, ref hyperlinkState, rawLine);
-
-      if (hyperlinkState is not null)
-      {
-        _ = lineStringBuilder.Append(HyperlinkClose);
-      }
-
-      if (sgrStateStringBuilder.Length > 0)
-      {
-        _ = lineStringBuilder.Append(AnsiColors.Reset);
-      }
-
+      ansiState.AppendOpen(lineStringBuilder);
+      AppendWord(lineStringBuilder, ansiState, rawLine);
+      ansiState.AppendClose(lineStringBuilder);
       lines.Add(lineStringBuilder.ToString());
     }
 
@@ -281,7 +264,7 @@ public static partial class AnsiStringUtils
   /// <summary>
   /// Appends a word to the current line and updates the active state from any ANSI codes it contains.
   /// </summary>
-  private static void AppendWord(StringBuilder currentLineStringBuilder, StringBuilder sgrStateStringBuilder, ref string? hyperlinkState, string word)
+  private static void AppendWord(StringBuilder currentLineStringBuilder, AnsiState ansiState, string word)
   {
     _ = currentLineStringBuilder.Append(word);
 
@@ -292,7 +275,7 @@ public static partial class AnsiStringUtils
 
     foreach (Match match in AnsiRegex().Matches(word))
     {
-      UpdateAnsiState(sgrStateStringBuilder, ref hyperlinkState, match.Value);
+      ansiState.Apply(match.Value);
     }
   }
 
@@ -300,28 +283,12 @@ public static partial class AnsiStringUtils
   /// Finishes the current line (closing any active SGR styling and hyperlink so state does not
   /// bleed past the break), adds it to the result, and seeds the new line with the active state.
   /// </summary>
-  private static void StartNewLine(List<string> result, StringBuilder currentLineStringBuilder, StringBuilder sgrStateStringBuilder, string? hyperlinkState)
+  private static void StartNewLine(List<string> result, StringBuilder currentLineStringBuilder, AnsiState ansiState)
   {
-    if (hyperlinkState is not null)
-    {
-      _ = currentLineStringBuilder.Append(HyperlinkClose);
-    }
-
-    if (sgrStateStringBuilder.Length > 0)
-    {
-      _ = currentLineStringBuilder.Append(AnsiColors.Reset);
-    }
-
+    ansiState.AppendClose(currentLineStringBuilder);
     result.Add(currentLineStringBuilder.ToString());
-
-    // Re-open active channels on the new line
     _ = currentLineStringBuilder.Clear();
-    _ = currentLineStringBuilder.Append(sgrStateStringBuilder);
-
-    if (hyperlinkState is not null)
-    {
-      _ = currentLineStringBuilder.Append(hyperlinkState);
-    }
+    ansiState.AppendOpen(currentLineStringBuilder);
   }
 
   /// <summary>
@@ -331,36 +298,35 @@ public static partial class AnsiStringUtils
   /// <remarks>
   /// A grapheme wider than <paramref name="maxWidth"/> is dropped (same as <see cref="TruncateVisible"/>).
   /// </remarks>
-  private static void BreakLongWord
+  private static int BreakLongWord
   (
     string word,
     int maxWidth,
     List<string> result,
     StringBuilder currentLineStringBuilder,
-    ref int currentLineWidth,
-    StringBuilder sgrStateStringBuilder,
-    ref string? hyperlinkState
+    AnsiState ansiState
   )
   {
+    int currentLineWidth = 0;
     foreach (TextSegment textSegment in ParseTextSegments(word))
     {
       if (textSegment.IsAnsiCode)
       {
         _ = currentLineStringBuilder.Append(textSegment.Text);
-        UpdateAnsiState(sgrStateStringBuilder, ref hyperlinkState, textSegment.Text);
+        ansiState.Apply(textSegment.Text);
         continue;
       }
 
-      TextElementEnumerator textElementEnumerator = StringInfo.GetTextElementEnumerator(textSegment.Text);
-      while (textElementEnumerator.MoveNext())
+      ReadOnlySpan<char> remaining = textSegment.Text.AsSpan();
+      while (!remaining.IsEmpty)
       {
-        string grapheme = textElementEnumerator.GetTextElement();
+        ReadOnlySpan<char> grapheme = UnicodeWidth.ReadGrapheme(ref remaining);
 
-        int graphemeWidth = UnicodeWidth.GetTextWidth(grapheme);
+        int graphemeWidth = UnicodeWidth.GetGraphemeWidth(grapheme);
 
         if (currentLineWidth + graphemeWidth > maxWidth && currentLineWidth > 0)
         {
-          StartNewLine(result, currentLineStringBuilder, sgrStateStringBuilder, hyperlinkState);
+          StartNewLine(result, currentLineStringBuilder, ansiState);
           currentLineWidth = 0;
         }
 
@@ -373,37 +339,52 @@ public static partial class AnsiStringUtils
         currentLineWidth += graphemeWidth;
       }
     }
+
+    return currentLineWidth;
   }
 
   private static bool IsBreakSpace(char c) =>
     char.IsWhiteSpace(c) && c is not ('\u00A0' or '\u2007' or '\u202F');
 
-  /// <summary>
-  /// Updates the active line-carry state from an ANSI code. SGR codes accumulate and an SGR reset
-  /// clears them; OSC 8 hyperlinks are an independent channel opened by a non-empty URL and
-  /// cleared by an empty one (an SGR reset does NOT clear the hyperlink). Other sequences
-  /// (cursor movement, erase, titles) are one-shot actions and never carried across lines.
-  /// </summary>
-  private static void UpdateAnsiState(StringBuilder stringBuilder, ref string? hyperlinkState, string ansiCode)
+  // Closing a line leaves both channels intact for replay on the next line.
+  private sealed class AnsiState
   {
-    if (ansiCode is "\x1b[0m" or "\x1b[m")
+    private readonly StringBuilder SgrStringBuilder = new();
+    private string? Hyperlink;
+
+    public void Apply(string ansiCode)
     {
-      // SGR reset clears styling only — the hyperlink channel is independent
-      _ = stringBuilder.Clear();
-    }
-    else if (ansiCode.StartsWith("\x1b]8;", StringComparison.Ordinal))
-    {
-      // Non-empty URL opens a hyperlink; empty URL closes it
-      string url = ExtractHyperlinkUrl(ansiCode);
-      hyperlinkState = url.Length == 0 ? null : ansiCode;
-    }
-    else if (ansiCode.StartsWith("\x1b[", StringComparison.Ordinal) && ansiCode.EndsWith('m', StringComparison.Ordinal))
-    {
-      // SGR styling (colors, bold, ...) accumulates
-      _ = stringBuilder.Append(ansiCode);
+      if (ansiCode is "\x1b[0m" or "\x1b[m")
+      {
+        _ = SgrStringBuilder.Clear();
+      }
+      else if (ansiCode.StartsWith("\x1b]8;", StringComparison.Ordinal))
+      {
+        Hyperlink = ExtractHyperlinkUrl(ansiCode).Length == 0 ? null : ansiCode;
+      }
+      else if (ansiCode.StartsWith("\x1b[", StringComparison.Ordinal) && ansiCode.EndsWith('m', StringComparison.Ordinal))
+      {
+        _ = SgrStringBuilder.Append(ansiCode);
+      }
     }
 
-    // Everything else (other CSI, other OSC, two-byte ESC sequences) is not style state
+    public void AppendClose(StringBuilder stringBuilder)
+    {
+      if (Hyperlink is not null)
+      {
+        _ = stringBuilder.Append(HyperlinkClose);
+      }
+
+      if (SgrStringBuilder.Length > 0)
+      {
+        _ = stringBuilder.Append(AnsiColors.Reset);
+      }
+    }
+
+    public void AppendOpen(StringBuilder stringBuilder)
+    {
+      _ = stringBuilder.Append(SgrStringBuilder).Append(Hyperlink);
+    }
   }
 
   /// <summary>
@@ -434,4 +415,3 @@ public static partial class AnsiStringUtils
   }
 
 }
-#endregion

@@ -1,5 +1,3 @@
-#region Design
-// Member documentation stays attached to its member inside this region.
 // CA1822: Analyzer bug - doesn't recognize C# 14 extension block receiver 'text' as instance data
 #pragma warning disable CA1822
 
@@ -167,55 +165,5 @@ public static class AnsiColorExtensions
     public string Strikethrough() => text.WithStyle(AnsiColors.Strikethrough);
 
     #endregion
-
-    #region Common CSS Named Colors
-
-    /// <summary>Applies orange foreground color.</summary>
-    public string Orange() => text.WithStyle(AnsiColors.Orange);
-
-    /// <summary>Applies pink foreground color.</summary>
-    public string Pink() => text.WithStyle(AnsiColors.Pink);
-
-    /// <summary>Applies purple foreground color.</summary>
-    public string Purple() => text.WithStyle(AnsiColors.Purple);
-
-    /// <summary>Applies gold foreground color.</summary>
-    public string Gold() => text.WithStyle(AnsiColors.Gold);
-
-    /// <summary>Applies coral foreground color.</summary>
-    public string Coral() => text.WithStyle(AnsiColors.Coral);
-
-    /// <summary>Applies crimson foreground color.</summary>
-    public string Crimson() => text.WithStyle(AnsiColors.Crimson);
-
-    /// <summary>Applies teal foreground color.</summary>
-    public string Teal() => text.WithStyle(AnsiColors.Teal);
-
-    /// <summary>Applies navy foreground color.</summary>
-    public string Navy() => text.WithStyle(AnsiColors.Navy);
-
-    /// <summary>Applies olive foreground color.</summary>
-    public string Olive() => text.WithStyle(AnsiColors.Olive);
-
-    /// <summary>Applies maroon foreground color.</summary>
-    public string Maroon() => text.WithStyle(AnsiColors.Maroon);
-
-    /// <summary>Applies lime foreground color.</summary>
-    public string Lime() => text.WithStyle(AnsiColors.Lime);
-
-    /// <summary>Applies aqua foreground color.</summary>
-    public string Aqua() => text.WithStyle(AnsiColors.Aqua);
-
-    /// <summary>Applies silver foreground color.</summary>
-    public string Silver() => text.WithStyle(AnsiColors.Silver);
-
-    /// <summary>Applies indigo foreground color.</summary>
-    public string Indigo() => text.WithStyle(AnsiColors.Indigo);
-
-    /// <summary>Applies violet foreground color.</summary>
-    public string Violet() => text.WithStyle(AnsiColors.Violet);
-
-    #endregion
   }
 }
-#endregion

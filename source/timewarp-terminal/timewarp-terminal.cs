@@ -1,5 +1,3 @@
-#region Design
-// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -9,7 +7,6 @@ namespace TimeWarp.Terminal;
 
 #region Design
 // Singleton pattern with public static Default property for convenient access.
-// Explicit interface implementations (IConsole.Write) hide base interface methods from public API.
 // IOExceptions silently swallowed because redirected output is a valid runtime scenario.
 // Hyperlink detection uses environment variable heuristics for major terminal emulators.
 // Color support respects the NO_COLOR spec (non-empty value disables color) and TERM=dumb.
@@ -25,7 +22,6 @@ namespace TimeWarp.Terminal;
 /// <remarks>
 /// This class provides the production terminal implementation for console applications
 /// requiring interactive features such as REPL, tab completion, and arrow key navigation.
-/// For testing scenarios, use <see cref="TestTerminal"/> or create a custom implementation.
 /// </remarks>
 public sealed partial class TimeWarpTerminal : ITerminal
 {
@@ -43,17 +39,11 @@ public sealed partial class TimeWarpTerminal : ITerminal
   }
 
   /// <inheritdoc />
-  IConsole IConsole.Write(string message) => Write(message);
-
-  /// <inheritdoc />
   public ITerminal WriteLine(string? message = null)
   {
     Console.WriteLine(message ?? string.Empty);
     return this;
   }
-
-  /// <inheritdoc />
-  IConsole IConsole.WriteLine(string? message) => WriteLine(message);
 
   /// <inheritdoc />
   public Task WriteLineAsync(string? message = null)
@@ -65,9 +55,6 @@ public sealed partial class TimeWarpTerminal : ITerminal
     Console.Error.WriteLine(message ?? string.Empty);
     return this;
   }
-
-  /// <inheritdoc />
-  IConsole IConsole.WriteErrorLine(string? message) => WriteErrorLine(message);
 
   /// <inheritdoc />
   public Task WriteErrorLineAsync(string? message = null)
@@ -145,70 +132,17 @@ public sealed partial class TimeWarpTerminal : ITerminal
   public ConsoleKeyInfo ReadKey(bool intercept)
     => Console.ReadKey(intercept);
 
-  /// <inheritdoc />
-  public bool IsInteractive
-    => !Console.IsInputRedirected && !Console.IsOutputRedirected;
+  private static TerminalCapabilities TerminalCapabilities =>
+    new(Console.IsInputRedirected, Console.IsOutputRedirected, Environment.GetEnvironmentVariable);
 
   /// <inheritdoc />
-  public bool SupportsColor
-    => !Console.IsOutputRedirected
-      && Environment.GetEnvironmentVariable("NO_COLOR") is not { Length: > 0 }
-      && !string.Equals(Environment.GetEnvironmentVariable("TERM"), "dumb", StringComparison.Ordinal);
+  public bool IsInteractive => TerminalCapabilities.IsInteractive;
 
   /// <inheritdoc />
-  public bool SupportsHyperlinks => DetectHyperlinkSupport();
+  public bool SupportsColor => TerminalCapabilities.SupportsColor;
 
-  /// <summary>
-  /// Detects whether the terminal supports OSC 8 hyperlinks based on environment variables.
-  /// </summary>
-  private static bool DetectHyperlinkSupport()
-  {
-    // No hyperlinks if output is redirected
-    if (Console.IsOutputRedirected)
-    {
-      return false;
-    }
-
-    // Windows Terminal
-    if (Environment.GetEnvironmentVariable("WT_SESSION") is not null)
-    {
-      return true;
-    }
-
-    // VS Code integrated terminal
-    if (Environment.GetEnvironmentVariable("TERM_PROGRAM") == "vscode")
-    {
-      return true;
-    }
-
-    // iTerm2
-    if (Environment.GetEnvironmentVariable("TERM_PROGRAM") == "iTerm.app")
-    {
-      return true;
-    }
-
-    // Konsole
-    if (Environment.GetEnvironmentVariable("KONSOLE_VERSION") is not null)
-    {
-      return true;
-    }
-
-    // GNOME Terminal (VTE 0.50+ / version 5000+)
-    string? vteVersion = Environment.GetEnvironmentVariable("VTE_VERSION");
-    if (vteVersion is not null && int.TryParse(vteVersion, out int version) && version >= 5000)
-    {
-      return true;
-    }
-
-    // Hyper terminal
-    if (Environment.GetEnvironmentVariable("TERM_PROGRAM") == "Hyper")
-    {
-      return true;
-    }
-
-    // Default: assume no support for unknown terminals
-    return false;
-  }
+  /// <inheritdoc />
+  public bool SupportsHyperlinks => TerminalCapabilities.SupportsHyperlinks;
 
   /// <inheritdoc />
   public event ConsoleCancelEventHandler? CancelKeyPress
@@ -410,4 +344,3 @@ public sealed partial class TimeWarpTerminal : ITerminal
     }
   }
 }
-#endregion

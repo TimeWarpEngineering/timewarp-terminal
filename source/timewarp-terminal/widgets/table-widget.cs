@@ -1,5 +1,3 @@
-#region Design
-// Member documentation stays attached to its member inside this region.
 namespace TimeWarp.Terminal;
 
 #region Purpose
@@ -7,21 +5,14 @@ namespace TimeWarp.Terminal;
 #endregion
 
 #region Design
-// Cell truncation preserves ANSI escape codes for all TruncateMode values: codes within the kept
-// visible span stay in their original positions, and for Start/Middle the style established by the
-// discarded prefix is replayed before the kept tail (AnsiStringUtils.TakeVisibleFromEnd), so a
-// color opened before the cut still styles the kept text. The ellipsis is always PLAIN: any style
-// active at a cut boundary is closed with a reset (AnsiStringUtils.TakeVisibleFromStart) so
-// styling never bleeds into the ellipsis, padding, or borders. The marker is the single
-// character U+2026 (one terminal column). Cuts are grapheme-aware and never
-// split a wide (two-column) grapheme; a straddling grapheme is dropped and AlignCell pads the
-// shortfall.
+// AnsiStringUtils.TruncateWithEllipsis preserves cell styling and keeps the ellipsis plain.
+// AlignCell pads the remaining column when a wide grapheme cannot fit at the cut.
 // Width measurement lives in table-widget.widths.cs. Row rendering lives in table-widget.layout.cs.
 // A column with DropPriority is omitted from a render that cannot fit its natural width.
 // Columns and Rows stay intact.
 // RenderNatural sizes every column to its content width, capped by MaxWidth. It does not
-// shrink, drop, grow, or expand, and MinWidth does not widen a column. Render(int) still
-// fits the explicit width, including shrink, drop, grow, and expand.
+// shrink, drop, or grow, and MinWidth does not widen a column. Render(int) still
+// fits the explicit width, including shrink, drop, and grow.
 #endregion
 
 /// <summary>
@@ -73,15 +64,6 @@ public sealed partial class Table
   /// Defaults to <c>false</c>.
   /// </summary>
   public bool ShowRowSeparators { get; set; }
-
-  /// <summary>
-  /// Gets or sets a value indicating whether the table should expand to fill the terminal width.
-  /// Defaults to <c>false</c>.
-  /// </summary>
-  /// <remarks>
-  /// Has no effect when <see cref="Border"/> is <see cref="BorderStyle.None"/>; borderless tables always render at their natural width.
-  /// </remarks>
-  public bool Expand { get; set; }
 
   /// <summary>
   /// Gets or sets the ANSI color code for the border.
@@ -172,7 +154,7 @@ public sealed partial class Table
   /// <summary>
   /// Renders the table to an array of strings (one per line).
   /// </summary>
-  /// <param name="terminalWidth">The width to fit, including shrink, drop, grow, and expand.</param>
+  /// <param name="terminalWidth">The width to fit, including shrink, drop, and grow.</param>
   /// <returns>The rendered table lines. Empty when the table has no visible columns or the width cannot fit the chrome.</returns>
   /// <remarks>
   /// This fits the explicit width. It does not consult whether output is redirected.
@@ -192,7 +174,7 @@ public sealed partial class Table
   /// Content wider than that cap wraps when <see cref="TableColumn.WordWrap"/> is set and is
   /// truncated otherwise. Columns are not shrunk, truncated
   /// to a window, or removed by <see cref="TableColumn.DropPriority"/>.
-  /// <see cref="TableColumn.MinWidth"/>, <see cref="TableColumn.Grow"/>, and <see cref="Expand"/>
+  /// <see cref="TableColumn.MinWidth"/> and <see cref="TableColumn.Grow"/>
   /// add no width. <see cref="Render(int)"/> still fits an explicit width.
   /// </remarks>
   public string[] RenderNatural()
@@ -216,4 +198,3 @@ public sealed partial class Table
   }
 
 }
-#endregion

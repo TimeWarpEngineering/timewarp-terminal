@@ -5,10 +5,6 @@
 // Demonstrates OSC 8 clickable hyperlinks in terminal output.
 #endregion
 
-#region Design
-// GitHub issue: https://github.com/TimeWarpEngineering/timewarp-terminal/issues/95
-#endregion
-
 using TimeWarp.Terminal;
 
 TimeWarpTerminal timeWarpTerminal = TimeWarpTerminal.Default;
@@ -91,7 +87,7 @@ else
   timeWarpTerminal
     .WriteLine("   Your terminal doesn't support OSC 8 hyperlinks.")
     .WriteLine("   The text still displays, but won't be clickable.")
-    .WriteLine("   Supported terminals: Windows Terminal, iTerm2, VS Code, Hyper, Konsole, GNOME Terminal 3.26+");
+    .WriteLine("   Supported terminals: Windows Terminal, iTerm2, VS Code, Hyper, Ghostty, Konsole, GNOME Terminal 3.26+");
 }
 
 timeWarpTerminal.WriteLine();
