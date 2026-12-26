@@ -178,11 +178,10 @@ Embedded ANSI from string extensions like `.Green()` is the caller's responsibil
 
 ### Format Culture
 
-Format overloads (`Terminal.Write("{0:N2}", value)` etc.) use the current culture,
-matching `System.Console`. Set `Terminal.FormatProvider = CultureInfo.InvariantCulture`
-for deterministic output; `null` (default) resolves `CurrentCulture` per call.
-Inside a `Terminal.Use` scope, that assignment affects only the current async flow.
-Outside a scope, it affects the whole process.
+Use `Terminal.Write($"{value:N2}")` for the current culture. For invariant output,
+use `Terminal.Write(FormattableString.Invariant($"{value:N2}"))`.
+
+<!-- why: task 100 removed composite formatting on 2026-12-27 -->
 
 ### Unicode Width
 
@@ -219,7 +218,7 @@ Assert.Contains("error message", terminal.ErrorOutput);
 ### Static Terminal Testing
 
 `Terminal.Use` accepts any `ITerminal` and redirects static calls in the current
-async flow. Disposing the scope restores the previous terminal and format provider.
+async flow. Disposing the scope restores the previous terminal.
 Give each parallel test its own `TestTerminal` to keep captured output separate.
 <!-- why: task 083 review M1 identified stale guidance for the compatibility wrapper -->
 

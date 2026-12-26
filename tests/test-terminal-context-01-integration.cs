@@ -21,30 +21,23 @@ namespace TimeWarp.Terminal.Tests.Core.TestTerminalContextIntegration
     [ModuleInitializer]
     internal static void Register() => RegisterTests<TestTerminalContextIntegrationTests>();
 
-    public static async Task Should_scope_any_terminal_and_restore_nested_formatting()
+    public static async Task Should_restore_each_terminal_after_nested_scopes()
     {
       ITerminal terminal = Terminal.Instance;
-      IFormatProvider? formatProvider = Terminal.FormatProvider;
       using TestTerminal testTerminal = new();
 
       using (Terminal.Use(testTerminal))
       {
-        Terminal.FormatProvider = System.Globalization.CultureInfo.InvariantCulture;
         using (Terminal.Use(TimeWarpTerminal.Default))
         {
-          Terminal.FormatProvider.ShouldBe(System.Globalization.CultureInfo.InvariantCulture);
-          Terminal.FormatProvider = null;
           await Task.Yield();
           Terminal.Instance.ShouldBe(TimeWarpTerminal.Default);
-          Terminal.FormatProvider.ShouldBeNull();
         }
 
         Terminal.Instance.ShouldBe(testTerminal);
-        Terminal.FormatProvider.ShouldBe(System.Globalization.CultureInfo.InvariantCulture);
       }
 
       Terminal.Instance.ShouldBe(terminal);
-      Terminal.FormatProvider.ShouldBe(formatProvider);
     }
 
     public static async Task Should_reject_null_without_changing_the_active_scope()
@@ -142,56 +135,6 @@ namespace TimeWarp.Terminal.Tests.Core.TestTerminalContextIntegration
       Terminal.Instance.ShouldBe(terminal);
 
       await Task.CompletedTask;
-    }
-
-    public static async Task Should_isolate_format_provider_across_parallel_use_scopes()
-    {
-      IFormatProvider? formatProvider = Terminal.FormatProvider;
-      using TestTerminal terminalATestTerminal = new();
-      using TestTerminal terminalBTestTerminal = new();
-      System.Globalization.NumberFormatInfo commaProviderNumberFormatInfo = new() { NumberDecimalSeparator = "," };
-      System.Globalization.NumberFormatInfo periodProviderNumberFormatInfo = new() { NumberDecimalSeparator = "." };
-      TaskCompletionSource taskCompletionSource = new();
-      int readyCount = 0;
-
-      try
-      {
-        Task taskA = Task.Run(async () =>
-        {
-          using IDisposable disposable = Terminal.Use(terminalATestTerminal);
-          Terminal.FormatProvider = commaProviderNumberFormatInfo;
-          if (Interlocked.Increment(ref readyCount) == 2)
-          {
-            taskCompletionSource.SetResult();
-          }
-
-          await taskCompletionSource.Task;
-          Terminal.Write("{0:0.0}", 1.5);
-          Terminal.FormatProvider.ShouldBe(commaProviderNumberFormatInfo);
-        });
-        Task taskB = Task.Run(async () =>
-        {
-          using IDisposable disposable = Terminal.Use(terminalBTestTerminal);
-          Terminal.FormatProvider = periodProviderNumberFormatInfo;
-          if (Interlocked.Increment(ref readyCount) == 2)
-          {
-            taskCompletionSource.SetResult();
-          }
-
-          await taskCompletionSource.Task;
-          Terminal.Write("{0:0.0}", 1.5);
-          Terminal.FormatProvider.ShouldBe(periodProviderNumberFormatInfo);
-        });
-        await Task.WhenAll(taskA, taskB);
-
-        terminalATestTerminal.Output.ShouldBe("1,5");
-        terminalBTestTerminal.Output.ShouldBe("1.5");
-        Terminal.FormatProvider.ShouldBe(formatProvider);
-      }
-      finally
-      {
-        Terminal.FormatProvider = formatProvider;
-      }
     }
 
     public static async Task Should_not_share_snapshot_stack_across_forked_use_scopes()
