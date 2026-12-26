@@ -1,9 +1,13 @@
 ## Session
 
+- Fix pass 2 (2026-12-27) resolved the conflict with origin/master at b679bdc62. The new Table.NaturalWidth uses full widths, while the drop decision alone uses wrapping minima. Table.MinWidth and RenderExact retain their upstream behavior.
+
 - Implementation: Codex (2026-12-27)
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T22:52:58Z
 - Reviewer: Grok (grok, model Grok 4.7), review oracle, effort 1, roster general, round 1 (2026-12-27)
 - Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a2b48f-526b-7020-8acc-690cd4f4840e, max-turns 80, artifacts verdict.json — 2026-12-26T22:58:38Z
+- Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T23:01:25Z
+- Conflict: ci found origin/master (b679bdc62) conflicting in source/timewarp-terminal/widgets/table-widget.widths.cs; implement merges that commit and resolves (try 1 of 2) — 2026-12-26T22:59:06Z
 
 ## Goal (implementer restatement)
 
@@ -23,8 +27,12 @@ A long value can now wrap without hiding optional columns when a growing text co
 
 - Smoke — Render a bordered table with a 60-cell title, a 10-cell title minimum and a 10-cell optional value at widths 27 and 26.
 - Expect — At 27 cells the title wraps across six lines and the optional value stays visible. At 26 it drops. With wrapping disabled or the minimum removed, it drops at 27 too.
-- `./bin/dev build` passed with zero warnings and errors after correcting a TWA0023 variable name.
+- `./bin/dev build` passed with zero warnings and errors on the resolved tree.
+- `dotnet run --file tests/table-widget-08-shrink-drop.cs` passed all 12 tests.
+- `dotnet run --file tests/table-widget-09-natural-width.cs` passed all 6 tests.
 - `dotnet run --file tests/table-widget-10-column-roles.cs` passed all 11 tests.
+- `dotnet run --file tests/table-widget-11-word-wrap.cs` passed all 9 tests.
+- `dotnet run --file tests/rendering-01-width-range.cs` passed all 10 tests.
 - `ganda repo audit --fix` passed 47 checks with zero failures. One advisory remains for the existing unmatched `[_Imports.cs]` pattern at `.editorconfig:11`.
 
 ### Review disposition
