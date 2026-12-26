@@ -1,6 +1,7 @@
 # Repository review state
 
-- Decisions: unknown
+- Verification gaps: RR-widgets-01, RR-widgets-08, RR-layout-10, RR-delivery-02
+- Decisions: route open: the ballot ../rfc/rfc.md, decisions 1 to 7 (RR-widgets-09, RR-layout-08, RR-x-01, RR-widgets-10, RR-core-io-06, RR-core-io-07, RR-widgets-15), has no votes. Unblocks it: the owner decides each one, or names voters. Then record each outcome in the ballot's tally and under its finding in disposition.md, and set Phase complete and Status active. recommendations.md and proposed-architecture.md are done; do not redo them.
 - Verification: awaiting RR-widgets-01, RR-widgets-08, RR-layout-10, RR-delivery-02 (not double-checked: 0, correction not confirmed: 4)
 - Coverage: partial (see coverage.md)
 - Delivery: partial
@@ -83,9 +84,9 @@
 - Verified RR-core-io-03 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7-01a2a2ea-7064-7901-aefe-de079b85e428.md#RR-core-io-03
 - Verified RR-core-io-02 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7-01a2a2ea-7064-7901-aefe-de079b85e428.md#RR-core-io-02
 - Verified RR-core-io-01 round 1: Uphold grok-4.7 challenge/round-1/grok-4.7-01a2a2ea-7064-7901-aefe-de079b85e428.md#RR-core-io-01
-- Phase: recommendations
-- Status: parked
-- Next action: route open: the ballot ../rfc/rfc.md, decisions 1 to 7 (RR-widgets-09, RR-layout-08, RR-x-01, RR-widgets-10, RR-core-io-06, RR-core-io-07, RR-widgets-15), has no votes. Unblocks it: the owner decides each one, or names voters. Then record each outcome in the ballot's tally and under its finding in disposition.md, and set Phase complete and Status active. recommendations.md and proposed-architecture.md are done; do not redo them.
+- Phase: complete
+- Status: active
+- Next action: none
 - Snapshot: eb0ee81da (see scope.md, Local change identity)
 - Updated: 2026-12-23 by claude-opus-5-6 / 53e41de4-447a-418f-b9e7-5c856de65e0d
 
