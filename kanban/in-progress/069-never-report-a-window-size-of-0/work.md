@@ -32,3 +32,9 @@ TimeWarpTerminal now substitutes 80 columns or 24 rows when the console reports 
 
 - Round 1: Blocked — open M1
 - M1 addressed by removing the obsolete WriteTable fallback paragraph from readme.md. The interface remarks document the fallback.
+
+## Parked
+
+2026-12-26 at verify: audit: a blocking failure names no file in the repository, so no implementer pass can fix it: - self-hosted-runner: Could not determine whether the repository is private (gh repo view --json isPrivate) Fix it outside the repository, then run `ganda task work 069` again.
+
+No failing command output.
