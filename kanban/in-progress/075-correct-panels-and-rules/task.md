@@ -6,8 +6,8 @@ The repository review found the problems below. This task fixes them together.
 
 ## Checklist
 
-- [ ] **RR-widgets-03:** Borderless Panel ignores Width, WordWrap, padding, and header (constructed trigger).
-- [ ] **RR-widgets-06:** Line break in a panel header or rule title breaks the frame (constructed trigger).
+- [x] **RR-widgets-03:** Borderless Panel ignores Width, WordWrap, padding, and header (constructed trigger).
+- [x] **RR-widgets-06:** Line break in a panel header or rule title breaks the frame (constructed trigger).
 
 ## What to do
 
