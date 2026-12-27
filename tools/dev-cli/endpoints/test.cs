@@ -127,7 +127,7 @@ public sealed class TestCommand : ICommand<Unit>
     {
       string runner = Path.Combine(repoRoot, "tests", "runner", "run-tests.cs");
       int exitCode = await DotNet.Run()
-        .WithFile(runner)
+        .WithTarget(RunTarget.File(runner))
         .WithWorkingDirectory(repoRoot)
         .WithNoValidation()
         .RunAsync(cancellationToken);
