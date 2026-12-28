@@ -1,10 +1,13 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
-#region Design
-// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test Table natural width when output is redirected, and window fitting on a terminal.
+#endregion
+
+#region Design
+// Five bordered columns add 16 framing cells to 113 content cells. The one-cell
+// text column is below its flex minimum, so a flex pass would exceed 129.
 #endregion
 
 #if !JARIBU_MULTI
@@ -13,12 +16,9 @@ return await RunAllTests();
 
 namespace TimeWarp.Terminal.Tests.Core.TableWidgetNaturalWidth
 {
-
   [TestTag("Widgets")]
   public class TableWidgetNaturalWidthTests
   {
-    // Content 40+30+20+1+22 = 113. A bordered row of 5 columns adds 3*5+1 = 16. Total 129.
-    // The text column is one cell, below its floor, so a flex pass would be wider.
     private const int NaturalWidth = 129;
 
     private static readonly string ShrinkCell = new('A', 40);
@@ -34,13 +34,10 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetNaturalWidth
 
     public static async Task Should_render_natural_width_without_shrink_drop_or_grow()
     {
-      // Arrange — All three roles and a drop rank are present.
       Table table = WideTable();
 
-      // Act
       string[] lines = table.RenderNatural();
 
-      // Assert
       AssertLines(lines, NaturalWidth, "RenderNatural");
       string rendered = string.Join('\n', lines);
       rendered.ShouldNotContain("…");
@@ -54,14 +51,11 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetNaturalWidth
 
     public static async Task Should_keep_explicit_render_width()
     {
-      // Arrange
       Table table = WideTable();
 
-      // Act
       string[] fitted = table.Render(80);
       string[] natural = table.RenderNatural();
 
-      // Assert — Render(int) still fits the width it is given.
       fitted.Length.ShouldBeGreaterThan(0);
       AnsiStringUtils.GetVisibleLength(fitted[0]).ShouldBeLessThanOrEqualTo(80);
       AnsiStringUtils.GetVisibleLength(fitted[0]).ShouldBeLessThan(NaturalWidth);
@@ -72,16 +66,13 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetNaturalWidth
 
     public static async Task Should_cap_natural_width_at_max_width()
     {
-      // Arrange — content is wider than MaxWidth, so the cap still truncates.
       Table table = new TableBuilder()
         .AddColumn(new TableColumn("Name") { MaxWidth = 4 })
         .AddRow("ABCDEFGH")
         .Build();
 
-      // Act
       string[] lines = table.RenderNatural();
 
-      // Assert — one column of 4 plus border overhead of 4.
       AnsiStringUtils.GetVisibleLength(lines[0]).ShouldBe(8);
       string plain = AnsiStringUtils.StripAnsiCodes(lines[3]);
       plain.ShouldContain("…");
@@ -92,17 +83,14 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetNaturalWidth
 
     public static async Task Should_ignore_min_width_and_grow_at_natural_width()
     {
-      // Arrange — the same flags fill a terminal and add nothing when there is no window.
       Table table = new TableBuilder()
         .AddColumn(new TableColumn("N") { MinWidth = 20, ColumnRole = ColumnRole.Text })
         .AddRow("N")
         .Build();
 
-      // Act
       string[] fitted = table.Render(80);
       string[] natural = table.RenderNatural();
 
-      // Assert — content width 1 plus border overhead of 4.
       AnsiStringUtils.GetVisibleLength(fitted[0]).ShouldBe(80);
       AnsiStringUtils.GetVisibleLength(natural[0]).ShouldBe(5);
 
@@ -277,6 +265,4 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetNaturalWidth
       output.ShouldContain(WideCell, Case.Sensitive, name);
     }
   }
-
-} // namespace TimeWarp.Terminal.Tests.Core.TableWidgetNaturalWidth
-#endregion
+}

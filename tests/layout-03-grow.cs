@@ -1,10 +1,12 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
-#region Design
-// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test Grow proportions and tiling
+#endregion
+
+#region Design
+// A two-cell gap leaves 78 cells for the 1:2 split, giving widths 26 and 52.
 #endregion
 
 using TimeWarp.Flexbox;
@@ -15,7 +17,6 @@ return await RunAllTests();
 
 namespace TimeWarp.Terminal.Tests.FlexLayout.Grow
 {
-
   [TestTag("Layout")]
   public class LayoutGrowTests
   {
@@ -37,7 +38,6 @@ namespace TimeWarp.Terminal.Tests.FlexLayout.Grow
       IReadOnlyList<LayoutBox> boxes = layout.CalculateBoxes(Width);
       boxes.Count.ShouldBe(2);
 
-      // Available after gap: 78; ratio 1:2 => 26 and 52
       boxes[0].Width.ShouldBe(26);
       boxes[1].Width.ShouldBe(52);
       boxes[0].X.ShouldBe(0);
@@ -47,6 +47,4 @@ namespace TimeWarp.Terminal.Tests.FlexLayout.Grow
       await Task.CompletedTask;
     }
   }
-
-} // namespace TimeWarp.Terminal.Tests.FlexLayout.Grow
-#endregion
+}

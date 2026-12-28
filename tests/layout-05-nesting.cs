@@ -1,8 +1,6 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
-#region Design
-// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test column of rows (dashboard sketch)
 #endregion
@@ -15,7 +13,6 @@ return await RunAllTests();
 
 namespace TimeWarp.Terminal.Tests.FlexLayout.Nesting
 {
-
   [TestTag("Layout")]
   public class LayoutNestingTests
   {
@@ -93,11 +90,9 @@ namespace TimeWarp.Terminal.Tests.FlexLayout.Nesting
       IReadOnlyList<LayoutBox> boxes = layout.CalculateBoxes(60);
       boxes.Count.ShouldBe(3);
 
-      // First row: two panels side by side
       boxes[0].Y.ShouldBe(boxes[1].Y);
       boxes[0].X.ShouldBeLessThan(boxes[1].X);
 
-      // Second row below
       boxes[2].Y.ShouldBeGreaterThan(boxes[0].Y);
 
       string[] lines = layout.Render(60);
@@ -109,6 +104,4 @@ namespace TimeWarp.Terminal.Tests.FlexLayout.Nesting
       await Task.CompletedTask;
     }
   }
-
-} // namespace TimeWarp.Terminal.Tests.FlexLayout.Nesting
-#endregion
+}

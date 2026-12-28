@@ -47,7 +47,7 @@ public sealed class VerifySamplesCommand : ICommand<Unit>
         Terminal.WriteLine($"\n  Verifying {fileName}...");
 
         int exitCode = await DotNet.Run()
-          .WithFile(sampleFile)
+          .WithTarget(RunTarget.File(sampleFile))
           .WithWorkingDirectory(samplesDir)
           .RunAsync(cancellationToken);
 

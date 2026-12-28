@@ -1,8 +1,6 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
-#region Design
-// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Terminal.Use routing, async isolation, and production dependencies
 #endregion
@@ -14,7 +12,6 @@ return await RunAllTests();
 
 namespace TimeWarp.Terminal.Tests.Core.TestTerminalContextIntegration
 {
-
   [TestTag("TestTerminalContext")]
   public class TestTerminalContextIntegrationTests
   {
@@ -83,12 +80,10 @@ namespace TimeWarp.Terminal.Tests.Core.TestTerminalContextIntegration
 
     public static async Task Should_isolate_parallel_contexts()
     {
-      // Arrange - two async flows, each with its own context; the global is never mutated
       ITerminal terminal = Terminal.Instance;
       using TestTerminal terminalATestTerminal = new();
       using TestTerminal terminalBTestTerminal = new();
 
-      // Act
       Task taskA = Task.Run(async () =>
       {
         using IDisposable disposable = Terminal.Use(terminalATestTerminal);
@@ -107,7 +102,6 @@ namespace TimeWarp.Terminal.Tests.Core.TestTerminalContextIntegration
       });
       await Task.WhenAll(taskA, taskB);
 
-      // Assert - each context saw only its own writes and the global never changed
       terminalATestTerminal.Output.ShouldContain("from A");
       terminalATestTerminal.Output.ShouldContain("A again");
       terminalATestTerminal.Output.ShouldNotContain("from B");
@@ -119,18 +113,15 @@ namespace TimeWarp.Terminal.Tests.Core.TestTerminalContextIntegration
 
     public static async Task Should_restore_on_use_scope_dispose()
     {
-      // Arrange
       ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
 
-      // Act
       using (IDisposable disposable = TestTerminalContext.Use(testTerminal))
       {
         Terminal.Instance.ShouldBe(testTerminal);
         Terminal.WriteLine("Scoped output");
       }
 
-      // Assert
       testTerminal.OutputContains("Scoped output").ShouldBeTrue();
       Terminal.Instance.ShouldBe(terminal);
 
@@ -171,6 +162,4 @@ namespace TimeWarp.Terminal.Tests.Core.TestTerminalContextIntegration
       innerTestTerminal.Output.ShouldNotContain("outer");
     }
   }
-
 }
-#endregion

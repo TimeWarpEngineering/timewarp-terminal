@@ -1,11 +1,13 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
-#region Design
-// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test Table TableColumn.MaxLines: the cap on wrapped and explicit-newline cells, the joined
 // overflow on the last kept line, the plain marker, ANSI and OSC 8 safety, and validation.
+#endregion
+
+#region Design
+// Each physical line must close its styles, including the last line under a cap.
 #endregion
 
 #if !JARIBU_MULTI
@@ -14,7 +16,6 @@ return await RunAllTests();
 
 namespace TimeWarp.Terminal.Tests.Core.TableWidgetMaxLines
 {
-
   [TestTag("Widgets")]
   public class TableWidgetMaxLinesTests
   {
@@ -33,21 +34,17 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetMaxLines
 
     public static async Task Should_cap_wrapped_cell_at_max_lines_with_plain_ellipsis()
     {
-      // Arrange — at 8 cells the text wraps to "one two ", "three ", "four ", "five".
       Table table = new TableBuilder()
         .AddColumn(new TableColumn("Text") { WordWrap = true, MaxWidth = 8, MaxLines = 2 })
         .AddRow("one two three four five")
         .Build();
 
-      // Act
       string[] lines = Plain(table.Render(80));
 
-      // Assert — line 2 joins the overflow and ends with the marker.
       lines.Length.ShouldBe(6);
       lines[3].ShouldBe("│ one two  │");
       lines[4].ShouldBe("│ three f… │");
 
-      // MaxLines 1 keeps one line.
       Table singleTable = new TableBuilder()
         .AddColumn(new TableColumn("Text") { WordWrap = true, MaxWidth = 8, MaxLines = 1 })
         .AddRow("one two three")
@@ -77,16 +74,13 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetMaxLines
 
     public static async Task Should_cap_explicit_newline_cell_at_max_lines()
     {
-      // Arrange — WordWrap off; the explicit lines still count against MaxLines.
       Table table = new TableBuilder()
         .AddColumn(new TableColumn("Lines") { MaxLines = 2 })
         .AddRow("first\nsecond\nthird")
         .Build();
 
-      // Act
       string[] lines = Plain(table.Render(80));
 
-      // Assert — natural width is the widest line (6); the second line marks the overflow.
       lines.Length.ShouldBe(6);
       lines[3].ShouldBe("│ first  │");
       lines[4].ShouldBe("│ secon… │");
@@ -96,7 +90,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetMaxLines
 
     public static async Task Should_keep_joined_overflow_whole_when_it_fits()
     {
-      // Arrange — header "Lines" sets the natural width to 5; the joined overflow fits in it.
       Table exactTable = new TableBuilder()
         .AddColumn(new TableColumn("Lines") { MaxLines = 2 })
         .AddRow("a\nbc\nde")
@@ -106,11 +99,9 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetMaxLines
         .AddRow("a\nb\nc")
         .Build();
 
-      // Act
       string[] exactLines = Plain(exactTable.Render(80));
       string[] shortLines = Plain(shortTable.Render(80));
 
-      // Assert — no marker and no clipped character: every line of text is shown.
       exactLines.Length.ShouldBe(6);
       exactLines[3].ShouldBe("│ a     │");
       exactLines[4].ShouldBe("│ bc de │");
@@ -118,7 +109,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetMaxLines
       shortLines[3].ShouldBe("│ a     │");
       shortLines[4].ShouldBe("│ b c   │");
 
-      // A text column created with AddTextColumn wraps the same way.
       Table presetTable = new TableBuilder()
         .AddTextColumn("Task", maxLines: 2)
         .AddRow("a\nb\nc")
@@ -133,18 +123,15 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetMaxLines
 
     public static async Task Should_preserve_style_across_explicit_newlines_and_max_lines_cap()
     {
-      // Arrange — styled explicit lines, one row that fits the cap and one that is cut.
       Table table = new TableBuilder()
         .AddColumn(new TableColumn("Lines") { MaxLines = 2 })
         .AddRow($"{Red}a\nbc\nde{Reset}")
         .AddRow($"{Red}first\nsecond\nthird{Reset}")
         .Build();
 
-      // Act — natural width is the widest explicit line (6).
       string[] lines = table.Render(80);
       string[] plain = Plain(lines);
 
-      // Assert
       plain.Length.ShouldBe(8);
       plain[3].ShouldBe("│ a      │");
       plain[4].ShouldBe("│ bc de  │");
@@ -163,16 +150,13 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetMaxLines
 
     public static async Task Should_close_hyperlink_across_max_lines_cap()
     {
-      // Arrange — at 8 cells the link text wraps to "one two ", "three ", "four ", "five".
       Table table = new TableBuilder()
         .AddColumn(new TableColumn("Text") { WordWrap = true, MaxWidth = 8, MaxLines = 2 })
         .AddRow($"{LinkOpen}one two three four five{LinkClose}")
         .Build();
 
-      // Act
       string[] lines = table.Render(80);
 
-      // Assert — both lines carry the link, and the marker sits after the link closes.
       string[] plain = Plain(lines);
       plain[3].ShouldBe("│ one two  │");
       plain[4].ShouldBe("│ three f… │");
@@ -187,16 +171,13 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetMaxLines
 
     public static async Task Should_preserve_style_across_max_lines_cap()
     {
-      // Arrange
       Table table = new TableBuilder()
         .AddColumn(new TableColumn("Text") { WordWrap = true, MaxWidth = 8, MaxLines = 2 })
         .AddRow($"{Red}one two three four five{Reset}")
         .Build();
 
-      // Act
       string[] lines = table.Render(80);
 
-      // Assert — the capped line keeps the red style and the marker is plain.
       string capped = lines[4];
       capped.ShouldContain(Red);
       capped.ShouldContain($"{Reset}…");
@@ -225,7 +206,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetMaxLines
 
     private static string[] Plain(string[] lines) => [.. lines.Select(AnsiStringUtils.StripAnsiCodes)];
 
-    // Every physical line closes the styles it opens before its end.
     private static void AssertNoBleed(string[] lines)
     {
       foreach (string line in lines)
@@ -247,6 +227,4 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetMaxLines
       }
     }
   }
-
-} // namespace TimeWarp.Terminal.Tests.Core.TableWidgetMaxLines
-#endregion
+}

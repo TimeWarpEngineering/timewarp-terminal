@@ -1,10 +1,15 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
-#region Design
-// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test Table column shrinking and drop order.
+#endregion
+
+#region Design
+// The middle column has higher drop priority to distinguish rank from position.
+// Two bordered columns require seven framing cells and at least two content cells.
+// At width 28 the key gets one cell and the description reaches its floor of 20.
+// Further narrowing must never make either column wider.
 #endregion
 
 #if !JARIBU_MULTI
@@ -13,7 +18,6 @@ return await RunAllTests();
 
 namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
 {
-
   [TestTag("Widgets")]
   public class TableWidgetShrinkDropTests
   {
@@ -22,17 +26,14 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
 
     public static async Task Should_keep_no_shrink_column_at_natural_width()
     {
-      // Arrange - Name is 5 columns ("Alpha") and must not shrink; Description is the overflow.
       Table table = new TableBuilder()
         .AddColumn(new TableColumn("Name") { ColumnRole = ColumnRole.Key })
         .AddColumn("Description")
         .AddRow("Alpha", new string('x', 80))
         .Build();
 
-      // Act
       string[] lines = table.Render(24);
 
-      // Assert - first content segment is 5 columns plus 2 padding, so the junction sits at index 8.
       AnsiStringUtils.GetVisibleLength(lines[0]).ShouldBeLessThanOrEqualTo(24);
       lines[0].IndexOf('┬').ShouldBe(8);
       string plain = AnsiStringUtils.StripAnsiCodes(lines[3]);
@@ -44,14 +45,10 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
 
     public static async Task Should_drop_highest_priority_first()
     {
-      // Arrange - each column is 10 wide. Three columns need 40; 28 fits two (27) and not three.
-      // The higher priority is the middle column, so a rightmost-first rule would keep it.
       Table table = PriorityTable(bColumnDrop: ColumnDrop.First, cColumnDrop: ColumnDrop.Last);
 
-      // Act
       string header = Header(table.Render(28));
 
-      // Assert - First leaves before Last.
       header.ShouldContain("AAAAAAAAAA");
       header.ShouldNotContain("BBBBBBBBBB");
       header.ShouldContain("CCCCCCCCCC");
@@ -61,13 +58,10 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
 
     public static async Task Should_drop_rightmost_column_when_priorities_tie()
     {
-      // Arrange - equal priorities. 28 fits two columns and not three.
       Table table = PriorityTable(bColumnDrop: ColumnDrop.Last, cColumnDrop: ColumnDrop.Last);
 
-      // Act
       string header = Header(table.Render(28));
 
-      // Assert
       header.ShouldContain("AAAAAAAAAA");
       header.ShouldContain("BBBBBBBBBB");
       header.ShouldNotContain("CCCCCCCCCC");
@@ -77,14 +71,11 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
 
     public static async Task Should_show_dropped_column_again_at_a_wider_width()
     {
-      // Arrange
       Table table = PriorityTable(bColumnDrop: ColumnDrop.Last, cColumnDrop: ColumnDrop.First);
 
-      // Act
       string[] narrow = table.Render(16);
       string[] wide = table.Render(80);
 
-      // Assert - 16 fits only A (14). The wide render shows every column, and the row is unchanged.
       Header(narrow).ShouldContain("AAAAAAAAAA");
       Header(narrow).ShouldNotContain("BBBBBBBBBB");
       Header(narrow).ShouldNotContain("CCCCCCCCCC");
@@ -102,7 +93,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
 
     public static async Task Should_shrink_when_every_column_refuses_to_shrink()
     {
-      // Arrange - neither column can shrink or drop, and the natural row is wider than 20.
       string left = new('a', 40);
       string right = new('b', 40);
       Table table = new TableBuilder()
@@ -111,10 +101,8 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
         .AddRow(left, right)
         .Build();
 
-      // Act
       string[] lines = table.Render(20);
 
-      // Assert - the fallback shrink keeps the table inside the terminal and both columns stay.
       AnsiStringUtils.GetVisibleLength(lines[0]).ShouldBeLessThanOrEqualTo(20);
       lines[0].ShouldContain("┬");
       string plain = AnsiStringUtils.StripAnsiCodes(lines[3]);
@@ -129,8 +117,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
 
     public static async Task Should_keep_fixed_columns_drop_the_rest_when_narrow_and_show_all_when_wide()
     {
-      // Arrange - Id and Name are key columns. Note grows. Extra is the only droppable column.
-      // Natural widths: 2 + 6 + 4 + 10. With chrome, 35 exceeds 30 and 22 fits after Extra leaves.
       Table table = new TableBuilder()
         .AddColumn(new TableColumn("Id") { ColumnRole = ColumnRole.Key })
         .AddColumn(new TableColumn("Name") { ColumnRole = ColumnRole.Key })
@@ -139,11 +125,9 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
         .AddRow("7", "Widget", "Note", "ExtraExtra")
         .Build();
 
-      // Act
       string[] narrow = table.Render(30);
       string[] wide = table.Render(80);
 
-      // Assert
       AnsiStringUtils.GetVisibleLength(narrow[0]).ShouldBe(30);
       string narrowHeader = Header(narrow);
       narrowHeader.ShouldContain("Id");
@@ -164,8 +148,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
 
     public static async Task Should_shrink_the_no_shrink_column_only_after_the_floor_is_held()
     {
-      // Id is a 30-cell key column. Desc may shrink and its floor is 20. Width 50 leaves 43 for cells.
-      // Desc stays at 20 and Id takes the other 23, instead of both being squeezed by their basis.
       Table table = new TableBuilder()
         .AddColumn(new TableColumn("Id") { ColumnRole = ColumnRole.Key })
         .AddColumn(new TableColumn("Desc") { MinWidth = 20 })
@@ -189,8 +171,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
 
     public static async Task Should_keep_one_column_when_every_column_is_droppable()
     {
-      // Each column is 10 wide. Width 10 cannot fit one column at its natural width (14 with chrome).
-      // The higher priority leaves, and the remaining column shrinks into the terminal.
       Table table = new TableBuilder()
         .AddColumn(new TableColumn("AAAAAAAAAA") { ColumnDrop = ColumnDrop.Last })
         .AddColumn(new TableColumn("BBBBBBBBBB") { ColumnDrop = ColumnDrop.First })
@@ -226,7 +206,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
 
     public static async Task Should_render_nothing_when_one_cell_per_column_does_not_fit()
     {
-      // Two bordered columns need 9 cells for one content cell each. Width 8 cannot.
       Table table = new TableBuilder()
         .AddColumn(new TableColumn("LeftCol") { ColumnRole = ColumnRole.Key })
         .AddColumn(new TableColumn("RightCol") { ColumnRole = ColumnRole.Key })
@@ -243,7 +222,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
 
     public static async Task Should_keep_every_non_droppable_column_at_least_one_cell()
     {
-      // Width 9 is exactly two one-cell columns plus chrome. Neither column is omitted.
       Table table = new TableBuilder()
         .AddColumn(new TableColumn("LeftCol") { ColumnRole = ColumnRole.Key })
         .AddColumn(new TableColumn("RightCol") { ColumnRole = ColumnRole.Key })
@@ -264,9 +242,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
 
     public static async Task Should_not_widen_a_column_when_the_terminal_crosses_the_floor_boundary()
     {
-      // Id is a 30-cell key column. Desc's floor is 20 and its content is 100 cells.
-      // Width 28 holds Desc at its floor and Id at one cell. One cell narrower, Desc gives up
-      // a cell and Id stays at one. Walking the width down, neither column gets wider.
       Table table = new TableBuilder()
         .AddColumn(new TableColumn("Id") { ColumnRole = ColumnRole.Key })
         .AddColumn(new TableColumn("Desc") { MinWidth = 20 })
@@ -346,6 +321,4 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
       return AnsiStringUtils.StripAnsiCodes(lines[1]);
     }
   }
-
-} // namespace TimeWarp.Terminal.Tests.Core.TableWidgetShrinkDrop
-#endregion
+}

@@ -2,10 +2,12 @@
 #:property AssemblyName=TimeWarp.Terminal.Tests
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
-#region Design
-// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test Terminal static facade class - Properties
+#endregion
+
+#region Design
+// The getter defaults to false when no console is attached.
 #endregion
 
 #if !JARIBU_MULTI
@@ -14,7 +16,6 @@ return await RunAllTests();
 
 namespace TimeWarp.Terminal.Tests.Core.TerminalStaticProperties
 {
-
   [TestTag("Terminal")]
   public class TerminalStaticPropertyTests
   {
@@ -23,17 +24,14 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticProperties
 
     public static async Task Should_get_window_width_from_instance()
     {
-      // Arrange
       ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { WindowWidth = 120 };
       Terminal.Instance = testTerminal;
 
       try
       {
-        // Act
         int width = Terminal.WindowWidth;
 
-        // Assert
         width.ShouldBe(120);
       }
       finally
@@ -46,17 +44,14 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticProperties
 
     public static async Task Should_get_is_interactive_from_instance()
     {
-      // Arrange
       ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { IsInteractive = true };
       Terminal.Instance = testTerminal;
 
       try
       {
-        // Act
         bool interactive = Terminal.IsInteractive;
 
-        // Assert
         interactive.ShouldBeTrue();
       }
       finally
@@ -69,17 +64,14 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticProperties
 
     public static async Task Should_get_supports_color_from_instance()
     {
-      // Arrange
       ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { SupportsColor = true };
       Terminal.Instance = testTerminal;
 
       try
       {
-        // Act
         bool supportsColor = Terminal.SupportsColor;
 
-        // Assert
         supportsColor.ShouldBeTrue();
       }
       finally
@@ -92,17 +84,14 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticProperties
 
     public static async Task Should_get_supports_hyperlinks_from_instance()
     {
-      // Arrange
       ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new() { SupportsHyperlinks = true };
       Terminal.Instance = testTerminal;
 
       try
       {
-        // Act
         bool supportsHyperlinks = Terminal.SupportsHyperlinks;
 
-        // Assert
         supportsHyperlinks.ShouldBeTrue();
       }
       finally
@@ -115,14 +104,12 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticProperties
 
     public static async Task Should_default_supports_color_to_true_in_test_terminal()
     {
-      // Arrange
       ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
       try
       {
-        // Act & Assert - TestTerminal defaults to SupportsColor = true
         Terminal.SupportsColor.ShouldBeTrue();
       }
       finally
@@ -135,14 +122,12 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticProperties
 
     public static async Task Should_default_supports_hyperlinks_to_false_in_test_terminal()
     {
-      // Arrange
       ITerminal terminal = Terminal.Instance;
       using TestTerminal testTerminal = new();
       Terminal.Instance = testTerminal;
 
       try
       {
-        // Act & Assert
         Terminal.SupportsHyperlinks.ShouldBeFalse();
       }
       finally
@@ -192,22 +177,17 @@ namespace TimeWarp.Terminal.Tests.Core.TerminalStaticProperties
 
     public static async Task Should_not_throw_for_treat_control_c_as_input_without_console()
     {
-      // Arrange
       TimeWarpTerminal timeWarpTerminal = TimeWarpTerminal.Default;
 
-      // Act & Assert - getter and setter must follow the swallow-and-default policy
       bool value = Should.NotThrow(() => timeWarpTerminal.TreatControlCAsInput);
       Should.NotThrow(() => timeWarpTerminal.TreatControlCAsInput = value);
 
       if (Console.IsInputRedirected)
       {
-        // With no console attached the getter defaults to false
         value.ShouldBeFalse();
       }
 
       await Task.CompletedTask;
     }
   }
-
-} // namespace TimeWarp.Terminal.Tests.Core.TerminalStaticProperties
-#endregion
+}

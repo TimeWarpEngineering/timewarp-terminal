@@ -1,8 +1,6 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
-#region Design
-// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test FlexWrap onto a second row
 #endregion
@@ -15,7 +13,6 @@ return await RunAllTests();
 
 namespace TimeWarp.Terminal.Tests.FlexLayout.Wrap
 {
-
   [TestTag("Layout")]
   public class LayoutWrapTests
   {
@@ -47,6 +44,4 @@ namespace TimeWarp.Terminal.Tests.FlexLayout.Wrap
       await Task.CompletedTask;
     }
   }
-
-} // namespace TimeWarp.Terminal.Tests.FlexLayout.Wrap
-#endregion
+}
