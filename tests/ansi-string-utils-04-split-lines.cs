@@ -1,11 +1,13 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
-#region Design
-// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test AnsiStringUtils.SplitLines and AnsiStringUtils.WrapLines: null and empty input,
 // line-ending normalization, and SGR and OSC 8 close/replay across explicit line breaks.
+#endregion
+
+#region Design
+// A trailing line break produces a final empty line.
 #endregion
 
 #if !JARIBU_MULTI
@@ -14,7 +16,6 @@ return await RunAllTests();
 
 namespace TimeWarp.Terminal.Tests.Core.AnsiStringUtilsSplitLines
 {
-
   [TestTag("Widgets")]
   public class AnsiStringUtilsSplitLinesTests
   {
@@ -49,13 +50,10 @@ namespace TimeWarp.Terminal.Tests.Core.AnsiStringUtilsSplitLines
 
     public static async Task Should_normalize_crlf_cr_and_lf_line_endings()
     {
-      // Act
       IReadOnlyList<string> lines = AnsiStringUtils.SplitLines("a\r\nb\rc\nd");
 
-      // Assert
       lines.ShouldBe(["a", "b", "c", "d"]);
 
-      // A trailing break yields a final empty line; plain text is returned unchanged.
       AnsiStringUtils.SplitLines("plain\n").ShouldBe(["plain", ""]);
       AnsiStringUtils.SplitLines("no break").ShouldBe(["no break"]);
 
@@ -64,10 +62,8 @@ namespace TimeWarp.Terminal.Tests.Core.AnsiStringUtilsSplitLines
 
     public static async Task Should_close_and_replay_sgr_across_line_breaks()
     {
-      // Act
       IReadOnlyList<string> lines = AnsiStringUtils.SplitLines($"{Red}one\r\ntwo\nthree{Reset} plain\nlast");
 
-      // Assert — each styled line closes its color and the next line opens it again.
       lines.ShouldBe(
       [
         $"{Red}one{Reset}",
@@ -81,10 +77,8 @@ namespace TimeWarp.Terminal.Tests.Core.AnsiStringUtilsSplitLines
 
     public static async Task Should_close_and_replay_hyperlink_across_line_breaks()
     {
-      // Act
       IReadOnlyList<string> lines = AnsiStringUtils.SplitLines($"{LinkOpen}one\ntwo{LinkClose} three\nfour");
 
-      // Assert
       lines.ShouldBe(
       [
         $"{LinkOpen}one{LinkClose}",
@@ -97,10 +91,8 @@ namespace TimeWarp.Terminal.Tests.Core.AnsiStringUtilsSplitLines
 
     public static async Task Should_wrap_each_explicit_line()
     {
-      // Act
       IReadOnlyList<string> lines = AnsiStringUtils.WrapLines("alpha beta\ngamma", 6);
 
-      // Assert — pieces keep the whitespace they broke at; the explicit break starts a new line.
       lines.ShouldBe(["alpha ", "beta", "gamma"]);
 
       await Task.CompletedTask;
@@ -108,11 +100,9 @@ namespace TimeWarp.Terminal.Tests.Core.AnsiStringUtilsSplitLines
 
     public static async Task Should_keep_style_and_hyperlink_closed_per_wrapped_line()
     {
-      // Act
       IReadOnlyList<string> lines = AnsiStringUtils.WrapLines(
         $"{Red}{LinkOpen}alpha beta\r\ngamma{LinkClose}{Reset}", 6);
 
-      // Assert
       lines.Count.ShouldBe(3);
       lines.Select(AnsiStringUtils.StripAnsiCodes).ShouldBe(["alpha ", "beta", "gamma"]);
       foreach (string line in lines)
@@ -130,6 +120,4 @@ namespace TimeWarp.Terminal.Tests.Core.AnsiStringUtilsSplitLines
       await Task.CompletedTask;
     }
   }
-
-} // namespace TimeWarp.Terminal.Tests.Core.AnsiStringUtilsSplitLines
-#endregion
+}

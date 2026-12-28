@@ -1,11 +1,13 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
-#region Design
-// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test Table multi-line cells: TableColumn.WordWrap, explicit line breaks,
 // ANSI and OSC 8 safety, TableBuilder role preset defaults, RenderNatural, and Layout height.
+#endregion
+
+#region Design
+// Each physical line must close its styles. Explicit breaks still apply with wrapping off.
 #endregion
 
 using TimeWarp.Flexbox;
@@ -16,7 +18,6 @@ return await RunAllTests();
 
 namespace TimeWarp.Terminal.Tests.Core.TableWidgetWordWrap
 {
-
   [TestTag("Widgets")]
   public class TableWidgetWordWrapTests
   {
@@ -35,7 +36,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetWordWrap
 
     public static async Task Should_wrap_text_column_into_top_aligned_bordered_lines()
     {
-      // Arrange — # 1, Task 16 natural, Done 4. Overhead 10. Width 26 leaves Task 11 cells.
       Table table = new TableBuilder()
         .AddKeyColumn("#")
         .AddTextColumn("Task")
@@ -43,10 +43,8 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetWordWrap
         .AddRow("1", "alpha beta gamma", "yes")
         .Build();
 
-      // Act
       string[] lines = Plain(table.Render(26));
 
-      // Assert — the row is two lines; key columns stay on the first line.
       lines.Length.ShouldBe(6);
       lines[1].ShouldBe("│ # │ Task        │ Done │");
       lines[3].ShouldBe("│ 1 │ alpha beta  │ yes  │");
@@ -58,7 +56,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetWordWrap
 
     public static async Task Should_wrap_borderless_table_with_padded_continuation_lines()
     {
-      // Arrange — borderless overhead is two spaces per gap: 1 + 2 + 11 + 2 + 4 = 20.
       Table table = new TableBuilder()
         .AddKeyColumn("#")
         .AddTextColumn("Task")
@@ -67,10 +64,8 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetWordWrap
         .Border(BorderStyle.None)
         .Build();
 
-      // Act
       string[] lines = Plain(table.Render(20));
 
-      // Assert
       lines.Length.ShouldBe(3);
       lines[0].ShouldBe($"{"#",-1}  {"Task",-11}  {"Done",-4}");
       lines[1].ShouldBe($"{"1",-1}  {"alpha beta ",-11}  {"yes",-4}");
@@ -81,7 +76,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetWordWrap
 
     public static async Task Should_draw_row_separators_between_logical_rows_only()
     {
-      // Arrange
       Table table = new TableBuilder()
         .AddKeyColumn("#")
         .AddTextColumn("Task")
@@ -90,10 +84,8 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetWordWrap
         .ShowRowSeparators()
         .Build();
 
-      // Act — # 1 + Task 10 + overhead 7 = 18.
       string[] lines = Plain(table.Render(18));
 
-      // Assert — top, header, separator, row 1 (2 lines), separator, row 2 (2 lines), bottom.
       lines.Length.ShouldBe(9);
       lines.Count(line => line.StartsWith('├')).ShouldBe(2);
       lines[3].ShouldBe("│ 1 │ alpha beta │");
@@ -108,17 +100,14 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetWordWrap
 
     public static async Task Should_keep_headers_single_line_on_wrapped_columns()
     {
-      // Arrange — the header is wider than the cell content and the column.
       Table table = new TableBuilder()
         .AddKeyColumn("#")
         .AddTextColumn("Long header text", maxWidth: 6)
         .AddRow("1", "aa bb cc")
         .Build();
 
-      // Act — # 1 + Title 6 + overhead 7 = 14.
       string[] lines = Plain(table.Render(14));
 
-      // Assert — the header is one truncated line; the cell wraps.
       lines[1].ShouldBe("│ # │ Long … │");
       lines[3].ShouldBe("│ 1 │ aa bb  │");
       lines[4].ShouldBe("│   │ cc     │");
@@ -133,18 +122,15 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetWordWrap
       {
         foreach (string text in new[] { "ab\nabcdef", "ab\r\nabcdef", "ab\rabcdef" })
         {
-          // Arrange
           string label = $"wordWrap {wordWrap} text {text.Replace("\r", "\\r", StringComparison.Ordinal).Replace("\n", "\\n", StringComparison.Ordinal)}";
           Table table = new TableBuilder()
             .AddColumn(new TableColumn("C") { WordWrap = wordWrap })
             .AddRow(text)
             .Build();
 
-          // Act — natural width is the widest line (6), so each row is 10 cells.
           string[] raw = table.RenderNatural();
           string[] lines = Plain(raw);
 
-          // Assert
           lines.Length.ShouldBe(6, label);
           lines[3].ShouldBe("│ ab     │", label);
           lines[4].ShouldBe("│ abcdef │", label);
@@ -157,7 +143,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetWordWrap
         }
       }
 
-      // Narrower than the widest line, WordWrap off truncates each explicit line.
       Table narrowTable = new TableBuilder()
         .AddColumn(new TableColumn("C") { MaxWidth = 4 })
         .AddRow("ab\nabcdef")
@@ -171,7 +156,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetWordWrap
 
     public static async Task Should_keep_ansi_hyperlinks_and_emoji_inside_wrapped_cells()
     {
-      // Arrange
       string cell = $"{Green}green words here{Reset} {LinkOpen}link text here{LinkClose} 🚀🚀🚀 rockets";
       Table table = new TableBuilder()
         .AddKeyColumn("#")
@@ -182,10 +166,8 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetWordWrap
 
       foreach (int width in new[] { 14, 15, 18, 25 })
       {
-        // Act
         string[] lines = table.Render(width);
 
-        // Assert — no border drift and no style past the cell.
         string label = $"width {width}";
         lines.Length.ShouldBeGreaterThan(5, label);
         string[] plain = Plain(lines);
@@ -206,7 +188,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetWordWrap
 
     public static async Task Should_default_preset_word_wrap_by_role()
     {
-      // Act
       Table table = new TableBuilder()
         .AddKeyColumn("Id")
         .AddTextColumn("Title")
@@ -214,7 +195,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetWordWrap
         .AddOptionalColumn("Path", ColumnDrop.Next)
         .Build();
 
-      // Assert
       table.Columns[0].WordWrap.ShouldBeFalse();
       table.Columns[1].WordWrap.ShouldBeTrue();
       table.Columns[2].WordWrap.ShouldBeTrue();
@@ -224,7 +204,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetWordWrap
         tableColumn.MaxLines.ShouldBeNull(tableColumn.Header);
       }
 
-      // Explicit overrides are forwarded.
       Table overriddenTable = new TableBuilder()
         .AddKeyColumn("Id", wordWrap: true, maxLines: 2)
         .AddTextColumn("Title", wordWrap: false, maxLines: 3)
@@ -238,7 +217,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetWordWrap
         overriddenTable.Columns[i].MaxLines.ShouldBe(expected[i].MaxLines, overriddenTable.Columns[i].Header);
       }
 
-      // wordWrap: false truncates a path on one line.
       Table pathTable = new TableBuilder()
         .AddTextColumn("Path", maxWidth: 8, truncateMode: TruncateMode.Start, wordWrap: false)
         .AddRow("/home/user/project")
@@ -252,18 +230,15 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetWordWrap
 
     public static async Task Should_render_natural_without_wrapping_unless_max_width_is_set()
     {
-      // Arrange — no MaxWidth: the cell keeps its natural width on one line.
       Table naturalTable = new TableBuilder()
         .AddColumn(new TableColumn("T") { WordWrap = true })
         .AddRow("alpha beta gamma")
         .Build();
 
-      // Act + Assert
       string[] naturalLines = Plain(naturalTable.RenderNatural());
       naturalLines.Length.ShouldBe(5);
       naturalLines[3].ShouldBe("│ alpha beta gamma │");
 
-      // MaxWidth wraps to that width, the same as Render(int).
       Table cappedTable = new TableBuilder()
         .AddColumn(new TableColumn("T") { WordWrap = true, MaxWidth = 6 })
         .AddRow("alpha beta gamma")
@@ -286,7 +261,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetWordWrap
 
     public static async Task Should_render_wrapped_table_at_full_height_in_layout()
     {
-      // Arrange
       static void Configure(TableBuilder tableBuilder) => _ = tableBuilder
         .AddKeyColumn("#")
         .AddTextColumn("Task")
@@ -302,10 +276,8 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetWordWrap
         .Item("after")
         .Build();
 
-      // Act
       string[] lines = Plain(layout.Render(18));
 
-      // Assert — every wrapped line is present, then the next item.
       expected.Length.ShouldBe(9);
       lines.Length.ShouldBe(expected.Length + 1);
       for (int i = 0; i < expected.Length; i++)
@@ -328,7 +300,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetWordWrap
       }
     }
 
-    // Every physical line closes the styles it opens before its end.
     private static void AssertNoBleed(string[] lines)
     {
       foreach (string line in lines)
@@ -350,6 +321,4 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetWordWrap
       }
     }
   }
-
-} // namespace TimeWarp.Terminal.Tests.Core.TableWidgetWordWrap
-#endregion
+}

@@ -1,11 +1,15 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
-#region Design
-// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test TableBuilder column role presets, ColumnDrop order, text wrap or truncation when narrow,
 // and WriteTable at different window widths.
+#endregion
+
+#region Design
+// Bordered tables spend 3n+1 cells on framing. The six through two column
+// thresholds are 127, 114, 101, 88 and 75. Scrambled ranks distinguish drop
+// order from column position. Redirected output uses natural width.
 #endregion
 
 #if !JARIBU_MULTI
@@ -14,7 +18,6 @@ return await RunAllTests();
 
 namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
 {
-
   [TestTag("Widgets")]
   public class TableWidgetColumnRolesTests
   {
@@ -46,7 +49,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
 
     public static async Task Should_set_roles_with_defaults()
     {
-      // Act
       Table table = new TableBuilder()
         .AddKeyColumn("Id")
         .AddTextColumn("Title")
@@ -54,7 +56,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
         .AddOptionalColumn("Path", ColumnDrop.Next)
         .Build();
 
-      // Assert
       TableColumn keyTableColumn = table.Columns[0];
       keyTableColumn.Header.ShouldBe("Id");
       keyTableColumn.ColumnRole.ShouldBe(ColumnRole.Key);
@@ -88,7 +89,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
 
     public static async Task Should_forward_every_option()
     {
-      // Act
       Table table = new TableBuilder()
         .AddKeyColumn("Id", Alignment.Right, 12, truncateMode: TruncateMode.Start)
         .AddTextColumn("Title", Alignment.Center, minWidth: 4, maxWidth: 13, truncateMode: TruncateMode.Middle)
@@ -96,7 +96,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
         .AddOptionalColumn("Path", ColumnDrop.First, Alignment.Center, minWidth: 6, maxWidth: 15, truncateMode: TruncateMode.Middle)
         .Build();
 
-      // Assert
       AssertOptions(table.Columns[0], Alignment.Right, null, 12, TruncateMode.Start);
       AssertOptions(table.Columns[1], Alignment.Center, 4, 13, TruncateMode.Middle);
       AssertOptions(table.Columns[2], Alignment.Right, 5, 14, TruncateMode.Start);
@@ -145,12 +144,8 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
 
     public static async Task Should_drop_optional_columns_first_next_later_last()
     {
-      // Arrange — natural widths: Id 8, Title 60, four optional columns of 10.
-      // Bordered overhead is 3n+1, so six columns need 127, five 114, four 101, three 88, two 75.
-      // The ranks are scrambled across positions so the order comes from the rank, not the position.
       Table table = DropTable();
 
-      // Act + Assert — each width drops exactly one more rank.
       AssertVisible(table, 127, first: true, next: true, later: true, last: true);
       AssertVisible(table, 120, first: false, next: true, later: true, last: true);
       AssertVisible(table, 110, first: false, next: false, later: true, last: true);
@@ -162,7 +157,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
 
     public static async Task Should_count_only_wrapping_text_with_an_explicit_minimum_at_its_floor()
     {
-      // Two bordered columns need seven framing cells, ten for the title and ten for Last.
       Table table = new TableBuilder()
         .AddTextColumn("Title", minWidth: 10)
         .AddOptionalColumn("Last", ColumnDrop.Last)
@@ -171,7 +165,7 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
 
       string[] lines = table.Render(27);
       AnsiStringUtils.StripAnsiCodes(lines[3]).ShouldContain(LastCell);
-      lines.Length.ShouldBe(10); // Three header lines, six title lines and the bottom border.
+      lines.Length.ShouldBe(10);
       foreach (string line in lines[3..^1])
       {
         AnsiStringUtils.StripAnsiCodes(line).ShouldContain(TitleCell[..10]);
@@ -194,15 +188,12 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
 
     public static async Task Should_keep_key_whole_and_wrap_text_when_narrow()
     {
-      // Arrange
       Table table = DropTable();
 
       foreach (int width in new[] { 60, 40, 30 })
       {
-        // Act
         string[] lines = table.Render(width);
 
-        // Assert — every optional column is gone, the key is whole, the title wraps onto more lines.
         string label = $"width {width}";
         string row = AnsiStringUtils.StripAnsiCodes(lines[3]);
         row.ShouldContain(KeyCell, Case.Sensitive, label);
@@ -224,7 +215,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
 
     public static async Task Should_truncate_text_when_narrow_and_word_wrap_is_off()
     {
-      // Arrange
       Table table = new TableBuilder()
         .AddKeyColumn("Id")
         .AddTextColumn("Title", wordWrap: false)
@@ -233,10 +223,8 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
 
       foreach (int width in new[] { 60, 40, 30 })
       {
-        // Act
         string[] lines = table.Render(width);
 
-        // Assert — one line per row, the key is whole, the title is truncated.
         string label = $"width {width}";
         lines.Length.ShouldBe(5, label);
         string row = AnsiStringUtils.StripAnsiCodes(lines[3]);
@@ -254,7 +242,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
 
     public static async Task Should_keep_text_and_content_columns_whole_when_table_fits()
     {
-      // Arrange — natural widths: Id 8, Title 30, Notes 40, overhead 10. The row needs 88.
       string title = new('t', 30);
       string notes = new('n', 40);
       Table table = new TableBuilder()
@@ -266,10 +253,8 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
 
       foreach (int width in new[] { 88, 100, 120 })
       {
-        // Act
         string[] lines = table.Render(width);
 
-        // Assert — Title takes the spare width; Notes keeps its content width.
         string row = AnsiStringUtils.StripAnsiCodes(lines[3]);
         row.ShouldContain(KeyCell, Case.Sensitive, $"width {width}");
         row.ShouldContain(title, Case.Sensitive, $"width {width}");
@@ -279,7 +264,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
         row.ShouldContain($"│ {notes} │", Case.Sensitive, $"width {width}");
       }
 
-      // Redirected output renders at natural width, whatever the window is.
       using TestTerminal testTerminal = new()
       {
         IsOutputRedirected = true,
@@ -300,7 +284,7 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
     public static async Task Should_render_at_the_reported_window_width()
     {
       Table table = DropTable();
-      // Render(int) with an explicit width keeps its existing behavior.
+
       table.Render(0).Length.ShouldBe(0);
 
       (string Name, Action<ITerminal> Write)[] writes =
@@ -386,6 +370,4 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
     private static string[] OutputLines(string output)
       => [.. output.Split('\n').Select(line => line.TrimEnd('\r')).Where(line => line.Length > 0)];
   }
-
-} // namespace TimeWarp.Terminal.Tests.Core.TableWidgetColumnRoles
-#endregion
+}

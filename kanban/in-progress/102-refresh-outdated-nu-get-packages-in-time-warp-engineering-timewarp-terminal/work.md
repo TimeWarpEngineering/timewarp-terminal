@@ -28,13 +28,70 @@ The 2026-12-28 task revision accepts the released-version change in 1ea961d. The
 
 The solution builds only the library. Compiling the CLI separately exposed two CS1061 sites and one CS1503 site. Both `ganda repo fix CS1061 --dry-run` and `ganda repo fix CS1503 --dry-run` proposed zero changes. Following the task's hand-fix instruction, we updated the three CLI call sites left by those dry runs. No tests reference the three command types directly.
 
+Round 1 fix pass addressed M1 and M2. The first coverage smoke reached the compiler after the separator fix. Compiling the combined runner exposed 1,504 TWA0053 errors in 52 files. We handled those sites without invoking the destructive code fix. A comparison against the previous commit confirmed all executable test lines stayed intact.
+
 ## Results
 
-Updated TimeWarp.Amuru and TimeWarp.Amuru.Tools to 3.0.0-beta.19 and TimeWarp.SourceGenerators to 1.0.0-beta.24. The test and sample commands now use RunTarget.File to preserve dotnet's --file argument. Artifact downloads pass the numeric GitHub run ID directly. The separate released-version audit fix advances the already tagged 2.0.0-beta.11 to 2.0.0-beta.12. No release was cut.
+Updated TimeWarp.Amuru and TimeWarp.Amuru.Tools to 3.0.0-beta.19 and TimeWarp.SourceGenerators to 1.0.0-beta.24. The test and sample commands now use RunTarget.File to preserve dotnet's --file argument. Coverage now lets Amuru supply the separator before `collect` and retains the separator before the inner command. The updated analyzer flagged test comments outside opening regions. We moved design notes into those regions and removed redundant labels without changing test logic. Artifact downloads pass the numeric GitHub run ID directly. The separate released-version audit fix advances the already tagged 2.0.0-beta.11 to 2.0.0-beta.12. No release was cut.
 
 ### How to validate
 
 - Build with `./bin/dev build` (produced 2.0.0-beta.12 locally with zero warnings and errors).
 - Smoke the CLI with `dotnet run --file tools/dev-cli/dev.cs -- --capabilities`. Expect valid JSON listing endpoints. Passed after the three compatibility fixes.
+- Rebuild the CLI with `dotnet run --file tools/dev-cli/dev.cs -- self-install`. Passed. `./bin/dev --capabilities` confirmed that test has no files parameter.
+- Smoke coverage with `./bin/dev test --coverage`. Expect the inner `dev test` to succeed and write `artifacts/coverage/coverage.cobertura.xml`. Passed with 77 lines covered. For this targeted run we temporarily replaced the runner's final call with `await TimeWarp.Terminal.Tests.Core.AnsiStringUtilsBasic.AnsiStringUtilsTests.Should_strip_basic_ansi_codes();` and restored it afterward. All 55 test files compiled together. CI runs the full suite.
+- Smoke `./bin/dev verify-samples`. Expect every sample to exit successfully. All six passed.
 - Run `dotnet run --file tests/continuous-integration-build-01-gate.cs`. Expect all five cases to pass. All five passed.
-- `ganda repo audit --fix` passed 47 checks with zero failures and one advisory for the unmatched `[_Imports.cs]` pattern at .editorconfig line 11. The released-version check required the next prerelease because the origin version already has tag v2.0.0-beta.11.
+- `dotnet run --file tests/ansi-string-utils-01-basic.cs` passed 25 of 25 cases.
+- `dotnet run --file tests/ansi-string-utils-02-wrap-text.cs` passed 17 of 17 cases.
+- `dotnet run --file tests/ansi-string-utils-03-emoji-width.cs` passed 8 of 8 cases.
+- `dotnet run --file tests/ansi-string-utils-04-split-lines.cs` passed 7 of 7 cases.
+- `dotnet run --file tests/cancel-key-press-02-terminal.cs` passed 4 of 4 cases.
+- `dotnet run --file tests/console-encoding-01-basic.cs` passed 12 of 12 cases.
+- `dotnet run --file tests/console-write-01-chaining.cs` passed 1 of 1 cases.
+- `dotnet run --file tests/hyperlink-01-basic.cs` passed 25 of 25 cases.
+- `dotnet run --file tests/layout-01-basic.cs` passed 1 of 1 cases.
+- `dotnet run --file tests/layout-02-row-column.cs` passed 2 of 2 cases.
+- `dotnet run --file tests/layout-03-grow.cs` passed 1 of 1 cases.
+- `dotnet run --file tests/layout-04-wrap.cs` passed 1 of 1 cases.
+- `dotnet run --file tests/layout-05-nesting.cs` passed 3 of 3 cases.
+- `dotnet run --file tests/layout-06-emoji-ansi.cs` passed 1 of 1 cases.
+- `dotnet run --file tests/layout-07-rounding.cs` passed 3 of 3 cases.
+- `dotnet run --file tests/layout-08-min-width.cs` passed 1 of 1 cases.
+- `dotnet run --file tests/layout-09-terminal-extensions.cs` passed 4 of 4 cases.
+- `dotnet run --file tests/layout-10-widgets.cs` passed 1 of 1 cases.
+- `dotnet run --file tests/panel-widget-01-basic.cs` passed 23 of 23 cases.
+- `dotnet run --file tests/panel-widget-02-terminal-extensions.cs` passed 10 of 10 cases.
+- `dotnet run --file tests/panel-widget-03-word-wrap.cs` passed 10 of 10 cases.
+- `dotnet run --file tests/plain-main-01-capture.cs` passed 1 of 1 cases.
+- `dotnet run --file tests/rich-input-01-basic.cs` passed 21 of 21 cases.
+- `dotnet run --file tests/rule-widget-01-basic.cs` passed 11 of 11 cases.
+- `dotnet run --file tests/rule-widget-02-terminal-extensions.cs` passed 9 of 9 cases.
+- `dotnet run --file tests/stream-access-02-terminal.cs` passed 19 of 19 cases.
+- `dotnet run --file tests/table-widget-01-basic.cs` passed 10 of 10 cases.
+- `dotnet run --file tests/table-widget-02-borders.cs` passed 6 of 6 cases.
+- `dotnet run --file tests/table-widget-03-styling.cs` passed 11 of 11 cases.
+- `dotnet run --file tests/table-widget-04-column-widths.cs` passed 7 of 7 cases.
+- `dotnet run --file tests/table-widget-05-shrink.cs` passed 16 of 16 cases.
+- `dotnet run --file tests/table-widget-06-emoji.cs` passed 3 of 3 cases.
+- `dotnet run --file tests/table-widget-07-grow.cs` passed 11 of 11 cases.
+- `dotnet run --file tests/table-widget-08-shrink-drop.cs` passed 12 of 12 cases.
+- `dotnet run --file tests/table-widget-09-natural-width.cs` passed 6 of 6 cases.
+- `dotnet run --file tests/table-widget-10-column-roles.cs` passed 11 of 11 cases.
+- `dotnet run --file tests/table-widget-11-word-wrap.cs` passed 9 of 9 cases.
+- `dotnet run --file tests/table-widget-12-max-lines.cs` passed 8 of 8 cases.
+- `dotnet run --file tests/terminal-color-state-01-basic.cs` passed 7 of 7 cases.
+- `dotnet run --file tests/terminal-control-utilities-01-basic.cs` passed 13 of 13 cases.
+- `dotnet run --file tests/terminal-cursor-properties.cs` passed 8 of 8 cases.
+- `dotnet run --file tests/terminal-static-01-basic.cs` passed 10 of 10 cases.
+- `dotnet run --file tests/terminal-static-02-properties.cs` passed 8 of 8 cases.
+- `dotnet run --file tests/terminal-static-03-operations.cs` passed 7 of 7 cases.
+- `dotnet run --file tests/terminal-static-05-widgets.cs` passed 16 of 16 cases.
+- `dotnet run --file tests/terminal-static-06-color.cs` passed 14 of 14 cases.
+- `dotnet run --file tests/terminal-static-08-color.cs` passed 13 of 13 cases.
+- `dotnet run --file tests/terminal-static-08-geometry.cs` passed 13 of 13 cases.
+- `dotnet run --file tests/terminal-static-08-streams.cs` passed 18 of 18 cases.
+- `dotnet run --file tests/terminal-window-buffer-geometry.cs` passed 10 of 10 cases.
+- `dotnet run --file tests/test-terminal-context-01-integration.cs` passed 7 of 7 cases.
+- `dotnet run --file tests/unicode-width-01-basic.cs` passed 23 of 23 cases.
+- `ganda repo audit --fix` passed 47 checks with zero failures. The sole advisory was the unmatched `[_Imports.cs]` pattern at .editorconfig line 11.

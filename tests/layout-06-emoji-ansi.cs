@@ -1,8 +1,6 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
-#region Design
-// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test emoji + ANSI content inside layout items
 #endregion
@@ -15,7 +13,6 @@ return await RunAllTests();
 
 namespace TimeWarp.Terminal.Tests.FlexLayout.EmojiAnsi
 {
-
   [TestTag("Layout")]
   public class LayoutEmojiAnsiTests
   {
@@ -46,13 +43,10 @@ namespace TimeWarp.Terminal.Tests.FlexLayout.EmojiAnsi
 
       foreach (string line in lines)
       {
-        // Visible width should not exceed container; borders stay intact as full lines.
         AnsiStringUtils.GetVisibleLength(line).ShouldBeLessThanOrEqualTo(60);
       }
 
       await Task.CompletedTask;
     }
   }
-
-} // namespace TimeWarp.Terminal.Tests.FlexLayout.EmojiAnsi
-#endregion
+}

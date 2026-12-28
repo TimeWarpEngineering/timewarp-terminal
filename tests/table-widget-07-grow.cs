@@ -1,10 +1,14 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
-#region Design
-// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test how text columns share spare width and handle narrow terminals.
+#endregion
+
+#region Design
+// Text columns share surplus from their minimum widths. At width 80, seven
+// framing cells and two floors of two leave 69 extra cells. The left column
+// gets the odd cell. Fixed columns must yield space to keep text visible.
 #endregion
 
 #if !JARIBU_MULTI
@@ -13,7 +17,6 @@ return await RunAllTests();
 
 namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
 {
-
   [TestTag("Widgets")]
   public class TableWidgetGrowTests
   {
@@ -22,7 +25,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
 
     public static async Task Should_grow_column_to_fill_terminal_width()
     {
-      // Arrange
       TableColumn tableColumn = new("Description") { ColumnRole = ColumnRole.Text };
       Table table = new TableBuilder()
         .AddColumn("ID")
@@ -31,10 +33,8 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
         .Border(BorderStyle.Rounded)
         .Build();
 
-      // Act - render to 80 chars
       string[] lines = table.Render(80);
 
-      // Assert - table should fill terminal width
       int topLineWidth = AnsiStringUtils.GetVisibleLength(lines[0]);
       topLineWidth.ShouldBe(80);
 
@@ -43,7 +43,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
 
     public static async Task Should_keep_fixed_columns_at_natural_width()
     {
-      // Arrange - ID column is fixed, Description grows
       TableColumn tableColumn = new("Description") { ColumnRole = ColumnRole.Text };
       Table table = new TableBuilder()
         .AddColumn("ID")
@@ -52,21 +51,17 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
         .Border(BorderStyle.Rounded)
         .Build();
 
-      // Act
       string[] lines = table.Render(80);
 
-      // Assert - ID column stays at natural width (1 char content), Description fills the rest
-      // lines[0] = top border, lines[1] = header, lines[2] = header separator, lines[3] = data row
       string dataRow = lines[3];
-      dataRow.ShouldContain("1"); // ID content present
-      dataRow.ShouldContain("Some text"); // Description content present
+      dataRow.ShouldContain("1");
+      dataRow.ShouldContain("Some text");
 
       await Task.CompletedTask;
     }
 
     public static async Task Should_split_remaining_space_evenly_between_multiple_grow_columns()
     {
-      // Arrange - two text columns share remaining space
       TableColumn col1TableColumn = new("Left") { ColumnRole = ColumnRole.Text };
       TableColumn col2TableColumn = new("Right") { ColumnRole = ColumnRole.Text };
       Table table = new TableBuilder()
@@ -77,10 +72,8 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
         .Border(BorderStyle.Rounded)
         .Build();
 
-      // Act - render to 80 chars
       string[] lines = table.Render(80);
 
-      // Assert - total width fills terminal
       int topLineWidth = AnsiStringUtils.GetVisibleLength(lines[0]);
       topLineWidth.ShouldBe(80);
 
@@ -89,7 +82,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
 
     public static async Task Should_shrink_fixed_columns_when_overflow()
     {
-      // Arrange - fixed columns are wide, terminal is narrow
       TableColumn tableColumn = new("Description") { ColumnRole = ColumnRole.Text };
       Table table = new TableBuilder()
         .AddColumn(new TableColumn("Fixed Header"))
@@ -98,10 +90,8 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
         .Border(BorderStyle.Rounded)
         .Build();
 
-      // Act - narrow terminal forces shrinking of fixed columns
       string[] lines = table.Render(40);
 
-      // Assert - table fits within terminal width
       int topLineWidth = AnsiStringUtils.GetVisibleLength(lines[0]);
       topLineWidth.ShouldBeLessThanOrEqualTo(40);
 
@@ -110,7 +100,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
 
     public static async Task Should_give_grow_column_min_width_when_no_space_available()
     {
-      // Arrange - very narrow terminal, no room for text column
       TableColumn tableColumn = new("G") { ColumnRole = ColumnRole.Text };
       Table table = new TableBuilder()
         .AddColumn(new TableColumn("Fixed") { MinWidth = 10 })
@@ -119,10 +108,8 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
         .Border(BorderStyle.Rounded)
         .Build();
 
-      // Act - very narrow terminal
       string[] lines = table.Render(20);
 
-      // Assert - table still renders (text column falls back to the default minimum of 2)
       lines.Length.ShouldBeGreaterThan(0);
 
       await Task.CompletedTask;
@@ -130,7 +117,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
 
     public static async Task Should_grow_column_with_three_fixed_columns()
     {
-      // Arrange - real-world: ID, Status, Description (grows), Timestamp
       TableColumn tableColumn = new("Description") { ColumnRole = ColumnRole.Text };
       Table table = new TableBuilder()
         .AddColumn("ID")
@@ -141,10 +127,8 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
         .Border(BorderStyle.Rounded)
         .Build();
 
-      // Act
       string[] lines = table.Render(100);
 
-      // Assert - table fills terminal
       int topLineWidth = AnsiStringUtils.GetVisibleLength(lines[0]);
       topLineWidth.ShouldBe(100);
 
@@ -153,7 +137,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
 
     public static async Task Should_render_grow_column_with_ellipsis_when_fixed_overflow()
     {
-      // Arrange - fixed columns exceed terminal, text column falls back to MinWidth and truncates
       TableColumn tableColumn = new("Description") { ColumnRole = ColumnRole.Text, MinWidth = 4 };
       Table table = new TableBuilder()
         .AddColumn(new TableColumn("VeryLongFixedColumnHeader"))
@@ -162,10 +145,8 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
         .Border(BorderStyle.Rounded)
         .Build();
 
-      // Act - narrow terminal
       string[] lines = table.Render(30);
 
-      // Assert - still renders without throwing
       lines.Length.ShouldBeGreaterThan(0);
 
       await Task.CompletedTask;
@@ -173,10 +154,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
 
     public static async Task Should_keep_grow_column_at_min_width_in_tight_terminal()
     {
-      // Regression: when fixed columns consumed the full terminal width,
-      // text columns were hard-set to width 0 and their content silently vanished.
-      // A text column must never be sized below max(default minimum, MinWidth).
-      // Arrange
       TableColumn tableColumn = new("Grow") { ColumnRole = ColumnRole.Text, MinWidth = 6 };
       Table table = new TableBuilder()
         .AddColumn(new TableColumn("Fixed"))
@@ -185,15 +162,12 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
         .Border(BorderStyle.Rounded)
         .Build();
 
-      // Act - fixed column alone exceeds the 30-char terminal
       string[] lines = table.Render(30);
 
-      // Assert - text column keeps MinWidth 6: five content columns plus one ellipsis
       string dataRow = lines[3];
       dataRow.ShouldContain("GrowD…");
       dataRow.ShouldNotContain("...");
 
-      // Fixed column absorbs the shrink so the table still fits the terminal
       int topLineWidth = AnsiStringUtils.GetVisibleLength(lines[0]);
       topLineWidth.ShouldBeLessThanOrEqualTo(30);
 
@@ -202,13 +176,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
 
     public static async Task Should_keep_grow_column_natural_width_when_no_remaining_space()
     {
-      // Bug: When terminal is narrower than fixed columns + text column natural width,
-      // Text columns were being forced to MinWidth instead of keeping natural width.
-      // This caused branch names like "Cramer-2025-12-22-dev" to truncate to "C…"
-      // when they should display their full content.
-      //
-      // Arrange - create a table where fixed columns are wide enough to consume most space
-      // leaving the Branch text column just enough space for its full content.
       TableColumn tableColumn = new("Branch") { ColumnRole = ColumnRole.Text };
       Table table = new TableBuilder()
         .AddColumn(new TableColumn("Repository") { TruncateMode = TruncateMode.Start })
@@ -218,20 +185,16 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
         .Border(BorderStyle.Rounded)
         .Build();
 
-      // Act - render to 100 chars - wide enough that content should be visible
       string[] lines = table.Render(100);
 
-      // Assert - the Branch text column should show the full branch name
-      string dataRow = lines[3]; // Data row
-      dataRow.ShouldContain("Cramer-2025-12-22-dev"); // Full branch name should be visible
+      string dataRow = lines[3];
+      dataRow.ShouldContain("Cramer-2025-12-22-dev");
 
       await Task.CompletedTask;
     }
 
     public static async Task Should_share_remaining_space_from_the_grow_floor()
     {
-      // Two text columns with unequal content share from the floor, not from the natural width.
-      // At width 80 the floors are 2 and 2, the surplus is 69, and the extra cell goes left: 37 and 36.
       TableColumn leftTableColumn = new("A") { ColumnRole = ColumnRole.Text };
       TableColumn rightTableColumn = new("B") { ColumnRole = ColumnRole.Text };
       Table table = new TableBuilder()
@@ -253,8 +216,6 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
 
     public static async Task Should_keep_key_column_at_natural_width_beside_a_wide_neighbor()
     {
-      // Name is a key. Its content is 30 cells. Desc is shrinkable and 100 cells.
-      // Width 67 leaves 60 cells. Name stays at 30 while Desc, still above its floor of 2, takes 30.
       TableColumn tableColumn = new("Name") { ColumnRole = ColumnRole.Key };
       Table table = new TableBuilder()
         .AddColumn(tableColumn)
@@ -297,6 +258,4 @@ namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
       return [.. widths];
     }
   }
-
-} // namespace TimeWarp.Terminal.Tests.Core.TableWidgetGrow
-#endregion
+}

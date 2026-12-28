@@ -1,8 +1,6 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
-#region Design
-// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Verify ITerminal.CancelKeyPress using simulated console signals.
 #endregion
@@ -13,7 +11,6 @@ return await RunAllTests();
 
 namespace TimeWarp.Terminal.Tests.Core.CancelKeyPress
 {
-
   [TestTag("ITerminal")]
   public class TerminalCancelKeyPressTests
   {
@@ -74,6 +71,4 @@ namespace TimeWarp.Terminal.Tests.Core.CancelKeyPress
       await Task.CompletedTask;
     }
   }
-
-} // namespace TimeWarp.Terminal.Tests.Core.CancelKeyPress
-#endregion
+}

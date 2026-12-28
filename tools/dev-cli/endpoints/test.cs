@@ -73,7 +73,6 @@ public sealed class TestCommand : ICommand<Unit>
       string[] innerCommand = BuildInnerTestInvocation(repoRoot);
       string[] arguments =
       [
-        "--",
         "collect",
         "--nologo",
         "--disable-console-output",

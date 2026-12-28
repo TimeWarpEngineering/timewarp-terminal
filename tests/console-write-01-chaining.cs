@@ -1,8 +1,6 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
-#region Design
-// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Verify that chained IConsole writes return the same terminal and route output and errors correctly.
 #endregion
@@ -13,7 +11,6 @@ return await RunAllTests();
 
 namespace TimeWarp.Terminal.Tests.Core.ConsoleWrite
 {
-
   [TestTag("IConsole")]
   [TestTag("Chaining")]
   public class ConsoleWriteChainingTests
@@ -36,6 +33,4 @@ namespace TimeWarp.Terminal.Tests.Core.ConsoleWrite
       await Task.CompletedTask;
     }
   }
-
-} // namespace TimeWarp.Terminal.Tests.Core.ConsoleWrite
-#endregion
+}

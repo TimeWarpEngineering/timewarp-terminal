@@ -1,10 +1,13 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
-#region Design
-// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Test OSC 8 hyperlink functionality
+#endregion
+
+#region Design
+// Only the OSC 8 framing may contain raw ESC or BEL. The label counts toward
+// display width even when it repeats the URL. Both write methods honor SupportsHyperlinks.
 #endregion
 
 #if !JARIBU_MULTI
@@ -13,7 +16,6 @@ return await RunAllTests();
 
 namespace TimeWarp.Terminal.Tests.Core.Hyperlink
 {
-
   [TestTag("Hyperlinks")]
   public class HyperlinkTests
   {
@@ -22,18 +24,15 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
 
     public static async Task Should_create_hyperlink_with_link_extension()
     {
-      // Arrange
       string displayText = "Click here";
       string url = "https://example.com";
 
-      // Act
       string result = displayText.Link(url);
 
-      // Assert - Verify OSC 8 format: \e]8;;URL\e\TEXT\e]8;;\e\
-      result.ShouldContain("\x1b]8;;"); // Start sequence
+      result.ShouldContain("\x1b]8;;");
       result.ShouldContain(url);
       result.ShouldContain(displayText);
-      result.ShouldEndWith("\x1b]8;;\x1b\\"); // End sequence (empty URL to close)
+      result.ShouldEndWith("\x1b]8;;\x1b\\");
 
       await Task.CompletedTask;
     }
@@ -43,10 +42,8 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
       string displayText = "GitHub";
       string url = "https://github.com";
 
-      // Act
       string result = displayText.Link(url);
 
-      // Assert
       string expected = $"\x1b]8;;{url}\x1b\\{displayText}\x1b]8;;\x1b\\";
       result.ShouldBe(expected);
 
@@ -66,12 +63,10 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
 
     public static async Task Should_use_url_as_display_text_when_write_link_line_display_text_omitted()
     {
-      // Act - displayText defaults to null, which means "use the URL"
       using TestTerminal testTerminal = new() { SupportsHyperlinks = true };
       testTerminal.WriteLinkLine("https://example.com");
       string result = testTerminal.Output;
 
-      // Assert
       result.ShouldBe("\x1b]8;;https://example.com\x1b\\https://example.com\x1b]8;;\x1b\\" + Environment.NewLine);
 
       await Task.CompletedTask;
@@ -79,32 +74,26 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
 
     public static async Task Should_chain_hyperlink_with_color_extensions()
     {
-      // Arrange
       string displayText = "Styled Link";
       string url = "https://example.com";
 
-      // Act - Chain Link with color
       string result = displayText.Link(url).Cyan();
 
-      // Assert - Should contain both hyperlink and color codes
-      result.ShouldContain("\x1b]8;;"); // OSC 8 start
+      result.ShouldContain("\x1b]8;;");
       result.ShouldContain(url);
-      result.ShouldContain(AnsiColors.Cyan); // Color code
-      result.ShouldContain(AnsiColors.Reset); // Reset code
+      result.ShouldContain(AnsiColors.Cyan);
+      result.ShouldContain(AnsiColors.Reset);
 
       await Task.CompletedTask;
     }
 
     public static async Task Should_chain_color_then_hyperlink()
     {
-      // Arrange
       string displayText = "Colored then linked";
       string url = "https://example.com";
 
-      // Act - Apply color first, then link
       string result = displayText.Blue().Link(url);
 
-      // Assert - The colored text gets wrapped in hyperlink
       result.ShouldContain("\x1b]8;;");
       result.ShouldContain(url);
       result.ShouldContain(AnsiColors.Blue);
@@ -114,16 +103,13 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
 
     public static async Task Should_write_link_to_terminal_when_supported()
     {
-      // Arrange
       using TestTerminal testTerminal = new();
       testTerminal.SupportsHyperlinks = true;
       string url = "https://docs.microsoft.com";
       string displayText = "Microsoft Docs";
 
-      // Act
       testTerminal.WriteLink(url, displayText);
 
-      // Assert - Should contain OSC 8 sequences
       testTerminal.Output.ShouldContain("\x1b]8;;");
       testTerminal.Output.ShouldContain(url);
       testTerminal.Output.ShouldContain(displayText);
@@ -133,16 +119,13 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
 
     public static async Task Should_write_plain_text_when_hyperlinks_not_supported()
     {
-      // Arrange
       using TestTerminal testTerminal = new();
       testTerminal.SupportsHyperlinks = false;
       string url = "https://docs.microsoft.com";
       string displayText = "Microsoft Docs";
 
-      // Act
       testTerminal.WriteLink(url, displayText);
 
-      // Assert - Should NOT contain OSC 8 sequences, just plain text
       testTerminal.Output.ShouldNotContain("\x1b]8;;");
       testTerminal.Output.ShouldBe(displayText);
 
@@ -151,15 +134,12 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
 
     public static async Task Should_write_link_line_with_newline()
     {
-      // Arrange
       using TestTerminal testTerminal = new();
       testTerminal.SupportsHyperlinks = true;
       string url = "https://example.com";
 
-      // Act
       testTerminal.WriteLinkLine(url, "Example");
 
-      // Assert - Should end with newline
       testTerminal.Output.ShouldEndWith(Environment.NewLine);
 
       await Task.CompletedTask;
@@ -167,17 +147,14 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
 
     public static async Task Should_use_url_as_display_text_when_not_specified()
     {
-      // Arrange
       using TestTerminal testTerminal = new();
       testTerminal.SupportsHyperlinks = true;
       string url = "https://example.com";
 
-      // Act
-      testTerminal.WriteLink(url); // No display text
+      testTerminal.WriteLink(url);
 
-      // Assert - URL should appear as display text
       string output = testTerminal.Output;
-      // The URL appears twice: once in the OSC sequence, once as display text
+
       int urlCount = (output.Length - output.Replace(url, "").Length) / url.Length;
       urlCount.ShouldBe(2);
 
@@ -186,17 +163,14 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
 
     public static async Task Should_handle_empty_display_text()
     {
-      // Arrange
       string displayText = "";
       string url = "https://example.com";
 
-      // Act
       string result = displayText.Link(url);
 
-      // Assert - Should still create valid OSC 8 sequence
       result.ShouldContain("\x1b]8;;");
       result.ShouldContain(url);
-      // Display text portion is empty but sequence is valid
+
       string expected = $"\x1b]8;;{url}\x1b\\\x1b]8;;\x1b\\";
       result.ShouldBe(expected);
 
@@ -205,22 +179,17 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
 
     public static async Task Should_percent_encode_control_characters_in_url()
     {
-      // Arrange - URL with embedded ESC and BEL that could terminate the OSC 8 sequence
       string displayText = "Click here";
       string url = "https://example.com/\x1bmalicious\x07path";
 
-      // Act
       string result = displayText.Link(url);
 
-      // Assert - ESC and BEL inside the OSC payload must be percent-encoded
       result.ShouldContain("%1B");
       result.ShouldContain("%07");
 
-      // The only raw ESC characters allowed are the OSC 8 framing sequences themselves
       string expected = $"\x1b]8;;https://example.com/%1Bmalicious%07path\x1b\\{displayText}\x1b]8;;\x1b\\";
       result.ShouldBe(expected);
 
-      // The OSC payload (between LinkStart and LinkEnd) must contain no raw ESC or BEL
       int payloadStart = "\x1b]8;;".Length;
       int payloadEnd = result.IndexOf("\x1b\\", payloadStart, StringComparison.Ordinal);
       string payload = result[payloadStart..payloadEnd];
@@ -232,14 +201,11 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
 
     public static async Task Should_percent_encode_c1_string_terminator_in_url()
     {
-      // Arrange - C1 ST (U+009C) terminates OSC on ECMA-48 / 8-bit terminals
       string displayText = "Click here";
       string url = "https://example.com/\x9cmalicious";
 
-      // Act
       string result = displayText.Link(url);
 
-      // Assert - ST inside the OSC payload must be percent-encoded
       string expected = $"\x1b]8;;https://example.com/%9Cmalicious\x1b\\{displayText}\x1b]8;;\x1b\\";
       result.ShouldBe(expected);
 
@@ -254,14 +220,11 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
 
     public static async Task Should_percent_encode_full_c1_range_in_url()
     {
-      // Arrange - C1 PAD (U+0080), OSC (U+009D), and APC (U+009F)
       string displayText = "Click here";
       string url = "https://example.com/\x80\x9d\x9f";
 
-      // Act
       string result = displayText.Link(url);
 
-      // Assert
       string expected = $"\x1b]8;;https://example.com/%80%9D%9F\x1b\\{displayText}\x1b]8;;\x1b\\";
       result.ShouldBe(expected);
 
@@ -270,15 +233,12 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
 
     public static async Task Should_sanitize_url_when_used_as_display_text()
     {
-      // Arrange - ESC/BEL in the URL must not appear in the display portion
       string url = "https://example.com/\x1b]0;Hacked\x07";
 
-      // Act
       using TestTerminal testTerminal = new() { SupportsHyperlinks = true };
       testTerminal.WriteLink(url);
       string result = testTerminal.Output;
 
-      // Assert - payload and display both use the percent-encoded URL
       string sanitized = "https://example.com/%1B]0;Hacked%07";
       string expected = $"\x1b]8;;{sanitized}\x1b\\{sanitized}\x1b]8;;\x1b\\";
       result.ShouldBe(expected);
@@ -288,14 +248,11 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
 
     public static async Task Should_leave_explicit_display_text_unmodified()
     {
-      // Arrange - caller-embedded ANSI in displayText is a styled-link carve-out
       string displayText = "Click \x1b[31mhere\x1b[0m";
       string url = "https://example.com/\x1b]0;Hacked\x07";
 
-      // Act
       string result = displayText.Link(url);
 
-      // Assert - URL payload sanitized; explicit display text passed through
       string expected = $"\x1b]8;;https://example.com/%1B]0;Hacked%07\x1b\\{displayText}\x1b]8;;\x1b\\";
       result.ShouldBe(expected);
 
@@ -373,14 +330,11 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
 
     public static async Task Should_leave_normal_url_unchanged()
     {
-      // Arrange
       string displayText = "GitHub";
       string url = "https://github.com/TimeWarpEngineering/timewarp-terminal?tab=readme#usage";
 
-      // Act
       string result = displayText.Link(url);
 
-      // Assert - URL embedded verbatim, no encoding applied
       string expected = $"\x1b]8;;{url}\x1b\\{displayText}\x1b]8;;\x1b\\";
       result.ShouldBe(expected);
 
@@ -389,10 +343,8 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
 
     public static async Task Should_test_terminal_default_hyperlink_support_is_false()
     {
-      // Arrange
       using TestTerminal testTerminal = new();
 
-      // Assert - TestTerminal defaults to false for SupportsHyperlinks
       testTerminal.SupportsHyperlinks.ShouldBeFalse();
 
       await Task.CompletedTask;
@@ -400,20 +352,17 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
 
     public static async Task Should_write_plain_text_when_facade_hyperlinks_not_supported()
     {
-      // Arrange - static facade must honor SupportsHyperlinks like the extension does
       ITerminal terminal = TimeWarp.Terminal.Terminal.Instance;
-      using TestTerminal noLinksTestTerminal = new();  // SupportsHyperlinks defaults to false
+      using TestTerminal noLinksTestTerminal = new();
       using TestTerminal withLinksTestTerminal = new() { SupportsHyperlinks = true };
 
       try
       {
-        // Act + Assert - unsupported: plain display text, no OSC 8 escapes
         TimeWarp.Terminal.Terminal.Instance = noLinksTestTerminal;
         TimeWarp.Terminal.Terminal.WriteLink("https://example.com", "Example");
         noLinksTestTerminal.Output.ShouldBe("Example");
         noLinksTestTerminal.Output.ShouldNotContain("\u001b");
 
-        // supported: OSC 8 sequence emitted
         TimeWarp.Terminal.Terminal.Instance = withLinksTestTerminal;
         TimeWarp.Terminal.Terminal.WriteLink("https://example.com", "Example");
         withLinksTestTerminal.Output.ShouldContain("\u001b]8;;https://example.com");
@@ -429,21 +378,17 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
 
     public static async Task Should_write_link_line_via_facade_with_newline_and_hyperlink_gating()
     {
-      // Regression: Terminal.WriteLinkLine is the newline counterpart of Terminal.WriteLink
-      // and must honor SupportsHyperlinks the same way
       ITerminal terminal = TimeWarp.Terminal.Terminal.Instance;
-      using TestTerminal noLinksTestTerminal = new();  // SupportsHyperlinks defaults to false
+      using TestTerminal noLinksTestTerminal = new();
       using TestTerminal withLinksTestTerminal = new() { SupportsHyperlinks = true };
 
       try
       {
-        // Act + Assert - unsupported: plain display text plus newline, no OSC 8 escapes
         TimeWarp.Terminal.Terminal.Instance = noLinksTestTerminal;
         TimeWarp.Terminal.Terminal.WriteLinkLine("https://example.com", "Example");
         noLinksTestTerminal.Output.ShouldBe("Example" + Environment.NewLine);
         noLinksTestTerminal.Output.ShouldNotContain("\u001b");
 
-        // supported: OSC 8 sequence emitted, still ends with newline
         TimeWarp.Terminal.Terminal.Instance = withLinksTestTerminal;
         TimeWarp.Terminal.Terminal.WriteLinkLine("https://example.com", "Example");
         withLinksTestTerminal.Output.ShouldContain("\u001b]8;;https://example.com");
@@ -458,6 +403,4 @@ namespace TimeWarp.Terminal.Tests.Core.Hyperlink
       await Task.CompletedTask;
     }
   }
-
-} // namespace TimeWarp.Terminal.Tests.Core.Hyperlink
-#endregion
+}

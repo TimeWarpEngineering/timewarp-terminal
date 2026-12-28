@@ -1,10 +1,12 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
-#region Design
-// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Narrow terminal: bordered panels must not collapse to width 0
+#endregion
+
+#region Design
+// Default padding and borders require five cells per panel plus one for the gap.
 #endregion
 
 using TimeWarp.Flexbox;
@@ -15,7 +17,6 @@ return await RunAllTests();
 
 namespace TimeWarp.Terminal.Tests.FlexLayout.MinWidth
 {
-
   [TestTag("Layout")]
   public class LayoutMinWidthTests
   {
@@ -31,7 +32,6 @@ namespace TimeWarp.Terminal.Tests.FlexLayout.MinWidth
         .Item(flexItemBuilder => flexItemBuilder.Grow(1), panelBuilder => panelBuilder.Header("B").Content("two"))
         .Build();
 
-      // Default pad 1 → bordered min 5; two grow panels + gap 1 need width 11+.
       IReadOnlyList<LayoutBox> boxes = layout.CalculateBoxes(12);
       boxes.Count.ShouldBe(2);
       boxes[0].Width.ShouldBeGreaterThan(0);
@@ -42,6 +42,4 @@ namespace TimeWarp.Terminal.Tests.FlexLayout.MinWidth
       await Task.CompletedTask;
     }
   }
-
-} // namespace TimeWarp.Terminal.Tests.FlexLayout.MinWidth
-#endregion
+}

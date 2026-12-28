@@ -1,8 +1,6 @@
 #!/usr/bin/env -S dotnet --
 #:project $(SourceDirectory)timewarp-terminal/timewarp-terminal.csproj
 
-#region Design
-// Member documentation stays attached to its member inside this region.
 #region Purpose
 // Compiles the README plain-Main sample: IConsole and ITerminal writes asserted with TestTerminal.
 #endregion
@@ -12,7 +10,9 @@
 // AppStatus takes IConsole. Greeting takes ITerminal. One TestTerminal is passed to both.
 #endregion
 
+#region Design
 // CA1849: The README sample calls sync WriteLine.
+#endregion
 #pragma warning disable CA1849
 
 #if !JARIBU_MULTI
@@ -21,11 +21,6 @@ return await RunAllTests();
 
 namespace TimeWarp.Terminal.Tests.Core.PlainMain
 {
-
-  /// <summary>
-  /// README plain <c>Main</c> sample: write through <see cref="IConsole"/> and <see cref="ITerminal"/>,
-  /// then assert with <see cref="TestTerminal"/>.
-  /// </summary>
   [TestTag("PlainMain")]
   public class PlainMainCaptureTests
   {
@@ -62,4 +57,3 @@ namespace TimeWarp.Terminal.Tests.Core.PlainMain
     }
   }
 }
-#endregion
