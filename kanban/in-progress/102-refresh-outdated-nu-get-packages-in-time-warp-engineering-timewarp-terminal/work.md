@@ -3,6 +3,7 @@
 Task 102, dev-only wave 20261227T201055Z-924303.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Blocked — 2026-12-27T21:07:23Z
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-28T05:57:32Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session f1dd580c-85a9-4458-b765-f36adc960866, max-turns 80, artifacts verdict.json — 2026-12-28T05:59:30Z
 
 ## Goal (implementer restatement)
 
@@ -16,6 +17,10 @@ Task 102, dev-only wave 20261227T201055Z-924303.
 - After the bump, build and commit the bump.
 - For each new diagnostic id run `ganda repo fix <ID> --dry-run`. Apply shipped code fixes with `ganda repo fix <ID>` and commit that diff.
 - Hand-fix ids with no code fix and the sites it leaves. Hand-fix destructive fixes like TWA0053 without passing those ids to the tool.
+
+## Review
+
+- Round 1: Blocked — open M1, M2
 
 ## Notes
 
