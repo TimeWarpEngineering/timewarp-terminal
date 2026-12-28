@@ -22,7 +22,7 @@ Task 102, dev-only wave 20261227T201055Z-924303.
 ## Review
 
 - Round 1: Blocked — open M1, M2
-
+- Round 2: Done
 ## Notes
 
 The 2026-12-28 task revision accepts the released-version change in 1ea961d. The three pins and CLI fixes were already committed in e3b1a99 and 7313eb6.
@@ -34,6 +34,13 @@ Round 1 fix pass addressed M1 and M2. The first coverage smoke reached the compi
 ## Results
 
 Updated TimeWarp.Amuru and TimeWarp.Amuru.Tools to 3.0.0-beta.19 and TimeWarp.SourceGenerators to 1.0.0-beta.24. The test and sample commands now use RunTarget.File to preserve dotnet's --file argument. Coverage now lets Amuru supply the separator before `collect` and retains the separator before the inner command. The updated analyzer flagged test comments outside opening regions. We moved design notes into those regions and removed redundant labels without changing test logic. Artifact downloads pass the numeric GitHub run ID directly. The separate released-version audit fix advances the already tagged 2.0.0-beta.11 to 2.0.0-beta.12. No release was cut.
+
+### Review disposition
+
+- Outcome: clean after 2 rounds. Effort 3, roster `general`.
+- Final counts: bug 0 open, 1 fixed (M1). Suggestion 0 open, 1 fixed (M2). Nit 0. No wontfix.
+- Round 2 reviewed 191ac2a. With comments, regions, and blank lines removed, all 52 changed test files match their pre-fix versions.
+- Artifacts: `review/review-framework.md`, `review/round-1/`, `review/round-2/`.
 
 ### How to validate
 
