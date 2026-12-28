@@ -33,6 +33,7 @@ Release: none. This wave publishes no package: do not bump <Version> for this ch
 - Rechecked all 18 conditions before editing. Only the internal Terminal attribute remained. Directory.Build.props references TimeWarp.SourceGenerators and Directory.Packages.props pins beta.24.
 - Deletion alone produced CS0122. The generated OptOutAttributes.g.cs declares the internal attribute in TimeWarp.SourceGenerators. Importing that namespace resolves all existing uses.
 - No tests reference TypeStemIdentifier directly. Selected standalone tests exercise annotated APIs. The dev test command has no files parameter.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-28T07:15:56Z
 
 ## Results
 
