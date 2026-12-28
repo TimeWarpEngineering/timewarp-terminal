@@ -11,3 +11,4 @@ global using System.Text;
 global using System.Text.RegularExpressions;
 global using System.Threading.Tasks;
 global using TimeWarp.Flexbox;
+global using TimeWarp.SourceGenerators;
